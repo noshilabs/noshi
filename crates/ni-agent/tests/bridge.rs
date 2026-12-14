@@ -162,10 +162,14 @@ async fn forwarding_approval_and_denial() {
     wallet().receive(0).address
   );
 
+  // Release the open connection first. On Windows it keeps a named pipe instance alive.
+  drop(client);
   // the app stops: back to local
   listening.shutdown().await;
   tokio::time::sleep(Duration::from_millis(100)).await;
-  let local = mcp.call("status", Map::new()).await;
+  let local = tokio::time::timeout(Duration::from_secs(10), mcp.call("status", Map::new()))
+    .await
+    .expect("MCP should fall back to local calls after the listener stops");
   assert_eq!(local["structuredContent"]["handledBy"], "local");
   std::fs::remove_dir_all(home).unwrap();
 }
