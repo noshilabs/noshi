@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash, createPublicKey, verify as verifySignature } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -133,7 +133,7 @@ export function prepare(dir, { version, download, assets, notes }) {
     writeFileSync(join(work, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
     writeFileSync(join(work, 'install.sh'), sh, { mode: 0o755 });
     writeFileSync(join(work, 'install.ps1'), ps1);
-    const packed = execFileSync('npm', ['pack', '--silent', '--pack-destination', dir], { cwd: work, encoding: 'utf8' })
+    const packed = execFileSync('npm', ['pack', '--silent', '--pack-destination', resolve(dir)], { cwd: work, encoding: 'utf8' })
       .trim()
       .split('\n')
       .pop();

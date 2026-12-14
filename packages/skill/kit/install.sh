@@ -4,10 +4,10 @@
 #   macOS (Apple silicon, Intel): the app to /Applications (~/Applications if that isn't writable), with noshi inside
 #     it, signed and notarized as one; ~/.local/bin/noshi links into it, so the app's updates update the command too.
 #   Linux (x86_64, aarch64): noshi, a static build, to ~/.local/bin; and when there is a desktop to show it, the app as
-#     an AppImage in ~/.local/share/noshi, with a menu entry (it updates itself).
+#     an AppImage in ~/.local/share/noshi, with a menu entry.
 #   curl -fsSL <download>/install.sh | sh                  (<download>: where the release is published)
 # Env: NOSHI_DOWNLOAD (where the downloads are), NOSHI_INSTALL_DIR (where noshi goes), NOSHI_APP (1: the app too,
-#      0: the command line only; default: macOS yes, Linux when there is a desktop), NOSHI_APP_DIR (macOS: where the app
+#      0: the command line only; default: macOS when available, Linux on desktops), NOSHI_APP_DIR (macOS: where the app
 #      goes), NOSHI_ALLOW_UNNOTARIZED=1 (macOS, for testing a local build only: an app Apple hasn't notarized).
 #      Their older names, NI_DOWNLOAD and the rest, still work.
 # NOSHI_DOWNLOAD may be http://127.0.0.1:<port> or http://localhost:<port> to test a local build; anything else must
@@ -77,6 +77,14 @@ fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 get "$DOWNLOAD/SHA256SUMS" "$tmp/SHA256SUMS" || fail "couldn't download $DOWNLOAD/SHA256SUMS"
+# Some releases ship the macOS command line before the notarized desktop app is available.
+if [ "$os" = macos ] && [ "$want_app" = 1 ] &&
+  ! awk -v f="noshi-app-$target.zip" '$2 == f || $2 == "*" f { found=1 } END { exit !found }' "$tmp/SHA256SUMS"; then
+  [ "${NOSHI_APP:-}" != 1 ] || fail "This release has no notarized macOS desktop app."
+  want_app=0
+  echo "The macOS desktop app is pending notarization. Installing the terminal version only."
+fi
+
 # Downloads a file of the release into $tmp, refusing it unless it matches its line in SHA256SUMS
 fetch() {
   echo "Downloading $1 from $DOWNLOAD"
@@ -143,6 +151,9 @@ else
   tar -xzf "$tmp/$file" -C "$tmp" || fail "couldn't unpack $file"
   [ -f "$tmp/noshi-$target/$CMD" ] || fail "$file holds no $CMD"
   chmod 755 "$tmp/noshi-$target/$CMD"
+  if [ "$os" = macos ]; then
+    codesign --verify --strict "$tmp/noshi-$target/$CMD" || fail "macOS signature check failed"
+  fi
   ours "$tmp/noshi-$target/$CMD" || fail "the download isn't The New Internet's $CMD"
   # a link from an earlier app install goes; the new file takes its place whole
   rm -f "$DIR/$CMD.new"
@@ -199,11 +210,6 @@ esac
 
 cat <<'EOF'
 
-Next, with play money on the playground:
-  noshi --network playground wallet create      a wallet (you choose its passphrase; back up its phrase)
-  noshi --network playground faucet             play coins
-  noshi --network playground name register yourname.ltc
-  noshi                                         noshi in your terminal, full screen
-Let your agent use it (Claude Code, Claude Desktop, Cursor or Codex):
-  noshi agents connect claude-code --write
+Run noshi to open the terminal interface or noshi --help to see commands.
+The default network is Litecoin mainnet. Publishing and payments use real LTC.
 EOF

@@ -146,12 +146,7 @@ public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wP
 
   Write-Output @'
 
-Next, with play money on the playground:
-  noshi --network playground wallet create      a wallet (you choose its passphrase; back up its phrase)
-  noshi --network playground faucet             play coins
-  noshi --network playground name register yourname.ltc
-  noshi                                         noshi in your terminal, full screen
-Let your agent use it (Claude Code, Claude Desktop, Cursor or Codex):
-  noshi agents connect claude-code --write
+Run noshi to open the terminal interface or noshi --help to see commands.
+The default network is Litecoin mainnet. Publishing and payments use real LTC.
 '@
 }

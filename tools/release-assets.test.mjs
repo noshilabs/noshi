@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -120,4 +120,24 @@ test('prepare writes the installers, the feed and the npm package; sums lists ev
   assert.equal(lines.length, readdirSync(dir).filter((n) => n !== 'SHA256SUMS').length);
   assert.match(readFileSync(join(dir, 'SHA256SUMS'), 'utf8'), /^([0-9a-f]{64} {2}\S+\n)+$/);
   assert.ok(lines.some((line) => line.endsWith('  latest.json')));
+});
+
+test('release workflow packs into a relative output directory and gives mainnet instructions', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'noshi-release-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const dist = join(cwd, 'dist');
+  mkdirSync(dist);
+  const result = spawnSync(
+    process.execPath,
+    [join(ROOT, 'tools/release-assets.mjs'), 'prepare', '--dir', 'dist', '--version', '0.1.1',
+      '--download', DOWNLOAD, '--assets', ASSETS],
+    { cwd, encoding: 'utf8' },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(readdirSync(dist).includes('noshi-app-0.1.1.tgz'));
+  for (const file of ['install.sh', 'install.ps1']) {
+    const installer = readFileSync(join(dist, file), 'utf8');
+    assert.match(installer, /Litecoin mainnet/);
+    assert.doesNotMatch(installer, /playground|play money/i);
+  }
 });

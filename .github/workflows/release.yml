@@ -16,7 +16,8 @@
 #                                               installers and, as <it>/latest.json, into the app and noshi as their
 #                                               update feed (the files must then be copied there; nothing here does)
 #              NOSHI_UPDATE_PUBKEY              the update key's public half (tauri signer generate)
-#              CRASH_MARKET_ORIGIN              the Market's https origin, for the Market tab
+#              NOSHI_ENABLE_MARKET              true to include the Market tab in release builds
+#              CRASH_MARKET_ORIGIN              the Market origin, when enabled
 #              NOSHI_WINDOWS_SIGN_COMMAND       Authenticode by a command (a cloud key), with %1 for the file
 #              NOSHI_WINDOWS_TIMESTAMP_URL      the timestamp server for a .pfx's signatures (default DigiCert's)
 #   Secrets    TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD   the update key (signs updates and the feed)
@@ -151,7 +152,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
-      CRASH_MARKET_ORIGIN: ${{ vars.CRASH_MARKET_ORIGIN }}
+      CRASH_MARKET_ORIGIN: ${{ vars.NOSHI_ENABLE_MARKET == 'true' && vars.CRASH_MARKET_ORIGIN || '' }}
       # built into the app and noshi (src/update.rs in each); empty: no update check at all
       NOSHI_UPDATE_FEED: ${{ needs.plan.outputs.feed }}
       NOSHI_UPDATE_PUBKEY: ${{ needs.plan.outputs.updates == 'true' && vars.NOSHI_UPDATE_PUBKEY || '' }}
@@ -182,7 +183,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - uses: ./.github/actions/interfaces
         with:
-          market-origin: ${{ vars.CRASH_MARKET_ORIGIN }}
+          market-origin: ${{ env.CRASH_MARKET_ORIGIN }}
       - name: Install Rust
         run: rustup toolchain install
 
@@ -305,10 +306,26 @@ jobs:
           pattern: build-*
           merge-multiple: true
           path: dist
+      # Keep unsigned desktop builds in the build artifacts. The public installers require platform trust.
+      - name: Select desktop downloads for the public release
+        if: github.ref_type == 'tag'
+        env:
+          MAC_SIGNED: ${{ secrets.APPLE_CERTIFICATE != '' && (secrets.APPLE_ID != '' || secrets.APPLE_API_KEY_P8 != '') }}
+          WINDOWS_SIGNED: ${{ secrets.WINDOWS_CERTIFICATE != '' || vars.NOSHI_WINDOWS_SIGN_COMMAND != '' }}
+        run: |
+          if [ "$MAC_SIGNED" != true ]; then
+            rm -f dist/noshi-app-*-apple-darwin.*
+          fi
+          if [ "$WINDOWS_SIGNED" != true ]; then
+            rm -f dist/noshi-*-pc-windows-msvc*
+          fi
       - name: The installers, the update feed and the npm package
         run: |
           node tools/release-assets.mjs prepare --dir dist --version "$VERSION" --download "$DOWNLOAD" \
             --assets "$ASSETS" --notes "What's new in noshi $VERSION: $RELEASE_PAGE"
+          if [ ! -e dist/noshi-x86_64-pc-windows-msvc.zip ]; then
+            rm -f dist/install.ps1
+          fi
           if [ "$UPDATES" = true ] && [ ! -e dist/latest.json ]; then
             echo "::error::there is an update key, but no build left an updater signature"
             exit 1
@@ -327,6 +344,19 @@ jobs:
         run: node tools/release-assets.mjs verify --dir dist --pubkey "$NOSHI_UPDATE_PUBKEY" --version "$VERSION"
       - name: SHA256SUMS
         run: node tools/release-assets.mjs sums --dir dist
+      - name: Test the packaged Linux installer in a clean home
+        run: |
+          python3 -m http.server 8765 --directory dist --bind 127.0.0.1 >"$RUNNER_TEMP/downloads.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          base=http://127.0.0.1:8765
+          curl --retry 5 --retry-connrefused -fsS "$base/install.sh" -o "$RUNNER_TEMP/install.sh"
+          cmp dist/install.sh "$RUNNER_TEMP/install.sh"
+          testhome=$(mktemp -d)
+          HOME="$testhome" NOSHI_DOWNLOAD="$base" NOSHI_APP=1 XDG_DATA_HOME="$testhome/.local/share" sh "$RUNNER_TEMP/install.sh"
+          HOME="$testhome" "$testhome/.local/bin/noshi" --version | grep -F "$VERSION"
+          test -x "$testhome/.local/share/noshi/noshi.AppImage"
+          test -s "$testhome/.local/share/applications/noshi.desktop"
       - name: Sign SHA256SUMS (GPG)
         if: env.HAS_GPG_KEY == 'true'
         env:
@@ -350,9 +380,11 @@ jobs:
             echo '```sh'
             echo "curl -fsSL $DOWNLOAD/install.sh | sh          # macOS and Linux"
             echo '```'
-            echo '```powershell'
-            echo "irm $DOWNLOAD/install.ps1 | iex               # Windows"
-            echo '```'
+            if [ -e dist/install.ps1 ]; then
+              echo '```powershell'
+              echo "irm $DOWNLOAD/install.ps1 | iex               # Windows"
+              echo '```'
+            fi
             echo
             echo "**Check a download**"
             echo
