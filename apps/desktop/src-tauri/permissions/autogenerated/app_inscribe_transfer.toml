@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-inscribe-transfer"
+description = "Enables the app_inscribe_transfer command without any pre-configured scope."
+commands.allow = ["app_inscribe_transfer"]
+
+[[permission]]
+identifier = "deny-app-inscribe-transfer"
+description = "Denies the app_inscribe_transfer command without any pre-configured scope."
+commands.deny = ["app_inscribe_transfer"]

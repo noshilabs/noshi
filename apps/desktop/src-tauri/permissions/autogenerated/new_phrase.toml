@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-new-phrase"
+description = "Enables the new_phrase command without any pre-configured scope."
+commands.allow = ["new_phrase"]
+
+[[permission]]
+identifier = "deny-new-phrase"
+description = "Denies the new_phrase command without any pre-configured scope."
+commands.deny = ["new_phrase"]

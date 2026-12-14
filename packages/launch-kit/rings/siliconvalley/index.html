@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SiliconValley: the home page of noshi's SiliconValley webring, a site that lists the ring and that the ring lists first. Its ring id and the launch kit's pictures are filled in as it is inscribed. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiliconValley webring</title><meta name="description" content="Computers, programming, home-made tools, hardware projects."><meta name="keywords" content="computers, programming, tools, hardware"><link rel="icon" href="data:,">
+<style>[hidden]{display:none!important}code{overflow-wrap:anywhere}kbd{font:.92em ui-monospace,Menlo,monospace;white-space:nowrap}img{max-width:100%;height:auto}
+html{background:#2b2d31;color:#c0c0c0;font:15px/1.5 ui-monospace,Menlo,Consolas,"Lucida Console",monospace}
+body{margin:0;padding:48px 4vw}
+.mon{max-width:1040px;margin:0 auto;padding:26px;background:#3c3f45;border-radius:18px;box-shadow:inset 0 0 0 2px #55595f,0 20px 40px #0008}
+.scr{background:#0000a8;padding:0 0 4px}
+.top{background:#00a8a8;color:#000;text-align:center;padding:4px;font-weight:700}
+.menu{display:flex;gap:0;margin:0;padding:0;list-style:none;background:#a8a8a8}.menu a{display:block;padding:3px 18px;color:#0000a8;text-decoration:none}.menu a:hover,.menu .on{background:#0000a8;color:#fff}
+.body{display:grid;grid-template-columns:1.7fr 1fr;gap:0;border:2px solid #a8a8a8;margin:10px 12px 8px}
+.l{padding:14px 18px;border-right:2px solid #a8a8a8}.h{padding:14px 16px;color:#55ffff}
+h1{margin:0 0 4px;color:#ffff55;font-size:26px}h2{margin:18px 0 6px;color:#fff;font-size:15px;font-weight:400}h2::before{content:"\25BA  "}
+.row{display:grid;grid-template-columns:12em 1fr}.row b{font-weight:400;color:#fff}.row span{color:#ffff55}
+code{display:block;color:#fff;background:#000060;padding:6px 8px;margin:6px 0}
+#members{margin:0;padding-left:2.4em;color:#fff}#members a{color:#55ffff}
+.h p{margin:0 0 10px}.h small{color:#a8a8a8}
+.keys{display:flex;flex-wrap:wrap;gap:4px 22px;background:#a8a8a8;color:#000;margin:0 12px;padding:3px 10px}.keys a{color:#0000a8}
+#ringnav{display:inline}#ringnav a{margin-right:18px}
+.below{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:16px;color:#9a9da3;font-size:12px}
+@media(max-width:760px){.body{grid-template-columns:1fr}.l{border-right:0;border-bottom:2px solid #a8a8a8}.row{grid-template-columns:1fr}.mon{padding:12px}}</style></head>
+<body>
+<div class="mon"><div class="scr">
+<div class="top">noshi Setup Utility &mdash; SiliconValley</div>
+<ul class="menu"><li><a class="on" href="#main">Main</a></li><li><a href="#join">Join</a></li><li><a href="#boot">Sites</a></li><li><a href="#back">History</a></li></ul>
+<div class="body">
+<div class="l" id="main">
+<h1>SiliconValley</h1>
+<div class="row"><b>Ring kind</b><span>[Neighborhood]</span></div>
+<div class="row"><b>Membership</b><span>[Open]</span></div>
+<div class="row"><b>Chain</b><span>[Litecoin]</span></div>
+<h2>Purpose</h2><p>Computers, programming, home-made tools, hardware projects. Code you wrote, tools you made for yourself, the machine on your bench and what you learned building it.</p>
+<h2 id="boot">Boot order: the sites in the ring</h2><ol id="members" data-ring="{{ring}}"><li>The keeper’s list of sites shows here, read from the chain.</li></ol>
+<h2 id="back">History</h2><p>In 1996 GeoCities called SiliconValley, its neighborhood for hardware, software and programming, “one of our most popular neighborhoods.”<br><small><a href="https://web.archive.org/web/19961219233921/http://www.geocities.com/homestead/homedir.html">GeoCities directory, Dec 1996</a></small></p>
+</div>
+<div class="h" id="join"><b style="color:#fff">Item Specific Help</b>
+<p>To join SiliconValley:</p><p>In noshi, open the ring’s page and choose <b>Join…</b>: it opens Publish with the ring ticked.</p><p>Or at a prompt:</p><code>noshi ring join {{ring}} --site mysite</code><p><small><i>mysite</i> is your site’s folder or name. Only a small version is inscribed, your files as they are, and your other rings stay.</small></p><p>The ring is open: its keeper adds every site that lists it.</p></div>
+</div>
+<div class="keys"><span>&uarr;&darr; Select</span><span>Enter: Join</span><span id="ringnav" hidden><a href="/ni/ring/{{ring}}/random">Random site</a> <a href="/ni/ring/{{ring}}/list">Every site</a></span></div>
+</div></div>
+<div class="below" style="max-width:1040px;margin:16px auto 0"><span>A tribute to GeoCities and today’s ringmasters. noshi is not affiliated with or endorsed by Yahoo, GeoCities, Neocities or any webring service.</span><img src="/content/{{kit:divider-chrome.svg}}" width="400" height="14" alt="" style="width:180px"></div>
+<script>(async()=>{const l=document.getElementById('members'),r=l.dataset.ring;if(!/^[0-9a-f]{64}i\d+$/.test(r))return
+const g=async u=>{const x=await fetch(u);if(!x.ok)throw x.status;return x.json()};let s,m=0
+try{s=(await g('/ni/api/ring/'+r)).members.map(e=>[e.title||e.name||e.site,'/ni/'+(e.name||e.site)+'/',e.site]);m=1}catch{try{
+let i=[],p=0,c,k;do{c=await g('/r/children/'+r+'/'+p++);i=i.concat(c.ids)}while(c.more&&p<20)
+for(const d of[...i.reverse(),r]){const o=await g('/content/'+d).catch(()=>0);if(o&&o.p=='ni'&&o.op=='ring'&&Array.isArray(o.members)){k=o.members;break}}
+s=k.map(e=>/i\d+$/.test(e)?['site '+e.slice(0,8),'/content/'+e,e]:[e,0,e])}catch{return}}
+l.textContent='';for(const[t,h,id]of s){const li=document.createElement('li'),a=document.createElement(h?'a':'span');if(h)a.href=h
+a.textContent=t;li.append(a);if(location.href.includes(id))li.append(' (this page)');l.append(li)}
+if(!s.length)l.innerHTML='<li>No sites yet: yours can be the first.</li>';if(m)document.getElementById('ringnav').hidden=false})()</script>
+</body></html>

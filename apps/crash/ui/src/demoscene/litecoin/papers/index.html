@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- TWELVE DOCUMENTS, for the Litecoin ring: the papers a block chain is made of, 1976 to 2008, as a card catalog.
+     Each card gives who wrote it, where it appeared, one sentence in its own words, where a free copy can be read,
+     and whose it is. The bibliographic details were checked against Crossref and the copies themselves on 11
+     November 2026; what couldn't be checked is said on the card. The one plate is the only drawing in Ralph
+     Merkle's patent of 1982, the first picture of the tree every block is built on; as a United States patent
+     drawing it is free to reproduce. The rest are quoted briefly and linked, because they are not free. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#20362b">
+<meta name="description" content="The twelve papers and standards behind a block chain, 1976 to 2008: authors, a sentence from each, and where to read them.">
+<title>Twelve Documents</title>
+<style>
+  html { background: #20362b; color: #f1ead8; font: 17px/1.5 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  body { margin: 0 auto; max-width: 1280px; padding: 52px 28px 72px; }
+  h1 { margin: 0; font-size: clamp(38px, 6vw, 76px); font-weight: 400; line-height: 1; }
+  .sub { margin: 14px 0 0; max-width: 38em; font-size: 20px; font-style: italic; color: #c9d6c2; }
+  .key { margin: 26px 0 0; color: #c9d6c2; font: 13px/1.5 Helvetica, Arial, sans-serif; }
+  .key b { color: #ffd98a; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); grid-auto-flow: dense; gap: 22px; margin: 34px 0 0; padding: 0; list-style: none; }
+  .card { position: relative; padding: 18px 20px 16px; background: #f7f1e0; color: #1d1b17; border-top: 5px solid #a8321f; box-shadow: 0 1px 0 #0f1c15; }
+  .card.cited { border-top-color: #c58a12; }
+  .yr { font: 300 40px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.02em; }
+  .who { margin: 10px 0 2px; font: 700 12px/1.4 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+  .card h2 { margin: 0 0 6px; font-size: 21px; font-weight: 400; font-style: italic; line-height: 1.25; }
+  .where { margin: 0 0 12px; font-size: 14px; color: #5a5446; }
+  .card blockquote { margin: 0 0 12px; padding: 0 0 0 12px; border-left: 2px solid #a8321f; font-size: 16px; }
+  .read, .rights { margin: 0; font: 13px/1.5 Helvetica, Arial, sans-serif; }
+  .read a { color: #0b3d8c; overflow-wrap: anywhere; }
+  .rights { margin-top: 6px; color: #5a5446; }
+  .mark { position: absolute; top: 14px; right: 16px; padding: 2px 7px; background: #c58a12; color: #1d1b17; font: 700 10px/1.5 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+  .plate { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .plate button { display: block; padding: 0; border: 1px solid #1d1b17; background: #ffffff; cursor: zoom-in; }
+  .plate img { display: block; width: 100%; height: auto; }
+  .plate button:focus-visible, a:focus-visible, dialog button:focus-visible { outline: 2px solid #ffd98a; outline-offset: 3px; }
+  h3 { margin: 56px 0 6px; font-size: 30px; font-weight: 400; }
+  .own { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; max-width: 1100px; }
+  .own p { margin: 0 0 14px; }
+  .own a, footer a { color: #ffd98a; overflow-wrap: anywhere; }
+  dialog { border: 1px solid #f1ead8; background: #20362b; color: inherit; padding: 14px; max-width: min(94vw, 760px); }
+  dialog::backdrop { background: rgba(8, 16, 12, .88); }
+  dialog img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; background: #ffffff; }
+  dialog p { margin: 10px 0 0; font-size: 15px; }
+  dialog form { margin: 10px 0 0; text-align: right; }
+  dialog button { font: inherit; padding: 5px 16px; border: 0; background: #ffd98a; color: #1d1b17; cursor: pointer; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid #55705f; color: #c9d6c2; font-size: 15px; }
+  footer p { margin: 0 0 .6em; max-width: 50em; }
+  @media (max-width: 760px) { .plate { grid-column: auto; grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>Twelve Documents</h1>
+<p class="sub">The papers a block chain is made of, 1976 to 2008. Who wrote each, one sentence in its own words, and where to read the whole of it.</p>
+<p class="key"><b>&#9632;</b> A gold edge and the word CITED mark the four that the Bitcoin paper names among its eight references. The seven other earlier ones it does not cite.</p>
+
+<ul class="cards">
+<li class="card"><div class="yr">1976</div><p class="who">Whitfield Diffie and Martin E. Hellman</p><h2>New Directions in Cryptography</h2>
+<p class="where">IEEE Transactions on Information Theory, vol. IT-22, no. 6, November 1976, pp. 644&ndash;654</p>
+<blockquote>&ldquo;We stand today on the brink of a revolution in cryptography.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://ee.stanford.edu/~hellman/publications/24.pdf">ee.stanford.edu/~hellman/publications/24.pdf</a></p><p class="rights">Two strangers can agree on a secret in public. Copyright IEEE.</p></li>
+
+<li class="card"><div class="yr">1978</div><p class="who">R. L. Rivest, A. Shamir and L. Adleman</p><h2>A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</h2>
+<p class="where">Communications of the ACM, vol. 21, no. 2, February 1978, pp. 120&ndash;126</p>
+<blockquote>&ldquo;An encryption method is presented with the novel property that publicly revealing an encryption key does not thereby reveal the corresponding decryption key.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://people.csail.mit.edu/rivest/Rsapaper.pdf">people.csail.mit.edu/rivest/Rsapaper.pdf</a></p><p class="rights">Copyright ACM.</p></li>
+
+<li class="card cited plate"><div>
+<button type="button" id="open"><img src="merkle-tree-small.png" width="420" height="617" alt="A drawing from a patent: a tree of eight leaves, Y1 to Y8, joined two by two up to one root, H(1,8,Y)"></button>
+</div><div><span class="mark">Cited</span><div class="yr">1979</div><p class="who">Ralph C. Merkle</p><h2>A Certified Digital Signature, and United States Patent 4,309,569</h2>
+<p class="where">Written in 1979, printed in Advances in Cryptology: CRYPTO '89, pp. 218&ndash;238. The patent, &ldquo;Method of providing digital signatures&rdquo;, was filed 5 September 1979 and granted 5 January 1982.</p>
+<blockquote>&ldquo;The invention comprises a method of providing a digital signature for purposes of authentication of a message, which utilizes an authentication tree function of a one-way function of a secret number.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://www.ralphmerkle.com/papers/Certified1979.pdf">ralphmerkle.com/papers/Certified1979.pdf</a> &middot; <a href="https://patents.google.com/patent/US4309569A/en">patents.google.com/patent/US4309569A</a></p>
+<p class="rights">The plate is the patent's only drawing: eight values hashed two by two up to one. Every block's transactions are joined this way. Open it to read it; the patent prints it on its side. A patent's drawings are free to reproduce. The paper is Springer's. What Bitcoin cites is Merkle's &ldquo;Protocols for Public Key Cryptosystems&rdquo; of 1980.</p></div></li>
+
+<li class="card"><div class="yr">1982</div><p class="who">David Chaum</p><h2>Blind Signatures for Untraceable Payments</h2>
+<p class="where">Advances in Cryptology: Proceedings of Crypto 82, 1983, pp. 199&ndash;203</p>
+<blockquote>&ldquo;A fundamentally new kind of cryptography is proposed here, which allows an automated payments system&hellip;&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://chaum.com/wp-content/uploads/2022/01/Chaum-blind-signatures.pdf">chaum.com/wp-content/uploads/2022/01/Chaum-blind-signatures.pdf</a></p><p class="rights">Money a bank can sign without seeing. Copyright Springer.</p></li>
+
+<li class="card cited"><span class="mark">Cited</span><div class="yr">1991</div><p class="who">Stuart Haber and W. Scott Stornetta</p><h2>How to Time-Stamp a Digital Document</h2>
+<p class="where">Journal of Cryptology, vol. 3, no. 2, January 1991, pp. 99&ndash;111</p>
+<blockquote>&ldquo;&hellip;so that it is infeasible for a user either to back-date or to forward-date his document, even with the collusion of a time-stamping service.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://link.springer.com/article/10.1007/BF00196791">link.springer.com/article/10.1007/BF00196791</a></p><p class="rights">Records chained by their hashes: the chain in block chain. Copyright the publisher.</p></li>
+
+<li class="card"><div class="yr">1992</div><p class="who">Cynthia Dwork and Moni Naor</p><h2>Pricing via Processing or Combatting Junk Mail</h2>
+<p class="where">Advances in Cryptology: CRYPTO '92, pp. 139&ndash;147 (printed 1993)</p>
+<blockquote>&ldquo;The main idea is to require a user to compute a moderately hard, but not intractable, function in order to gain access to the resource, thus preventing frivolous use.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://www.wisdom.weizmann.ac.il/~naor/PAPERS/pvp.pdf">wisdom.weizmann.ac.il/~naor/PAPERS/pvp.pdf</a></p><p class="rights">Proof of work, before it had the name. No license stated.</p></li>
+
+<li class="card cited"><span class="mark">Cited</span><div class="yr">1997</div><p class="who">Adam Back</p><h2>Hashcash</h2>
+<p class="where">Announced on the cypherpunks list, 28 March 1997; the paper, &ldquo;Hashcash: A Denial of Service Counter-Measure&rdquo;, 1 August 2002</p>
+<blockquote>&ldquo;The idea of using partial hashes is that they can be made arbitrarily expensive to compute&hellip; and yet can be verified instantly.&rdquo;</blockquote>
+<p class="read">Read it: <a href="http://www.hashcash.org/papers/announce.txt">hashcash.org/papers/announce.txt</a></p><p class="rights">The paper says May 1997; the announcement is dated 28 March. No license stated.</p></li>
+
+<li class="card cited"><span class="mark">Cited</span><div class="yr">1998</div><p class="who">Wei Dai</p><h2>b-money</h2>
+<p class="where">A text file of 8,312 bytes. It carries no date; 1998 is the year the Bitcoin paper gives it.</p>
+<blockquote>&ldquo;In this article I describe a protocol by which these services can be provided to and by untraceable entities.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://www.weidai.com/bmoney.txt">weidai.com/bmoney.txt</a></p><p class="rights">No license stated.</p></li>
+
+<li class="card"><div class="yr">2000</div><p class="who">Certicom Research</p><h2>SEC 2: Recommended Elliptic Curve Domain Parameters</h2>
+<p class="where">Standards for Efficient Cryptography, version 1.0, 20 September 2000</p>
+<blockquote>&ldquo;The elliptic curve domain parameters over F<sub>p</sub> associated with a Koblitz curve secp256k1&hellip;&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://www.secg.org/SEC2-Ver-1.0.pdf">secg.org/SEC2-Ver-1.0.pdf</a></p><p class="rights">The curve every Bitcoin and Litecoin key lies on: y&sup2; = x&sup3; + 7. Copying is permitted if the document is named.</p></li>
+
+<li class="card"><div class="yr">2002</div><p class="who">National Institute of Standards and Technology</p><h2>FIPS 180-2: Secure Hash Standard</h2>
+<p class="where">August 2002; now FIPS 180-4, August 2015</p>
+<blockquote>&ldquo;This standard specifies four secure hash algorithms, SHA-1, SHA-256, SHA-384, and SHA-512.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf">nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf</a></p><p class="rights">SHA-256 names every block and transaction. A work of the United States government: not under copyright there.</p></li>
+
+<li class="card"><div class="yr">2005</div><p class="who">Nick Szabo</p><h2>Bit gold</h2>
+<p class="where">A post on his weblog, Unenumerated, December 2005. The page now shows 27 December 2008; a copy from March 2006 is at the Internet Archive.</p>
+<blockquote>&ldquo;&hellip;a protocol whereby unforgeably costly bits could be created online with minimal dependence on trusted third parties&hellip;&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://unenumerated.blogspot.com/2005/12/bit-gold.html">unenumerated.blogspot.com/2005/12/bit-gold.html</a></p><p class="rights">Often dated 1998; the post says only &ldquo;A long time ago&rdquo;. No license stated.</p></li>
+
+<li class="card"><div class="yr">2008</div><p class="who">Satoshi Nakamoto</p><h2>Bitcoin: A Peer-to-Peer Electronic Cash System</h2>
+<p class="where">Nine pages, announced on the Cryptography mailing list, 31 October 2008</p>
+<blockquote>&ldquo;The network timestamps transactions by hashing them into an ongoing chain of hash-based proof-of-work, forming a record that cannot be changed without redoing the proof-of-work.&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://bitcoin.org/bitcoin.pdf">bitcoin.org/bitcoin.pdf</a></p><p class="rights">The file itself states no license. The site that hosts it says MIT.</p></li>
+
+<li class="card"><div class="yr">2009</div><p class="who">Colin Percival</p><h2>Stronger Key Derivation via Sequential Memory-Hard Functions</h2>
+<p class="where">BSDCan'09, May 2009; later RFC 7914 (2016)</p>
+<blockquote>&ldquo;We introduce the concepts of memory-hard algorithms and sequential memory-hard functions&hellip;&rdquo;</blockquote>
+<p class="read">Read it: <a href="https://www.tarsnap.com/scrypt/scrypt.pdf">tarsnap.com/scrypt/scrypt.pdf</a></p><p class="rights">A thirteenth, because Litecoin needs it: scrypt, the work its miners do. No license stated on the paper.</p></li>
+</ul>
+
+<h3>And Litecoin's own papers</h3>
+<div class="own">
+<p><b>It has no white paper.</b> Its founding document is a forum post of October 2011. The addresses where a white paper would be answer &ldquo;not found&rdquo;.</p>
+<p><b>It has proposals</b>, called LIPs. LIP-2, 3 and 4 define the hidden-amount blocks of 2022, and their authors placed them in the public domain. From LIP-3: &ldquo;This LIP introduces opt-in MimbleWimble (MW) as a new transaction format through extension blocks (EB).&rdquo; <a href="https://github.com/litecoin-project/lips">github.com/litecoin-project/lips</a></p>
+<p><b>Somebody else wrote it one.</b> Since 2025 there is a &ldquo;white paper&rdquo; for Litecoin under European Union rules, 44 pages, by a firm in Hamburg and not by the project. It says of itself that it &ldquo;has not been approved by any competent authority&rdquo;.</p>
+<p><b>The first thing inscribed on Litecoin was a paper</b>: a PDF of the MimbleWimble paper, in block 2,425,370, on 19 February 2023.</p>
+</div>
+
+<footer>
+<p>Details were checked against Crossref and against the copies linked, on 11 November 2026. Volume numbers of the 1989 and 1992 proceedings were not checked and are left out.</p>
+<p>Only the plate is reproduced. Everything else is quoted in a sentence and linked, because it belongs to its authors and publishers.</p>
+</footer>
+
+<dialog id="leaf">
+<img src="merkle-tree-small.png" alt="The drawing, larger" id="leaf-img">
+<p>United States Patent 4,309,569, Fig. 1. Ralph C. Merkle; granted 5 January 1982.</p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+<script>
+// The plate opens larger. The small one stands in until the readable one arrives.
+(function () {
+  var box = document.getElementById('leaf'), img = document.getElementById('leaf-img');
+  document.getElementById('open').addEventListener('click', function () {
+    var full = new Image();
+    full.onload = function () { img.src = full.src; };
+    full.src = 'merkle-tree.png';
+    box.showModal();
+  });
+})();
+</script>
+</body>
+</html>

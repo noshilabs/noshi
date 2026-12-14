@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, list, on a 32 px grid -->
+<circle cx="5.5" cy="7" r="3" fill="#2B5FD9" stroke="#000"/>
+<circle cx="5.5" cy="16" r="3" fill="#2B5FD9" stroke="#000"/>
+<circle cx="5.5" cy="25" r="3" fill="#2B5FD9" stroke="#000"/>
+<path d="M12 7h18M12 16h18M12 25h13" stroke="#000" stroke-width="3"/>
+</svg>

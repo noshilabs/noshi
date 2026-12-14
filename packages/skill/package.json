@@ -1,0 +1,23 @@
+{
+  "name": "ni-skill",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The ni CLI and agent skill for The New Internet: a wallet, sites with versions, names and webrings on Litecoin.",
+  "type": "module",
+  "bin": {
+    "ni": "./bin/ni.js"
+  },
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ni-protocol": "file:../protocol",
+    "ni-sites": "file:../sites",
+    "ni-wallet": "file:../wallet"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

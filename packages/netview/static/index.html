@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-api="" data-explorer="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Litecoin Mempool</title>
+<meta name="description" content="Live Litecoin Core node, mempool, block inscriptions, MWEB, and ord index telemetry.">
+<meta property="og:site_name" content="noshi mempool">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mempool.noshi.cc/">
+<meta property="og:title" content="Litecoin Mempool">
+<meta property="og:description" content="Live Litecoin Core node, mempool, block inscriptions, MWEB, and ord index telemetry.">
+<meta property="og:image" content="https://mempool.noshi.cc/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Litecoin Mempool">
+<meta name="twitter:description" content="Live Litecoin Core node, mempool, block inscriptions, MWEB, and ord index telemetry.">
+<meta name="twitter:image" content="https://mempool.noshi.cc/og.png">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="netview.css">
+<script src="look.js"></script>
+<script src="netview.js" type="module"></script>
+</head>
+<body>
+<div class="window">
+  <header class="titlebar">
+    <img class="titlebar__icon" src="favicon.svg" alt="" width="16" height="16">
+    <span class="titlebar__text">Litecoin Mempool</span>
+  </header>
+
+  <div class="masthead">
+    <img class="masthead__icon" src="icons/sites-32.svg" alt="" width="32" height="32">
+    <div class="masthead__text">
+      <h1>Litecoin Mempool</h1>
+      <p>Live Litecoin Core node, mempool, block inscriptions, MWEB, and ord index telemetry.</p>
+    </div>
+    <span class="chain-badge" id="chain-badge" hidden></span>
+  </div>
+
+  <main class="page" id="page">
+    <section class="panel strip-panel" aria-labelledby="blocks-title">
+      <div class="panel__header">
+        <img class="icon" src="icons/history-16.svg" alt="" width="16" height="16">
+        <h2 class="panel__title" id="blocks-title">Blocks</h2>
+        <span class="panel__meta" id="blocks-meta">A new one about every 2½ minutes</span>
+      </div>
+      <div class="strip" id="strip" aria-live="polite">
+        <p class="empty">Reading the node…</p>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="col">
+        <section class="panel" aria-labelledby="mempool-title">
+          <div class="panel__header">
+            <img class="icon" src="icons/activity-16.svg" alt="" width="16" height="16">
+            <h2 class="panel__title" id="mempool-title">Waiting to be mined</h2>
+          </div>
+          <div class="panel__body" id="mempool"><p class="empty">Reading the mempool…</p></div>
+        </section>
+      </div>
+
+      <div class="col col--wide">
+        <section class="panel" aria-labelledby="ni-title">
+          <div class="panel__header">
+            <img class="icon" src="icons/home-16.svg" alt="" width="16" height="16">
+            <h2 class="panel__title" id="ni-title">On The New Internet</h2>
+            <span class="panel__meta" id="ni-meta"></span>
+          </div>
+          <div class="panel__body" id="ni"><p class="empty">Reading the index…</p></div>
+        </section>
+        <section class="panel" aria-labelledby="block-title" id="block-panel" hidden>
+          <div class="panel__header">
+            <img class="icon" src="icons/inscribe-16.svg" alt="" width="16" height="16">
+            <h2 class="panel__title" id="block-title">Block</h2>
+            <span class="panel__actions" id="block-actions"></span>
+          </div>
+          <div class="panel__body" id="block"></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="panel" aria-labelledby="node-title">
+          <div class="panel__header">
+            <img class="icon" src="icons/settings-16.svg" alt="" width="16" height="16">
+            <h2 class="panel__title" id="node-title">Litecoin node</h2>
+          </div>
+          <div class="panel__body" id="node"><p class="empty">Reading the node…</p></div>
+        </section>
+        <section class="panel" aria-labelledby="index-title">
+          <div class="panel__header">
+            <img class="icon" src="icons/find-16.svg" alt="" width="16" height="16">
+            <h2 class="panel__title" id="index-title">Index</h2>
+          </div>
+          <div class="panel__body" id="index"><p class="empty">Reading the index…</p></div>
+        </section>
+        <section class="panel" aria-labelledby="mweb-title">
+          <div class="panel__header">
+            <img class="icon" src="icons/lock-16.svg" alt="" width="16" height="16">
+            <h2 class="panel__title" id="mweb-title">Private coins (MWEB)</h2>
+          </div>
+          <div class="panel__body" id="mweb"><p class="empty">Reading the node…</p></div>
+        </section>
+      </div>
+    </div>
+
+    <p class="footnote">Fees are in litoshis per virtual byte (lit/vB): a litoshi is 0.00000001 LTC. Nothing here is a wallet; it
+      only reads the chain. <a href="https://github.com/litecoin-project/litecoin" rel="noreferrer">Litecoin Core</a> runs
+      the node, <a href="https://github.com/ordinals/ord" rel="noreferrer">ord</a> the index.</p>
+  </main>
+
+  <footer class="statusbar">
+    <span class="status__cell" id="live"><span class="live-dot" aria-hidden="true"></span><span id="live-text">Connecting…</span></span>
+    <span class="status__cell status__message"><span class="status__text" id="status-text">Reading the node…</span></span>
+    <span class="status__cell status__net" id="status-net"></span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+node_modules/
+dist/
+dist-web/
+target/
+.DS_Store
+*.log
+*.tgz
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+
+# Secrets: never in git. infra/.env.example is the one kept, with no secrets in it.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+.ni/
+
+# Screenshots made while working on an interface
+apps/*/ui/*.png
+
+# Release builds (apps/desktop/tools/build-mac.sh, apps/crash/tools/release-mac.sh)
+apps/desktop/release/
+apps/crash/release/
+
+# The ord fork and rust-litecoin: repositories of their own (forks of ordinals/ord and rust-bitcoin), checked out
+# here (README.md, Build). Take these lines out when the fork becomes a submodule.
+packages/ord/ord/
+packages/ord/rust-litecoin/
+
+# noshi's interface borrows the desktop interface's packages through a link (apps/crash/ui/vite.config.ts)
+apps/crash/ui/node_modules
+
+# Made by noshi's build (build.rs, tauri-build): the permission set and the schemas. The capability that grants
+# them, capabilities/main.json, is written by hand and kept.
+apps/crash/src-tauri/gen/
+apps/crash/src-tauri/permissions/
+
+# Copied in by its prepack from packages/skill/kit (install.sh, install.ps1)
+packages/npm/install.sh
+packages/npm/install.ps1
+packages/npm/*.tgz
+
+# The videos for sharing that web/landing/tools/make-video.sh makes: release assets, not source
+web/media/

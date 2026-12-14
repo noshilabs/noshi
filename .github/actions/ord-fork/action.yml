@@ -1,0 +1,51 @@
+# Our ord fork, checked out at packages/ord/ord: the Rust crates use its ni-protocol and ordinals crates by path, so
+# nothing in Rust builds without it (README.md, Build). It isn't published yet, so where it lives is a setting of the
+# repository, not of this file:
+#   ORD_FORK_URL  (repository variable, required)  the fork's git URL, https
+#   ORD_FORK_REF  (repository variable, optional)  a branch, tag or full commit id; default the `noshi` branch
+#   ORD_FORK_TOKEN (repository secret, optional)   a read-only token, while the fork is private
+# Once the fork is public it becomes a git submodule (README.md), and this action goes.
+name: ord fork
+description: Checks out our ord fork at packages/ord/ord
+inputs:
+  url:
+    description: The fork's git URL (vars.ORD_FORK_URL)
+    required: false
+    default: https://github.com/noshilabs/ord.git
+  ref:
+    description: A branch, tag or full commit id (vars.ORD_FORK_REF)
+    required: false
+    default: noshi
+  token:
+    description: A token that can read the fork, while it is private (secrets.ORD_FORK_TOKEN)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Check out the ord fork
+      shell: bash
+      env:
+        URL: ${{ inputs.url }}
+        REF: ${{ inputs.ref }}
+        TOKEN: ${{ inputs.token }}
+      run: |
+        URL=${URL:-https://github.com/noshilabs/ord.git}
+        case $URL in
+          https://*) ;;
+          *) echo "::error title=ord fork::ORD_FORK_URL must be an https URL: $URL"; exit 1 ;;
+        esac
+        mkdir -p packages/ord/ord
+        cd packages/ord/ord
+        git init -q
+        git remote add origin "$URL"
+        # the token only as a header for this fetch, never in the remote's URL or the log
+        if [ -n "$TOKEN" ]; then
+          echo "::add-mask::$TOKEN"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch -q --depth 1 origin "${REF:-noshi}"
+        else
+          git fetch -q --depth 1 origin "${REF:-noshi}"
+        fi
+        git checkout -q --detach FETCH_HEAD
+        echo "ord fork: $(git rev-parse HEAD) ($URL, ${REF:-noshi})"

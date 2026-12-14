@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How sites work · noshi docs</title>
+  <meta name="description" content="A site is a few inscriptions under a name. Each time you publish, a new version is added and the old ones stay, so a site keeps its whole history, like a project kept in git." />
+  <meta property="og:site_name" content="noshi docs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://docs.noshi.cc/sites/" />
+  <meta property="og:title" content="How sites work · noshi docs" />
+  <meta property="og:description" content="A site is a few inscriptions under a name. Each time you publish, a new version is added and the old ones stay, so a site keeps its whole history, like a project kept in git." />
+  <meta property="og:image" content="https://docs.noshi.cc/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How sites work · noshi docs" />
+  <meta name="twitter:description" content="A site is a few inscriptions under a name. Each time you publish, a new version is added and the old ones stay, so a site keeps its whole history, like a project kept in git." />
+  <meta name="twitter:image" content="https://docs.noshi.cc/og.png" />
+  <link rel="icon" href="../../brand/icon_n_black.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../fonts/fonts.css" />
+  <link rel="stylesheet" href="../docs.css" />
+</head>
+<body data-root="../">
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="bar">
+    <button class="bar__menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg></button>
+    <a class="bar__brand" href="https://noshi.cc/"><span class="tile" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>noshi</a>
+    <a class="bar__docs" href="../">Docs</a>
+    <button class="bar__search" type="button" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><span>Search the docs</span><kbd>⌘K</kbd></button>
+    <nav class="bar__links" aria-label="noshi">
+      <a href="https://noshi.cc/">Home</a>
+      <a href="https://app.noshi.cc/">Web App</a>
+      <a href="https://market.noshi.cc/">Market</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a class="bar__pill" href="https://wallet.noshi.cc/">Get Wallet</a>
+    </nav>
+  </header>
+  <div class="frame">
+    <aside class="side" id="side" aria-label="Pages"><nav><div class="side__group"><p class="side__head">Start here</p><ul><li><a href="../">Welcome</a></li><li><a href="../install/">Install</a></li><li><a href="../networks/">Networks</a></li><li><a href="../the-window/">The window</a></li></ul></div><div class="side__group"><p class="side__head">The basics</p><ul><li><a href="../litecoin/">Litecoin in plain words</a></li><li><a href="../inscriptions/">Ordinals and inscriptions</a></li><li><a href="../names/">How names work</a></li><li><a href="../sites/" aria-current="page">How sites work</a></li><li><a href="../fees/">Fees and postage</a></li></ul></div><div class="side__group"><p class="side__head">Browsing</p><ul><li><a href="../find/">Find anything</a></li><li><a href="../webrings/">Webrings</a></li><li><a href="../files/">Files</a></li><li><a href="../page-info/">Page info</a></li></ul></div><div class="side__group"><p class="side__head">Your wallet</p><ul><li><a href="../wallet/">Create or restore</a></li><li><a href="../send-receive/">Receive and send</a></li><li><a href="../coins/">Coins and inscriptions</a></li><li><a href="../tokens/">Tokens</a></li><li><a href="../activity/">Activity</a></li><li><a href="../safety/">Keep it safe</a></li></ul></div><div class="side__group"><p class="side__head">Making things</p><ul><li><a href="../claim-a-name/">Claim a name</a></li><li><a href="../new-site/">Make a site</a></li><li><a href="../publish/">Publish and versions</a></li><li><a href="../inscribe/">Inscribe a file</a></li><li><a href="../guestbooks/">Guestbooks</a></li></ul></div><div class="side__group"><p class="side__head">Agents and the terminal</p><ul><li><a href="../agents/">Connect an agent</a></li><li><a href="../approvals/">Approvals and allowances</a></li><li><a href="../terminal/">noshi in the terminal</a></li></ul></div><div class="side__group"><p class="side__head">Reference</p><ul><li><a href="../shortcuts/">Keyboard shortcuts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../privacy/">Privacy policy</a></li></ul></div></nav></aside>
+    <main class="page" id="content">
+      <article>
+        <p class="page__group">The basics</p>
+        <h1>How sites work</h1>
+        <p class="page__lede">A site is a few inscriptions under a name. Each time you publish, a new version is added and the old ones stay, so a site keeps its whole history, like a project kept in git.</p>
+<h2 id="a-root-and-its-versions"><a class="anchor" href="#a-root-and-its-versions" aria-hidden="true" tabindex="-1">#</a>A root and its versions</h2>
+<p>A site starts with one inscription, its <strong>root</strong>. Each time you publish, your wallet adds a <strong>version</strong>: a small inscription, made a child of the root, that lists every file of the site and where each one is on Litecoin.</p>
+<ul><li>The newest version is the one people see when they open the site.</li><li>Old versions stay. Anyone can open version 1, or the site as it was at any block.</li><li>Only whoever holds the root can publish a new version.</li><li>Files that didn't change aren't written again: a new version points at the ones already there. Publishing a small change costs little.</li></ul>
+<p>People who use git will know the idea: the root is the project, and each version is a commit.</p>
+<figure class="shot"><img src="../img/sites.webp" alt="The Sites panel, with a site at version 3 and one change waiting to publish" loading="lazy" /><figcaption>noshi › Sites lists your sites, the version each is at, and whether anything has changed since you last published.</figcaption></figure>
+<h2 id="files-and-pages"><a class="anchor" href="#files-and-pages" aria-hidden="true" tabindex="-1">#</a>Files and pages</h2>
+<p>A site is ordinary web pages: an <code>index.html</code> that opens first, and any other pages, styles, pictures and scripts beside it. Links between them work as they do anywhere, so <code>&lt;a href=&quot;about.html&quot;&gt;</code> opens your About page.</p>
+<p>A site can also use any file already on Litecoin, yours or anyone's, without writing it again.</p>
+<h2 id="under-a-name"><a class="anchor" href="#under-a-name" aria-hidden="true" tabindex="-1">#</a>Under a name</h2>
+<p>A site doesn't need a name: it can be opened by its root's id. Pointing a name at it gives it an address like <code>maya.ltc</code>, and the name follows each new version. See <a href="../names/">How names work</a>.</p>
+<h2 id="what-a-site-says-about-itself"><a class="anchor" href="#what-a-site-says-about-itself" aria-hidden="true" tabindex="-1">#</a>What a site says about itself</h2>
+<p>When a site is first published, its root records the site's title. Like everything on Litecoin, the root never changes, so that title is fixed for good, as a book's title page is. Your pages' own <code>&lt;title&gt;</code> can change with every version.</p>
+<p>Publishing from the terminal can also give a new site a short description and say whether it is a site or an app (<code>noshi site publish --description … --type app</code>), and its credits: who made it and when, where it comes from, and who holds its rights. These too are kept in the root for good, so they can only be given at the first publish. Anyone can read them from a mirror at <code>/r/metadata/</code> and the root's id. The app doesn't ask for them yet. See <a href="../publish/#in-the-terminal">Publish and versions</a>.</p>
+<h2 id="webrings"><a class="anchor" href="#webrings" aria-hidden="true" tabindex="-1">#</a>Webrings</h2>
+<p>A <strong>webring</strong> is a loop of sites that link to each other, the way the early web's did. Under a site that is in a ring, noshi shows the ring's dock, with <strong>Previous</strong>, <strong>Random</strong> and <strong>Next</strong> to go round it.</p>
+<p>A ring belongs to whoever made it, and they say which sites are in it. A site joins by listing the ring in a version; it is in the ring once the ring lists it back. See <a href="../webrings/">Webrings</a>.</p>
+<h2 id="selling-or-giving-away-a-site"><a class="anchor" href="#selling-or-giving-away-a-site" aria-hidden="true" tabindex="-1">#</a>Selling or giving away a site</h2>
+<p>The root is an inscription like any other. Sending or selling it passes on the site, with its whole history and its guestbook. A name pointing at it is a separate inscription, so it can go with the site or stay with you.</p>
+      </article>
+      <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../names/"><span>Previous</span>How names work</a><a class="pager__next" href="../fees/"><span>Next</span>Fees and postage</a></nav>
+      <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
+    </main>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#a-root-and-its-versions">A root and its versions</a></li><li class="toc--2"><a href="#files-and-pages">Files and pages</a></li><li class="toc--2"><a href="#under-a-name">Under a name</a></li><li class="toc--2"><a href="#what-a-site-says-about-itself">What a site says about itself</a></li><li class="toc--2"><a href="#webrings">Webrings</a></li><li class="toc--2"><a href="#selling-or-giving-away-a-site">Selling or giving away a site</a></li></ul></nav>
+  </div>
+  <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+    <div class="find__box">
+      <label class="find__field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="find-list" /><kbd>esc</kbd></label>
+      <ul class="find__list" id="find-list" role="listbox"></ul>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" /></defs>
+</svg>
+  <script src="../docs.js" defer></script>
+</body>
+</html>

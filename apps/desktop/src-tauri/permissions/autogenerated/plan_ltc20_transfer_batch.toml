@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-ltc20-transfer-batch"
+description = "Enables the plan_ltc20_transfer_batch command without any pre-configured scope."
+commands.allow = ["plan_ltc20_transfer_batch"]
+
+[[permission]]
+identifier = "deny-plan-ltc20-transfer-batch"
+description = "Denies the plan_ltc20_transfer_batch command without any pre-configured scope."
+commands.deny = ["plan_ltc20_transfer_batch"]

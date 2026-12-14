@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self';
+  img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; manifest-src 'self'; base-uri 'none';
+  form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Builder · noshi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="#name" aria-label="noshi Builder: start">
+    <svg class="mark" viewBox="-20 -860 2949 880" aria-hidden="true"><use href="#wordmark"/></svg>
+    <small>Builder</small></a>
+  <nav class="steps" aria-label="Steps">
+    <a href="#name" data-step="name"><b>1</b> Name</a>
+    <a href="#build" data-step="build"><b>2</b> Build</a>
+    <a href="#publish" data-step="publish"><b>3</b> Publish</a>
+    <a href="#history" data-step="history"><b>4</b> History</a>
+    <a href="#settings" data-step="settings"><b>5</b> Settings</a>
+  </nav>
+  <a class="names-link" href="#names" data-step="names">Name index</a>
+  <button type="button" class="btn wallet-btn" id="wallet-btn" aria-haspopup="dialog">Wallet</button>
+</header>
+<div class="banner" id="banner" hidden><span id="banner-text"></span></div>
+<main id="main" tabindex="-1">
+  <p class="loading">Loading…</p>
+</main>
+<footer class="foot">
+  <span>Everything here lives on Litecoin, on The New Internet. Your keys never leave this browser.</span>
+  <nav><a href="#names">Name index</a> <a href="#file">Inscribe a single file</a></nav>
+</footer>
+<dialog id="wallet" aria-labelledby="wallet-title">
+  <div class="window">
+    <div class="titlebar"><h2 id="wallet-title">Your wallet</h2>
+      <button type="button" class="btn x" id="wallet-close" aria-label="Close">×</button></div>
+    <div class="body" id="wallet-body"></div>
+  </div>
+</dialog>
+<!-- the brand's letterforms (web/brand/noshi_wordmark.svg) -->
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+  <g id="wordmark" fill-rule="evenodd">
+        <path d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" />
+        <path transform="translate(707.4 0)" d="M170 6 L430 6 A170 170 0 0 0 600 -164 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -164 A170 170 0 0 0 170 6 Z M170 -114 L430 -114 A50 50 0 0 0 480 -164 L480 -436 A50 50 0 0 0 430 -486 L170 -486 A50 50 0 0 0 120 -436 L120 -164 A50 50 0 0 0 170 -114 Z" />
+        <path transform="translate(1402.8 0)" d="M534 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -410 A170 170 0 0 0 170 -240 L394 -240 A50 50 0 0 1 444 -190 L444 -164 A50 50 0 0 1 394 -114 L30 -114 A30 30 0 0 0 0 -84 L0 -24 A30 30 0 0 0 30 6 L394 6 A170 170 0 0 0 564 -164 L564 -190 A170 170 0 0 0 394 -360 L170 -360 A50 50 0 0 1 120 -410 L120 -436 A50 50 0 0 1 170 -486 L534 -486 A30 30 0 0 0 564 -516 L564 -576 A30 30 0 0 0 534 -606 Z" />
+        <path transform="translate(2066.3 0)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L120 -606 L120 -810 A30 30 0 0 0 90 -840 L30 -840 A30 30 0 0 0 0 -810 L0 -30 A30 30 0 0 0 30 0 Z" />
+        <path transform="translate(2789.2 0)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -570 A30 30 0 0 0 90 -600 L30 -600 A30 30 0 0 0 0 -570 L0 -30 A30 30 0 0 0 30 0 Z M45 -720 L75 -720 A45 45 0 0 0 120 -765 L120 -795 A45 45 0 0 0 75 -840 L45 -840 A45 45 0 0 0 0 -795 L0 -765 A45 45 0 0 0 45 -720 Z" />
+      </g>
+</defs></svg>
+<script type="module" src="app.js"></script>
+</body>
+</html>

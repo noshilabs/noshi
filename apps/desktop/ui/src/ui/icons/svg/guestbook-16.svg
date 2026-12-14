@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, guestbook, on a 16 px grid -->
+<path d="M1.5 3c2-1.1 4-1.1 6 .4v10.1c-2-1.4-4-1.4-6-.4z" fill="#fff" stroke="#000" stroke-linejoin="round"/>
+<path d="M14.5 3c-2-1.1-4-1.1-6 .4v10.1c2-1.4 4-1.4 6-.4z" fill="#fff" stroke="#000" stroke-linejoin="round"/>
+<path d="M3 6h3M3 8.5h3M10 6h3" stroke="#2B5FD9"/>
+<path d="M9 12.5 13.5 8l1.5 1.5-4.5 4.5-2 .5z" fill="#FFD84D" stroke="#000" stroke-linejoin="round"/>
+</svg>

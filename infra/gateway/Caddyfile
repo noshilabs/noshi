@@ -1,0 +1,15 @@
+# One origin for a mirror, so inscriptions can use /content, /r/* and /ni/* recursively.
+# TLS: Traefik (Coolify) terminates it on our box. A standalone mirror can replace ":80" with its domain to get HTTPS.
+:80 {
+	encode zstd gzip
+
+	# NI protocol: names, sites, webrings
+	handle /ni/* {
+		reverse_proxy indexer:8090
+	}
+
+	# Everything else is ord: the portal at /, the explorer, /content, /r/*
+	handle {
+		reverse_proxy ord-ltc:8080
+	}
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- UPRIGHT, for the Business ring: a rocket company's site in the manner of 1996, on the plan such a company's
+     site has now. Its name and a short menu stay at the top; under them the page is a stack of panels, each as tall
+     as the window, with its words at the bottom left and its picture beside them. Black, white capitals and one line
+     of blue; the browser's own Arial and Courier; the 216 safe colors. The pictures are GeoCities-era graphics kept
+     by Internet Archaeology (internetarchaeology.org), shown large with their pixels left square; the four rockets
+     and the way home were drawn for this page, in the same 216 colors.
+     The company, its rockets and its figures are made up. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#000000">
+<title>Upright</title>
+<style>
+  html { background: #000000 url(stars.gif); color: #FFFFFF; font: 16px/1.4 Arial, Helvetica, sans-serif; scroll-padding-top: 64px; }
+  body { margin: 0; }
+  a { color: #0000FF; }
+  a:visited { color: #800080; }
+  a:active { color: #FF0000; }
+  img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  .top { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 3vw; background: #000000; border-bottom: 3px solid #006699; }
+  .mark { font: bold clamp(22px, 2.6vw, 40px)/1 Arial, Helvetica, sans-serif; letter-spacing: .38em; }
+  .top nav { display: flex; gap: 6px; }
+  .top nav a { padding: 5px 12px; background: #CCCCCC; border: 2px outset #FFFFFF; font: bold 13px/1.2 Arial, Helvetica, sans-serif; text-transform: uppercase; }
+  .panel { box-sizing: border-box; min-height: calc(100vh - 60px); padding: 7vh 3vw; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; align-items: end; border-bottom: 1px solid #333333; }
+  .panel.wide { grid-template-columns: minmax(0, 1fr); align-items: center; }
+  h1, h2 { margin: 0 0 .4em; font-size: clamp(30px, 5vw, 84px); line-height: 1; text-transform: uppercase; }
+  p { margin: 0 0 1em; max-width: 34em; font-size: clamp(16px, 1.35vw, 22px); }
+  figure { margin: 0; align-self: center; }
+  #home img { border: 1px solid #FFFFFF; box-sizing: border-box; }
+  #home figcaption { color: #CCCCCC; font: clamp(12px, 1vw, 16px)/1.45 Arial, Helvetica, sans-serif; text-transform: none; }
+  figure.pair { display: grid; grid-template-columns: 144fr 196fr; gap: 3vw; align-items: center; }
+  figcaption, .note { margin-top: 10px; color: #999999; font: clamp(11px, .85vw, 14px)/1.4 "Courier New", Courier, monospace; text-transform: uppercase; }
+  .banner { box-sizing: border-box; aspect-ratio: 468 / 60; display: grid; place-content: center; text-align: center; background: #000000; border-top: 3px double #FFFFFF; border-bottom: 3px double #FFFFFF; text-transform: uppercase; }
+  .banner b { font-size: clamp(22px, 5vw, 90px); line-height: 1; }
+  .banner span { color: #CCCCCC; font-size: clamp(10px, 1.1vw, 18px); letter-spacing: .12em; }
+  .board { padding: 6vh 3vw; background: #000000; border-bottom: 1px solid #333333; }
+  pre { margin: 0; font: clamp(12px, 1.5vw, 24px)/1.35 "Courier New", Courier, monospace; }
+  .fleet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6vw; }
+  .fleet img { height: 27.9vw; object-fit: cover; image-rendering: auto; border: 1px solid #FFFFFF; box-sizing: border-box; }
+  .fleet figcaption { color: #FFFFFF; font: clamp(12px, 1vw, 16px)/1.4 Arial, Helvetica, sans-serif; text-transform: none; }
+  .fleet b { display: block; margin-bottom: .3em; font: bold clamp(16px, 1.7vw, 28px)/1.1 Arial, Helvetica, sans-serif; }
+  .fleet i { display: block; margin-top: .6em; color: #999999; font-style: normal; }
+  .testing { display: grid; grid-template-columns: clamp(71px, 9vw, 142px) minmax(0, 1fr); gap: 3vw; align-items: center; margin-top: 6vh; }
+  .testing h3 { margin: 0 0 .5em; font-size: clamp(18px, 2vw, 32px); text-transform: uppercase; }
+  footer { padding: 5vh 3vw; background: #000000; color: #999999; font: clamp(11px, .85vw, 14px)/1.6 "Courier New", Courier, monospace; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<header class="top">
+<div class="mark">&#9650; UPRIGHT</div>
+<nav><a href="#vehicles">Vehicles</a><a href="#overhead">Overhead</a><a href="#home">Recovery</a><a href="#mars">Mars</a></nav>
+</header>
+
+<section class="panel">
+<div>
+<h1>We build rockets that land standing up.</h1>
+<p>We design, build and launch rockets and spacecraft. Our boosters fly back and land on their legs, and we fly them again, the way an airline flies an airplane again.</p>
+<p>We would like, one day, to go further than the Moon. This page will be updated as that proceeds.</p>
+</div>
+<figure>
+<img src="earth.gif" width="316" height="221" alt="The Earth, seen from orbit">
+<figcaption>Fig. 1. The Earth, where all of our customers live. So far.</figcaption>
+</figure>
+</section>
+
+<div class="banner"><b>Your payload here.</b><span>Shared rides to orbit. Small satellites welcome.</span></div>
+
+<section class="board">
+<pre>STATUS BOARD
+------------------------------------------------------------
+TERN ............. FLYING. LANDING. FLYING AGAIN.
+TERN TRIPLE ...... AVAILABLE ON REQUEST
+CORACLE .......... CARRYING CREWS TO ORBIT AND BACK
+OVERHEAD ......... IN SERVICE
+ALBATROSS ........ IN TEST
+RECOVERY ......... ROUTINE
+MARS ............. PENDING</pre>
+</section>
+
+<section class="panel wide" id="vehicles">
+<div>
+<h2>Vehicles</h2>
+<div class="fleet">
+<figure>
+<img src="tern.gif" width="400" height="500" alt="A Tern lifting off at night beside its tower">
+<figcaption><b>Tern</b>64 m tall, 3.9 m across. 19,000 kg to low orbit. The first stage flies home and lands on its legs.<i>Drawn for this page</i></figcaption>
+</figure>
+<figure>
+<img src="triple.gif" width="400" height="500" alt="Two boosters landing side by side at dusk">
+<figcaption><b>Tern Triple</b>64 m tall, 11.7 m across. 52,000 kg to low orbit. Three first stages, side by side; here the outside two come home.<i>Drawn for this page</i></figcaption>
+</figure>
+<figure>
+<img src="coracle.gif" width="400" height="500" alt="A capsule coming down under three striped parachutes over the sea">
+<figcaption><b>Coracle</b>4.2 m tall, 4.0 m across. A crew of up to 6. It comes home under three canopies, onto the sea.<i>Drawn for this page</i></figcaption>
+</figure>
+<figure>
+<img src="albatross.gif" width="400" height="500" alt="A large rocket on its pad under floodlights">
+<figcaption><b>Albatross</b>118 m tall, 9.5 m across. About 90 tonnes to low orbit. Both stages land, and fly again.<i>Drawn for this page</i></figcaption>
+</figure>
+</div>
+<div class="note">All figures subject to improvement.</div>
+<div class="testing">
+<img src="boom.gif" width="71" height="100" alt="An explosion">
+<div>
+<h3>A note on testing</h3>
+<p>From time to time a test vehicle comes apart in flight. The term in the trade is Rapid Unscheduled Disassembly. We read the data and fly the next one. The next one is usually built already.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="panel" id="overhead">
+<div>
+<h2>Overhead</h2>
+<p>Overhead is our on-ramp to the Information Superhighway. The on-ramp is in orbit.</p>
+<p>Several thousand satellites circle about 550 km up. A flat antenna on the roof finds them by itself.</p>
+<p>No telephone line. No modem. No busy signal. It works on a mountain, on a ship at sea, and on an airliner in flight.</p>
+</div>
+<figure>
+<img src="sat.gif" width="400" height="267" alt="A satellite">
+<figcaption>Fig. 2. A satellite. Not one of ours: ours fold flat for the ride up.</figcaption>
+</figure>
+</section>
+
+<section class="panel" id="home">
+<div>
+<h2>Coming home</h2>
+<p>The first stage is most of what a rocket costs, so we bring ours back.</p>
+<p>When the stages part, the first one turns around and burns its engines to head for home. It falls tail first, burns again to slow down, puts out its legs and lands on the pad it left. We look it over, fill it up and fly it again.</p>
+</div>
+<figure>
+<img src="home.gif" width="480" height="270" alt="A diagram: a rocket goes up, the stages part, and the first stage flies back down to a pad beside the one it left">
+<figcaption>Fig. 3. The way home, in six steps. Not to scale.</figcaption>
+</figure>
+</section>
+
+<section class="panel" id="mars">
+<div>
+<h2>Mars, eventually</h2>
+<p>Fourth planet. 55 million km away at its nearest, 400 million at its farthest. One way: about six months.</p>
+<p>Albatross is the first of ours that could get there. It will go with cargo first, and with people when we are sure.</p>
+<p>Bring a coat: the average temperature is 63 degrees below zero, Celsius.</p>
+</div>
+<figure class="pair">
+<img src="mars.gif" width="144" height="134" alt="Mars">
+<img src="youhere.gif" width="196" height="160" alt="You are here: an arrow pointing into a galaxy">
+</figure>
+</section>
+
+<footer>
+Upright Rocket Company. Alamogordo, New Mexico, Earth.<br>
+Graphics from internetarchaeology.org. The rockets, the capsule and the way home were drawn for this page.
+</footer>
+
+</body>
+</html>

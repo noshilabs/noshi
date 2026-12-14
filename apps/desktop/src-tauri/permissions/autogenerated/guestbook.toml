@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-guestbook"
+description = "Enables the guestbook command without any pre-configured scope."
+commands.allow = ["guestbook"]
+
+[[permission]]
+identifier = "deny-guestbook"
+description = "Denies the guestbook command without any pre-configured scope."
+commands.deny = ["guestbook"]

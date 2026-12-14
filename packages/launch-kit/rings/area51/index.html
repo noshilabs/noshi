@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Area51: the home page of noshi's Area51 webring, a site that lists the ring and that the ring lists first. Its ring id and the launch kit's pictures are filled in as it is inscribed. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Area51 webring</title><meta name="description" content="Science fiction, fantasy, space, and the unexplained as documents."><meta name="keywords" content="science fiction, fantasy, space, unexplained"><link rel="icon" href="data:,">
+<style>[hidden]{display:none!important}code{overflow-wrap:anywhere}kbd{font:.92em ui-monospace,Menlo,monospace;white-space:nowrap}img{max-width:100%;height:auto}
+html{background:#0b1024;color:#e8e2cf;font:16px/1.55 Georgia,"Iowan Old Style",serif}
+body{margin:0;padding:64px 4vw 72px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:4vw;max-width:1160px;margin:0 auto}
+.side{padding-top:64px;color:#a8afcb;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.side b{display:block;margin:22px 0 4px;color:#e7c66a;letter-spacing:.14em;font-weight:600}
+.side q{display:block;font:italic 16px/1.5 Georgia,serif;color:#e8e2cf}.side a{color:#e7c66a}
+.folder{position:relative;background:#e9dbab;color:#2a2416;padding:46px 48px 40px;box-shadow:0 18px 40px #0009}
+.tabs{position:absolute;top:-31px;left:28px;display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.tabs a{display:block;background:#d8c68e;color:#2a2416;padding:8px 16px;font:600 12px/1 Helvetica,Arial,sans-serif;letter-spacing:.12em;text-decoration:none;border-radius:6px 6px 0 0}
+.tabs a:hover{background:#e9dbab}
+h1{margin:0;font:700 clamp(44px,7vw,88px)/.92 "Arial Narrow","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase}
+.stamp{position:absolute;top:40px;right:40px;border:3px solid #a3261c;color:#a3261c;padding:7px 12px;font:700 14px/1 Helvetica,Arial,sans-serif;letter-spacing:.22em;transform:rotate(-9deg)}
+.lede{font-size:20px;margin:14px 0 26px;max-width:30em}
+h2{margin:30px 0 8px;font:700 12px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #b9a66d;padding-bottom:5px}
+code{display:block;margin:8px 0;padding:10px 12px;background:#2a2416;color:#e9dbab;font:13px/1.5 ui-monospace,Menlo,monospace}
+#members{padding-left:1.4em;font-family:ui-monospace,Menlo,monospace;font-size:14px}#members a,#ringnav a{color:#7a2a12}
+#ringnav a{margin-right:14px;font:600 13px Helvetica,Arial,sans-serif}
+.foot{margin-top:30px;font-size:12px;color:#6d6244}
+@media(max-width:760px){.desk{grid-template-columns:1fr}.side{padding-top:0;order:2}.folder{padding:40px 22px 28px}.stamp{position:static;display:inline-block;margin-bottom:16px}}</style></head>
+<body>
+<div class="desk">
+<aside class="side">
+<b>CASE FILE</b>A webring on The New Internet, inscribed on Litecoin.
+<b>FROM THE RECORD</b><q>GeoCities’ directory, December 1996: “Area51 or Area51/Vault — A brave new world for science fiction and fantasy fans.”</q>
+<b>SOURCE</b><a href="https://web.archive.org/web/19961219233921/http://www.geocities.com/homestead/homedir.html">GeoCities directory, Dec 1996</a>
+<b>BADGE</b><img src="/content/{{kit:button-webring.svg}}" width="88" height="31" alt="Webring member">
+</aside>
+<main class="folder">
+<ul class="tabs"><li><a href="#brief">BRIEF</a></li><li><a href="#join">JOINING</a></li><li><a href="#sites">EXHIBITS</a></li></ul>
+<span class="stamp">OPEN RING</span>
+<h1 id="brief">Area51</h1>
+<p class="lede">Science fiction, fantasy, space, and the unexplained as documents.</p>
+<p>Pages about the science fiction and fantasy you read, watch or write, about space, and about the unexplained, told from the documents rather than the rumors.</p>
+<h2 id="join">Joining</h2>
+<p>In noshi, open the ring’s page and choose <b>Join…</b>: it opens Publish with the ring ticked.</p>
+<p>From a terminal:</p><code>noshi ring join {{ring}} --site mysite</code>
+<p><i>mysite</i> is your site’s folder or name. Only a small version is inscribed, your files as they are, and your other rings stay. The ring is open: its keeper adds every site that lists it.</p>
+<h2 id="sites">Exhibits: the sites in the ring</h2>
+<ol id="members" data-ring="{{ring}}"><li>The keeper’s list of sites shows here, read from the chain.</li></ol><p id="ringnav" hidden><a href="/ni/ring/{{ring}}/random">Random site</a> <a href="/ni/ring/{{ring}}/list">Every site</a></p>
+<p class="foot">A tribute to GeoCities and today’s ringmasters. noshi is not affiliated with or endorsed by Yahoo, GeoCities, Neocities or any webring service.</p>
+</main>
+</div>
+<script>(async()=>{const l=document.getElementById('members'),r=l.dataset.ring;if(!/^[0-9a-f]{64}i\d+$/.test(r))return
+const g=async u=>{const x=await fetch(u);if(!x.ok)throw x.status;return x.json()};let s,m=0
+try{s=(await g('/ni/api/ring/'+r)).members.map(e=>[e.title||e.name||e.site,'/ni/'+(e.name||e.site)+'/',e.site]);m=1}catch{try{
+let i=[],p=0,c,k;do{c=await g('/r/children/'+r+'/'+p++);i=i.concat(c.ids)}while(c.more&&p<20)
+for(const d of[...i.reverse(),r]){const o=await g('/content/'+d).catch(()=>0);if(o&&o.p=='ni'&&o.op=='ring'&&Array.isArray(o.members)){k=o.members;break}}
+s=k.map(e=>/i\d+$/.test(e)?['site '+e.slice(0,8),'/content/'+e,e]:[e,0,e])}catch{return}}
+l.textContent='';for(const[t,h,id]of s){const li=document.createElement('li'),a=document.createElement(h?'a':'span');if(h)a.href=h
+a.textContent=t;li.append(a);if(location.href.includes(id))li.append(' (this page)');l.append(li)}
+if(!s.length)l.innerHTML='<li>No sites yet: yours can be the first.</li>';if(m)document.getElementById('ringnav').hidden=false})()</script>
+</body></html>

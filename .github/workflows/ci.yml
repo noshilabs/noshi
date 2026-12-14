@@ -1,0 +1,179 @@
+# The tests, on every push and pull request: the Rust workspace (format, lints, tests) on Linux, the crates' tests on
+# macOS and Windows too, every JavaScript suite, the wallet extension's, and the release scripts and installers
+# themselves (shellcheck, PowerShell's parser, tools/*.test.mjs). The platform builds run on a tag (release.yml).
+#
+# The Rust crates build against our ord fork, which isn't published yet: the repository variable ORD_FORK_URL says
+# where it is (.github/actions/ord-fork). Actions are pinned by commit, with their version beside it.
+name: CI
+
+on:
+  # every branch; a tag runs release.yml instead
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
+  NODE_VERSION: 22
+
+jobs:
+  rust:
+    name: Rust (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/ord-fork
+        with:
+          url: ${{ vars.ORD_FORK_URL }}
+          ref: ${{ vars.ORD_FORK_REF || 'noshi' }}
+          token: ${{ secrets.ORD_FORK_TOKEN }}
+      # the workspace has the desktop apps in it (apps/*/src-tauri): Tauri's Linux prerequisites (README.md, Build)
+      - name: Install Tauri's Linux prerequisites
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libwebkit2gtk-4.1-dev librsvg2-dev \
+            libayatana-appindicator3-dev libxdo-dev libssl-dev
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/desktop/ui/package-lock.json
+      - uses: ./.github/actions/interfaces
+      # rust-toolchain.toml names the version and its components
+      - name: Install Rust
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref_name == github.event.repository.default_branch }}
+      # the workspace's own crates; --all would take in the ord fork's too, which its own CI checks
+      - name: Format
+        run: cargo fmt --check
+      - name: Lints
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --locked
+
+  rust-other:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      # aws-lc (TLS) assembles with NASM on Windows; without it, the crate's own prebuilt objects
+      AWS_LC_SYS_PREBUILT_NASM: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/ord-fork
+        with:
+          url: ${{ vars.ORD_FORK_URL }}
+          ref: ${{ vars.ORD_FORK_REF || 'noshi' }}
+          token: ${{ secrets.ORD_FORK_TOKEN }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/desktop/ui/package-lock.json
+      - uses: ./.github/actions/interfaces
+      - name: Install Rust
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref_name == github.event.repository.default_branch }}
+      - name: Tests (the wallet, the agents, the command line)
+        run: cargo test --locked -p ni-core -p ni-agent -p ni-cli
+      - name: The app builds
+        run: cargo build --locked -p ni-crash
+
+  js:
+    name: JavaScript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the protocol package checks its lists against ni-protocol's, in the fork
+      - uses: ./.github/actions/ord-fork
+        with:
+          url: ${{ vars.ORD_FORK_URL }}
+          ref: ${{ vars.ORD_FORK_REF || 'noshi' }}
+          token: ${{ secrets.ORD_FORK_TOKEN }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - uses: ./.github/actions/interfaces
+      - name: The desktop interface
+        working-directory: apps/desktop/ui
+        run: |
+          npm test
+          npm run typecheck
+          npm run lint
+      - name: noshi's interface
+        working-directory: apps/crash/ui
+        run: |
+          npx vitest run
+          npm run typecheck
+      # each package from its own lockfile; packages/indexer is left out: the first indexer, from before the ord fork
+      # indexed NI itself, whose tests are out of date (README.md)
+      - name: The packages
+        run: |
+          for package in protocol wallet sites netview playground builder skill; do
+            echo "::group::packages/$package"
+            (cd "packages/$package" && { [ ! -e package-lock.json ] || npm ci --no-audit --no-fund; } && npm test)
+            echo "::endgroup::"
+          done
+      - name: The release tools
+        run: node --test tools/*.test.mjs
+
+  release-tools:
+    name: Installers and release scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # shellcheck and pwsh come with GitHub's Ubuntu image
+      - name: Shell scripts
+        run: |
+          shellcheck -s sh -S warning packages/skill/kit/install.sh apps/crash/tools/release-mac.sh \
+            apps/crash/tools/release-linux.sh
+          sh -n packages/skill/kit/install.sh
+          # release.yml runs these directly
+          for script in apps/crash/tools/release-mac.sh apps/crash/tools/release-linux.sh; do
+            [ -x "$script" ] || { echo "::error file=$script::not executable (git update-index --chmod=+x)"; exit 1; }
+          done
+      - name: PowerShell scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($file in 'packages/skill/kit/install.ps1', 'apps/crash/tools/release-windows.ps1') {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$null, [ref]$errors) | Out-Null
+            foreach ($e in $errors) { Write-Output "::error file=$file,line=$($e.Extent.StartLineNumber)::$($e.Message)" }
+            if ($errors.Count) { $failed = $true }
+          }
+          if ($failed) { exit 1 }

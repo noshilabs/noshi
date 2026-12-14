@@ -1,0 +1,62 @@
+{
+ "job": "proposal-1989",
+ "fetched": "2026-12-09T09:51:24+00:00",
+ "files": [
+  {
+   "path": "proposal.html",
+   "url": "https://www.w3.org/History/1989/proposal.html",
+   "bytes": 33993,
+   "sha256": "d74149d3e170535ab9f33d35c94a9f92812e4b31bf89b4611bc75bcf730c64ac",
+   "type": "text/html; charset=iso-8859-1",
+   "memento": ""
+  },
+  {
+   "path": "proposal",
+   "url": "https://www.w3.org/History/1989/proposal",
+   "bytes": 68608,
+   "sha256": "0833207d1a6e5725c079f88deea1e943944090c9eef755d05a9e18fed6884302",
+   "type": "",
+   "memento": ""
+  },
+  {
+   "path": "proposal.rtf",
+   "url": "https://www.w3.org/History/1989/proposal.rtf",
+   "bytes": 88113,
+   "sha256": "1ae2c28eadc25bdc4709a4d383906ee9393b39f9c64439dc6683e8957987200b",
+   "type": "application/rtf",
+   "memento": ""
+  },
+  {
+   "path": "proposal-msw.html",
+   "url": "https://www.w3.org/History/1989/proposal-msw.html",
+   "bytes": 39795,
+   "sha256": "98c72e72d01a4931766723267ece3099964ff590691e74baa1400c50ae1ff851",
+   "type": "text/html; charset=iso-8859-1",
+   "memento": ""
+  },
+  {
+   "path": "Image1.gif",
+   "url": "https://www.w3.org/History/1989/Image1.gif",
+   "bytes": 6479,
+   "sha256": "6166518fc4879ef6d019d2b9043230543cf252110538951ae5ff3b2c9a18912b",
+   "type": "image/gif; qs=0.5",
+   "memento": ""
+  },
+  {
+   "path": "Image2.gif",
+   "url": "https://www.w3.org/History/1989/Image2.gif",
+   "bytes": 3953,
+   "sha256": "fe11cf783d0bb632ca767e74348b700e07df59d2b3cd86b549d2498268d76a04",
+   "type": "image/gif; qs=0.5",
+   "memento": ""
+  },
+  {
+   "path": "Image3.gif",
+   "url": "https://www.w3.org/History/1989/Image3.gif",
+   "bytes": 3359,
+   "sha256": "f292a59484f34b74343214cbdccaf43bea4bfbcbab6d51486cfbb77a23f64a49",
+   "type": "image/gif; qs=0.5",
+   "memento": ""
+  }
+ ]
+}

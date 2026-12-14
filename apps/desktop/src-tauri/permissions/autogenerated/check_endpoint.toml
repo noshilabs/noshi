@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-endpoint"
+description = "Enables the check_endpoint command without any pre-configured scope."
+commands.allow = ["check_endpoint"]
+
+[[permission]]
+identifier = "deny-check-endpoint"
+description = "Denies the check_endpoint command without any pre-configured scope."
+commands.deny = ["check_endpoint"]

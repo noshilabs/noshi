@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-allowances"
+description = "Enables the allowances command without any pre-configured scope."
+commands.allow = ["allowances"]
+
+[[permission]]
+identifier = "deny-allowances"
+description = "Denies the allowances command without any pre-configured scope."
+commands.deny = ["allowances"]

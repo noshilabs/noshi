@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-sign"
+description = "Enables the app_sign command without any pre-configured scope."
+commands.allow = ["app_sign"]
+
+[[permission]]
+identifier = "deny-app-sign"
+description = "Denies the app_sign command without any pre-configured scope."
+commands.deny = ["app_sign"]

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, keyboard shortcuts, on a 16 px grid -->
+<rect x=".5" y="4.5" width="15" height="8" rx="1" fill="#E4E4E4" stroke="#000"/>
+<path d="M2 6h2v1.5H2zM5 6h2v1.5H5zM8 6h2v1.5H8zM11 6h3v1.5h-3zM2 8.5h3V10H2zM6 8.5h2V10H6zM9 8.5h2V10H9zM12 8.5h2V10h-2zM4 11h8" fill="#555"/>
+<path d="M4 11h8" stroke="#555"/>
+</svg>

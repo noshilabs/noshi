@@ -1,0 +1,125 @@
+{
+  "n": 20,
+  "slug": "main-street",
+  "title": "Main Street",
+  "kind": "plain",
+  "membership": "open",
+  "day1": true,
+  "description": "Personal home pages: about me, my links, my guestbook.",
+  "about": "The page that is simply about you: who you are, what you like, your links and your guestbook.",
+  "echo": "Named for GeoCities' 1996 description of Heartland: \"Main Street in cyberspace.\"",
+  "sources": [
+    {
+      "label": "GeoCities directory, Dec 1996",
+      "url": "https://web.archive.org/web/19961219233921/http://www.geocities.com/homestead/homedir.html"
+    }
+  ],
+  "keywords": "personal home page, about me, links, guestbook",
+  "inscriptions": [
+    {
+      "step": "open",
+      "what": "the ring: a ring op with no members, a child of the directory",
+      "file": "main-street/ring.json",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "directory",
+      "bytes": 57,
+      "body": "{\"p\":\"ni\",\"op\":\"ring\",\"title\":\"Main Street\",\"members\":[]}",
+      "command": "noshi ring create \"Main Street\" --parent <directory> --dry-run"
+    },
+    {
+      "step": "root",
+      "what": "the home site's root: noshi's router page, with the site's Dublin Core metadata",
+      "file": "crates/ni-core/assets/router.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29306,
+      "metadata": {
+        "description": "Personal home pages: about me, my links, my guestbook.",
+        "title": "Main Street webring",
+        "type": "site"
+      },
+      "metadataBytes": 105,
+      "command": "noshi site publish out/main-street --ring <ring> -m \"Ring home\" --description \"Personal home pages: about me, my links, my guestbook.\" --dry-run"
+    },
+    {
+      "step": "commit",
+      "what": "the home's first version: a commit op, child of the root, listing the ring",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "root",
+      "bytes": 152,
+      "op": {
+        "p": "ni",
+        "op": "commit",
+        "tree": {
+          "index.html": "i1"
+        },
+        "message": "Ring home",
+        "rings": [
+          "<ring>"
+        ]
+      },
+      "command": "(the same publish)"
+    },
+    {
+      "step": "page",
+      "what": "the home page, inscription 1 of the version's reveal",
+      "file": "main-street/index.html",
+      "filled": "out/main-street/index.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5956,
+      "templateBytes": 5607,
+      "tokens": [
+        "ring",
+        "kit:divider-beads.svg",
+        "kit:button-webring.svg",
+        "kit:button-best-viewed.svg"
+      ],
+      "command": "(the same publish)"
+    },
+    {
+      "step": "member",
+      "what": "the keeper's first update: a ring op, child of the ring, naming the home as its first member",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "ring",
+      "bytes": 125,
+      "op": {
+        "p": "ni",
+        "op": "ring",
+        "title": "Main Street",
+        "members": [
+          "<home root>"
+        ]
+      },
+      "command": "noshi ring keep <ring> --dry-run"
+    }
+  ],
+  "plans": {
+    "open": {
+      "commit": 154,
+      "reveal": 268,
+      "vbytes": 422,
+      "outputs": 1
+    },
+    "root": {
+      "commit": 154,
+      "reveal": 7542,
+      "vbytes": 7696,
+      "outputs": 1
+    },
+    "version": {
+      "commit": 154,
+      "reveal": 1800,
+      "vbytes": 1954,
+      "outputs": 1
+    },
+    "member": {
+      "commit": 154,
+      "reveal": 286,
+      "vbytes": 440,
+      "outputs": 1
+    }
+  },
+  "bytes": 35701
+}

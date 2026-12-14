@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- THE LEDGER, for the Litecoin ring: fifteen years of Litecoin told the way the chain tells it, by block height. A
+     ruler across the top of the window runs from block 0 to the next halving, with a mark for every entry and one
+     for where the chain stood when the page was made; point at an entry and its mark lights. Every height, time and
+     hash was read from Litecoin Core's source and checked against a block explorer (litecoinspace.org) on 11 and 12
+     November 2026; what happened off the chain has its source beside it. Nothing here is rounded to make a better
+     story: where the usual date is wrong, the entry says so. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Litecoin's history by block height: genesis, the halvings, SegWit, Lightning, atomic swaps, MWEB, inscriptions, and the 2026 incident, each checked against the chain.">
+<title>The Ledger</title>
+<style>
+  html { background: #0b1220; color: #dfe6f2; font: 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  body { margin: 0; }
+  header { padding: 6vh 4vw 3vh; }
+  h1 { margin: 0; font-size: clamp(40px, 7vw, 110px); font-weight: 200; line-height: .95; letter-spacing: -.02em; }
+  .sub { margin: 18px 0 0; max-width: 40em; color: #93a3bd; font-size: clamp(16px, 1.4vw, 21px); }
+  /* the ruler: every block from 0 to the next halving, the width of the window */
+  .ruler { position: sticky; top: 0; z-index: 2; padding: 14px 4vw 26px; background: #0b1220; border-bottom: 1px solid #25324a; }
+  .bar { position: relative; height: 34px; border-left: 1px solid #5f7396; border-right: 1px solid #5f7396; background: linear-gradient(#25324a, #25324a) left center / 100% 1px no-repeat; }
+  .bar i { position: absolute; top: 9px; width: 1px; height: 16px; background: #93a3bd; }
+  .bar i.halving { top: 0; height: 34px; background: #5fa8ff; }
+  .bar i.now { top: 0; height: 34px; width: 2px; background: #ffd166; }
+  .bar i.on { top: -4px; height: 42px; width: 3px; margin-left: -1px; background: #ffffff; }
+  .ends { display: flex; justify-content: space-between; margin-top: 6px; color: #93a3bd; font: 12px/1 ui-monospace, Menlo, Consolas, monospace; }
+  .ends b { color: #ffd166; font-weight: normal; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 15vw) minmax(0, 13vw) minmax(0, 1fr); gap: 3vw; padding: 3.2vh 4vw; border-bottom: 1px solid #1a2438; }
+  li:hover, li:focus-within { background: #101a2e; }
+  .h { font-size: clamp(22px, 3vw, 50px); font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .h small { display: block; margin-top: 8px; color: #5fa8ff; font: 600 11px/1.3 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .when { color: #93a3bd; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; padding-top: .5em; }
+  h2 { margin: 0 0 .35em; font-size: clamp(19px, 1.9vw, 30px); font-weight: 500; line-height: 1.2; }
+  li p { margin: 0 0 .6em; max-width: 44em; }
+  .src { color: #93a3bd; font-size: 14px; }
+  .wrong { display: inline-block; margin-top: .2em; padding: 2px 8px; border: 1px solid #ffd166; color: #ffd166; font-size: 14px; }
+  li.now .h { color: #ffd166; }
+  li.next .h, li.next h2 { color: #93a3bd; }
+  code { font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #93a3bd; overflow-wrap: anywhere; }
+  a { color: #8fc1ff; }
+  a:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+  footer { padding: 6vh 4vw 9vh; color: #93a3bd; font-size: 15px; }
+  footer h2 { color: #dfe6f2; }
+  footer p { margin: 0 0 .7em; max-width: 52em; }
+  @media (max-width: 820px) { li { grid-template-columns: 1fr; gap: 6px; } }
+</style>
+</head>
+<body>
+
+<header>
+<h1>The Ledger</h1>
+<p class="sub">Litecoin's history the way the chain keeps it: by block height. Thirteen entries, each one checked against the blocks.</p>
+</header>
+
+<div class="ruler" aria-hidden="true">
+<div class="bar" id="bar"></div>
+<div class="ends"><span>block 0 &middot; October 2011</span><b>the chain when this page was made: 3,211,568</b><span>3,360,000 &middot; the next halving</span></div>
+</div>
+
+<ol id="entries">
+<li data-h="0"><div class="h">0</div><div class="when">2011-10-07<br>07:31:05 UTC</div><div>
+<h2>Genesis</h2>
+<p>The first block, made six days before the launch. It pays 50 litecoins and carries a headline: &ldquo;NY Times 05/Oct/2011 Steve Jobs, Apple&rsquo;s Visionary, Dies at 56&rdquo;.</p>
+<p><code>12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2</code></p></div></li>
+
+<li data-h="3"><div class="h">3</div><div class="when">2011-10-13<br>02:59:41 UTC</div><div>
+<h2>The launch</h2>
+<p>The first block anyone could mine. The launch was set for 03:00 GMT, and this one is stamped nineteen seconds early.</p></div></li>
+
+<li data-h="840000" class="halving"><div class="h">840,000<small>First halving</small></div><div class="when">2015-08-25<br>22:58:50 UTC</div><div>
+<h2>50 becomes 25</h2>
+<p>Every 840,000 blocks the reward for a block is cut in half. The block before this one paid 50 litecoins; this one paid 25, and fees.</p>
+<p><code>e2acdf2dd19a702e5d12a925f1e984b01e47a933562ca893656d4afb38b44ee3</code></p></div></li>
+
+<li data-h="1201536"><div class="h">1,201,536</div><div class="when">2017-05-10<br>16:03:46 UTC</div><div>
+<h2>SegWit</h2>
+<p>Segregated Witness takes effect: signatures move out of the part of a transaction that names it, which is what payment channels needed.</p>
+<p><code>53e0af7626f7f51ce9f3b6cfc36508a5b1d2f6c4a75ac215dc079442692a4c0b</code></p></div></li>
+
+<li data-h="1201581"><div class="h">1,201,581</div><div class="when">2017-05-10<br>18:52:10 UTC</div><div>
+<h2>The first Lightning payment on Litecoin</h2>
+<p>Forty-five blocks after SegWit, a channel is funded here. Christian Decker of Blockstream then pays 0.00000001 litecoin from Zurich to San Francisco, &ldquo;fully settled in a fraction of a second.&rdquo;</p>
+<p class="wrong">Often dated 11 May and credited to others. The block is 10 May; 11 May is the date of the report.</p>
+<p class="src">Rusty Russell, Blockstream, 11 May 2017: <a href="https://blog.blockstream.com/en-lightning-on-litecoin/">blog.blockstream.com/en-lightning-on-litecoin</a></p></div></li>
+
+<li data-h="1280211"><div class="h">1,280,211</div><div class="when">2017-09-19<br>16:31:06 UTC</div><div>
+<h2>A swap between two chains, with nobody in the middle</h2>
+<p>1.337 litecoins for 2.4066 decred, between Charlie Lee and a Decred developer: each side's coins locked so that either both move or neither does. Decred called it &ldquo;the first cross-chain atomic swap between Decred and Litecoin&rdquo;. Three days later: 10 litecoins for 0.1137 bitcoin.</p>
+<p class="src">Decred, 20 September 2017: <a href="https://blog.decred.org/2017/09/20/On-Chain-Atomic-Swaps/">blog.decred.org/2017/09/20/On-Chain-Atomic-Swaps</a>. Whether an earlier swap involving Litecoin exists isn't known.</p></div></li>
+
+<li data-h="1680000" class="halving"><div class="h">1,680,000<small>Second halving</small></div><div class="when">2019-08-05<br>10:16:10 UTC</div><div>
+<h2>25 becomes 12.5</h2>
+<p><code>036b153756927872daab7f1f72a27f2f45c401a833aa2c334b584f540235c338</code></p></div></li>
+
+<li data-h="2265984"><div class="h">2,265,984</div><div class="when">2022-05-20<br>05:04:16 UTC</div><div>
+<h2>MWEB</h2>
+<p>MimbleWimble Extension Blocks take effect: a second block beside each block, which you may move coins into, where amounts are hidden. It is defined by three proposals, LIP-2, LIP-3 and LIP-4, all placed in the public domain by their authors.</p>
+<p class="wrong">Often dated 19 May, or given as block 2,257,920. That block is where it was locked in; this is where it began, on the 20th by the chain's clock.</p>
+<p class="src">The proposals: <a href="https://github.com/litecoin-project/lips">github.com/litecoin-project/lips</a></p></div></li>
+
+<li data-h="2425370"><div class="h">2,425,370</div><div class="when">2023-02-19<br>20:26:43 UTC</div><div>
+<h2>Inscription 0</h2>
+<p>The first inscription on Litecoin: a PDF of 57,237 bytes, written into a transaction. &ldquo;The mimblewimble whitepaper will live within Litecoin forever,&rdquo; wrote the person who put it there. Every site on this network is kept the same way.</p>
+<p class="src"><a href="https://ordinalslite.com/inscription/0">ordinalslite.com/inscription/0</a></p></div></li>
+
+<li data-h="2520000" class="halving"><div class="h">2,520,000<small>Third halving</small></div><div class="when">2023-08-02<br>15:06:33 UTC</div><div>
+<h2>12.5 becomes 6.25</h2>
+<p><code>54cd0ef48a977c5bb9c845e0c67a4e9d17a5894b084aea4bf7e594122f5c0dc1</code></p></div></li>
+
+<li data-h="3073882"><div class="h">3,073,882</div><div class="when">2026-03-17<br>18:43:39 UTC</div><div>
+<h2>The MWEB incident</h2>
+<p>&ldquo;At block height 3,073,882, an attacker used a malicious MWEB input to peg out 85,034.47285734 LTC.&rdquo; The coins were returned, less a bounty of 850. On 25 April thirteen invalid blocks (3,095,931 to 3,095,943) were reorganised out of the chain, and some people who had traded against them lost money. Four releases of the software followed.</p>
+<p class="src">Litecoin Foundation, postmortem: <a href="https://litecoin.com/news/litecoin-mweb-security-incident-postmortem">litecoin.com/news/litecoin-mweb-security-incident-postmortem</a></p></div></li>
+
+<li data-h="3211568" class="now"><div class="h">3,211,568<small>When this page was made</small></div><div class="when">2026-11-12<br>02:39 UTC</div><div>
+<h2>92.65 percent</h2>
+<p>By the schedule, 77,822,306.25 litecoins had been issued by this block, out of 84,000,000 there will ever be. About 6.18 million are left. At the rule's pace, the last of them comes around 2143.</p></div></li>
+
+<li data-h="3360000" class="next halving"><div class="h">3,360,000<small>Fourth halving</small></div><div class="when">about<br>27 July 2027</div><div>
+<h2>6.25 will become 3.125</h2>
+<p>An estimate: 148,432 blocks from the entry above, at 150 seconds each. Other sites say the 30th, or August. The block is certain; the day isn't.</p></div></li>
+</ol>
+
+<footer>
+<h2>Off the chain</h2>
+<p><b>28 October 2025.</b> The Canary Litecoin ETF is launched on Nasdaq as LTCC. As of November 2026 it is the only spot Litecoin fund found in the SEC's records as listed on a United States exchange. Grayscale's Litecoin trust still trades over the counter. (Source: filings at sec.gov.)</p>
+<p><b>How this was checked.</b> Heights, times and hashes come from Litecoin Core's source (<code>chainparams.cpp</code>) and were compared with litecoinspace.org on 11 and 12 November 2026. Times are UTC. The share issued and the date of the next halving are worked out from the rules, not taken from a ticker.</p>
+<p><b>What isn't in it.</b> Prices. They aren't in the chain.</p>
+</footer>
+
+<script>
+// The ruler's marks: one for each entry, at its block's place between 0 and the next halving. Pointing at an entry,
+// or reaching it with the keyboard, lights its mark.
+(function () {
+  var END = 3360000, bar = document.getElementById('bar');
+  Array.prototype.forEach.call(document.querySelectorAll('#entries li'), function (li) {
+    var mark = document.createElement('i');
+    mark.style.left = (Number(li.getAttribute('data-h')) / END * 100) + '%';
+    if (li.classList.contains('halving')) mark.className = 'halving';
+    if (li.classList.contains('now')) mark.className = 'now';
+    var kind = mark.className;
+    bar.appendChild(mark);
+    li.addEventListener('pointerenter', function () { mark.className = kind + ' on'; });
+    li.addEventListener('pointerleave', function () { mark.className = kind; });
+  });
+})();
+</script>
+</body>
+</html>

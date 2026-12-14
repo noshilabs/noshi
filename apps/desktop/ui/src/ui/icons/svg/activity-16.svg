@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, activity, on a 16 px grid -->
+<rect x="2.5" y="2.5" width="11" height="13" fill="#C68A3A" stroke="#000"/>
+<rect x="4.5" y="4.5" width="7" height="9" fill="#fff" stroke="#000"/>
+<rect x="5.5" y="1.5" width="5" height="2" fill="#C9C9C9" stroke="#000"/>
+<path d="M6 7.5h4M6 9.5h4M6 11.5h3" stroke="#2B5FD9"/>
+</svg>

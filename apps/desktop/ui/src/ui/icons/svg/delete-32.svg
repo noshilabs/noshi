@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, delete, on a 32 px grid -->
+<path d="M12.5 7.5v-4h7v4" stroke="#000" stroke-width="1.5"/>
+<path d="M7.5 9.5h17l-2 19h-13z" fill="#C0C0C0" stroke="#000" stroke-linejoin="round"/>
+<path d="M8.5 10.5h6" stroke="#E4E4E4"/>
+<path d="M4 8.5h24" stroke="#000" stroke-width="2.4"/>
+<path d="M12.5 13v12M16 13v12M19.5 13v12" stroke="#555" stroke-width="1.5"/>
+</svg>

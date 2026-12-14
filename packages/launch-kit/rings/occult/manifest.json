@@ -1,0 +1,127 @@
+{
+  "n": 26,
+  "slug": "occult",
+  "title": "Occult",
+  "kind": "ours",
+  "membership": "open",
+  "day1": true,
+  "description": "Magic, tarot, folklore, sigils, the strange.",
+  "about": "Tarot, folklore, sigils, old books of magic and the strange, each from its sources.",
+  "echo": "In 2003 the webring directory kept Pagan rings under Religion & Beliefs; Circle Round carries the lane on today.",
+  "sources": [
+    {
+      "label": "webring directory, Oct 2003",
+      "url": "https://web.archive.org/web/20040105105612/http://dir.webring.com/rw"
+    },
+    {
+      "label": "Ray Thomas's webring list, 2026",
+      "url": "https://brisray.com/web/webring-list.htm"
+    }
+  ],
+  "keywords": "occult, tarot, folklore, sigils, magic",
+  "inscriptions": [
+    {
+      "step": "open",
+      "what": "the ring: a ring op with no members, a child of the directory",
+      "file": "occult/ring.json",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "directory",
+      "bytes": 52,
+      "body": "{\"p\":\"ni\",\"op\":\"ring\",\"title\":\"Occult\",\"members\":[]}",
+      "command": "noshi ring create \"Occult\" --parent <directory> --dry-run"
+    },
+    {
+      "step": "root",
+      "what": "the home site's root: noshi's router page, with the site's Dublin Core metadata",
+      "file": "crates/ni-core/assets/router.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29306,
+      "metadata": {
+        "description": "Magic, tarot, folklore, sigils, the strange.",
+        "title": "Occult webring",
+        "type": "site"
+      },
+      "metadataBytes": 90,
+      "command": "noshi site publish out/occult --ring <ring> -m \"Ring home\" --description \"Magic, tarot, folklore, sigils, the strange.\" --dry-run"
+    },
+    {
+      "step": "commit",
+      "what": "the home's first version: a commit op, child of the root, listing the ring",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "root",
+      "bytes": 152,
+      "op": {
+        "p": "ni",
+        "op": "commit",
+        "tree": {
+          "index.html": "i1"
+        },
+        "message": "Ring home",
+        "rings": [
+          "<ring>"
+        ]
+      },
+      "command": "(the same publish)"
+    },
+    {
+      "step": "page",
+      "what": "the home page, inscription 1 of the version's reveal",
+      "file": "occult/index.html",
+      "filled": "out/occult/index.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5465,
+      "templateBytes": 5193,
+      "tokens": [
+        "ring",
+        "kit:button-webring.svg"
+      ],
+      "command": "(the same publish)"
+    },
+    {
+      "step": "member",
+      "what": "the keeper's first update: a ring op, child of the ring, naming the home as its first member",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "ring",
+      "bytes": 120,
+      "op": {
+        "p": "ni",
+        "op": "ring",
+        "title": "Occult",
+        "members": [
+          "<home root>"
+        ]
+      },
+      "command": "noshi ring keep <ring> --dry-run"
+    }
+  ],
+  "plans": {
+    "open": {
+      "commit": 154,
+      "reveal": 267,
+      "vbytes": 421,
+      "outputs": 1
+    },
+    "root": {
+      "commit": 154,
+      "reveal": 7538,
+      "vbytes": 7692,
+      "outputs": 1
+    },
+    "version": {
+      "commit": 154,
+      "reveal": 1677,
+      "vbytes": 1831,
+      "outputs": 1
+    },
+    "member": {
+      "commit": 154,
+      "reveal": 284,
+      "vbytes": 438,
+      "outputs": 1
+    }
+  },
+  "bytes": 35185
+}

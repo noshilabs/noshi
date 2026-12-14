@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ni-protocol:v0:ring",
+  "title": "NI ring op",
+  "description": "A webring (its first inscription), or as a child of it, its new member list. The newest wins. Documentation only: src/ops.js is the reference. Parsers ignore unknown fields, and names are normalized (trimmed, lowercased) before this schema applies.",
+  "type": "object",
+  "required": [
+    "p",
+    "op",
+    "title",
+    "members"
+  ],
+  "properties": {
+    "p": {
+      "const": "ni"
+    },
+    "op": {
+      "const": "ring"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "members": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+            "description": "label.tld after trimming and lowercasing; punycode labels are plain ASCII."
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}i(0|[1-9][0-9]*)$",
+            "description": "Absolute inscription id <txid>i<n> (n fits a u32)."
+          }
+        ]
+      }
+    }
+  }
+}

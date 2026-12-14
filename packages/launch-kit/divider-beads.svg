@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 16"><title>Divider: beads</title>
+<!-- Divider bar: a string of gold beads on a blue thread, with a glowing bead riding back and forth. -->
+<style>.dbo{animation:dbo 3s ease-in-out infinite alternate}@keyframes dbo{to{transform:translateX(360px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="dbl"><stop offset="0" stop-color="#4af" stop-opacity="0"/><stop offset=".5" stop-color="#4af"/><stop offset="1" stop-color="#4af" stop-opacity="0"/></linearGradient><pattern id="dbp" width="24" height="16" patternUnits="userSpaceOnUse"><path d="M12 3l5 5-5 5-5-5z" fill="#ffd34d" stroke="#a6740b"/><circle cx="0" cy="8" r="1.6" fill="#fff"/><circle cx="24" cy="8" r="1.6" fill="#fff"/></pattern><radialGradient id="dbr"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9df"/><stop offset="1" stop-color="#4af" stop-opacity="0"/></radialGradient></defs>
+<rect y="7" width="400" height="2" fill="url(#dbl)"/><rect x="24" width="352" height="16" fill="url(#dbp)"/>
+<circle class="dbo" cx="20" cy="8" r="10" fill="url(#dbr)"/>
+</svg>

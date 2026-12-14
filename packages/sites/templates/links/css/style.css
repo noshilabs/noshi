@@ -1,0 +1,11 @@
+/* Gray like the browser around it, blue links, a table with a border: a hotlist of 1996. */
+body { margin: 16px; background: #c0c0c0; color: #000000; font-family: "Times New Roman", Times, serif; }
+h1 { color: #cc0000; }
+h2 { color: #000080; }
+a { color: #0000ee; }
+a:visited { color: #551a8b; }
+.grid { background: #ffffff; border-collapse: collapse; }
+.grid th { background: #000080; color: #ffffff; text-align: left; }
+hr { border: 1px inset #ffffff; }
+.webring { background: #000080; color: #ffffff; border: 2px outset #c0c0c0; }
+.webring a { color: #ffff66; }

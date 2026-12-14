@@ -1,0 +1,19 @@
+{
+  "name": "ni-protocol",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "NI protocol v0 as code: ops, names, paths and site versions (docs/PROTOCOL.md)",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": [
+    "src",
+    "schemas"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

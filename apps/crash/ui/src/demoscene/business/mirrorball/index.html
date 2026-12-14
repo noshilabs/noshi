@@ -1,0 +1,281 @@
+<!doctype html>
+<!-- MIRRORBALL, for the Business ring: a graphics-chip maker's site on the plan such a site has now (a black bar,
+     one wide picture with a few words and a button on it, then rows of cards on white, then black again to the
+     foot), with a mirror ball for a mark. The wide picture is not a picture: it is ray traced live by the graphics
+     card, four bounces a ray, and then brought down to the 216 safe colors, as the Demoscene's sites draw theirs.
+     Black and the one blue (#00CCFF), the browser's own Arial. The renderings on the cards are other people's, from
+     GeoCities pages of 1997 to 1999, kept by Internet Archaeology (internetarchaeology.org); the board and the chip
+     were drawn for this page. The company and its products are made up. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#000000">
+<title>Mirrorball</title>
+<style>
+  html { background: #000000; color: #FFFFFF; font: clamp(15px, 1.15vw, 19px)/1.45 Arial, Helvetica, sans-serif; scroll-padding-top: 12px; }
+  body { margin: 0; }
+  a { color: #0000FF; }
+  a:visited { color: #800080; }
+  a:active { color: #FF0000; }
+  /* the page lies over the ray tracer, which fills the window behind it; only the first screen lets it show */
+  .page { position: relative; z-index: 1; }
+  .black { background: #000000; }
+  .white { background: #FFFFFF; color: #000000; }
+  .top { display: flex; align-items: stretch; }
+  .eye { display: grid; place-content: center; width: clamp(44px, 4vw, 64px); background: #000000; }
+  /* the mark: a ball of small square mirrors, one of them catching the light */
+  .eye i { display: block; width: clamp(30px, 2.8vw, 46px); aspect-ratio: 1; border-radius: 50%;
+    background: repeating-linear-gradient(90deg, #000000 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, #000000 0 1px, transparent 1px 5px),
+      radial-gradient(circle at 34% 30%, #FFFFFF 0 9%, #00CCFF 24%, #006699 62%, #003366); }
+  .name { align-self: center; padding: 0 2vw 0 1vw; font: italic bold clamp(24px, 2.6vw, 42px)/1.5 Arial, Helvetica, sans-serif; }
+  .top nav { display: flex; align-items: center; gap: 6px; }
+  .top nav a { padding: 5px 12px; background: #CCCCCC; border: 2px outset #FFFFFF; font: bold 12px/1.2 Arial, Helvetica, sans-serif; text-transform: uppercase; white-space: nowrap; }
+  .where { align-self: center; margin-left: auto; padding-right: 3vw; color: #00CCFF; font-size: 11px; text-align: right; text-transform: uppercase; white-space: nowrap; }
+  .hero { position: relative; box-sizing: border-box; display: grid; align-content: center; min-height: 78vh; padding: 6vh 3vw 9vh; }
+  .kicker { justify-self: start; margin: 0 0 1em; padding: 4px 8px; background: #000000; color: #00CCFF; font-weight: bold; font-size: clamp(11px, .95vw, 16px); letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 0 0 .4em; max-width: 10em; font-size: clamp(30px, 4.6vw, 80px); line-height: 1.04; }
+  .hero p { margin: 0 0 1.6em; max-width: 26em; font-size: clamp(16px, 1.5vw, 26px); }
+  .go { display: inline-block; padding: .7em 1.6em; background: #00CCFF; color: #000000; font-weight: bold; text-decoration: none; }
+  .go:visited, .go:active { color: #000000; }
+  .live { position: absolute; right: 3vw; bottom: 3vh; padding: 6px 10px; background: #000000; color: #00CCFF; font: bold 11px/1.4 "Courier New", Courier, monospace; text-align: right; text-transform: uppercase; }
+  .banner { aspect-ratio: 468 / 34; display: grid; grid-template-columns: minmax(0, 1fr) 24%; background: #00CCFF; color: #000000; text-transform: uppercase; }
+  .banner b { align-self: center; text-align: center; font-size: clamp(16px, 3.4vw, 60px); line-height: 1; }
+  .banner span { display: grid; place-content: center; background: #000000; color: #00CCFF; font-weight: bold; font-size: clamp(11px, 1.6vw, 28px); line-height: 1.1; text-align: center; }
+  .banner small { display: block; margin-top: .4em; color: #FFFFFF; font-size: 46%; font-weight: normal; }
+  section { padding: 8vh 3vw; }
+  h2 { margin: 0 0 .8em; font-size: clamp(24px, 2.7vw, 46px); line-height: 1.05; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2vw; }
+  .card { border: 1px solid #CCCCCC; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #000000; }
+  .card img.plot { object-fit: contain; image-rendering: pixelated; }
+  .card div { padding: 1.4vw; }
+  .tag { margin: 0 0 .5em; color: #006699; font-weight: bold; font-size: clamp(10px, .8vw, 13px); letter-spacing: .12em; text-transform: uppercase; }
+  .card h3 { margin: 0 0 .4em; font-size: clamp(17px, 1.6vw, 27px); line-height: 1.15; }
+  .card p { margin: 0; }
+  .gpu { display: grid; grid-template-columns: minmax(0, 1fr) clamp(140px, 17vw, 300px); gap: 4vw; align-items: center; background: #00CCFF; color: #000000; }
+  .gpu img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #000000; box-sizing: border-box; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6vw; margin: 0; padding: 0; list-style: none; counter-reset: n; }
+  .three li { padding-top: .6em; border-top: 4px solid #000000; counter-increment: n; }
+  .three li::before { content: counter(n); display: block; margin-bottom: .15em; font: bold clamp(26px, 3vw, 52px)/1 Arial, Helvetica, sans-serif; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vw; }
+  .who { display: grid; grid-template-columns: 40% minmax(0, 1fr); border: 1px solid #CCCCCC; }
+  .who img { display: block; width: 100%; height: 100%; object-fit: cover; background: #000000; }
+  .who div { padding: 1.6vw; }
+  .who h3 { margin: 0 0 .5em; font-size: clamp(18px, 1.8vw, 30px); line-height: 1.1; }
+  .who p { margin: 0 0 .8em; }
+  .who .src { color: #666666; font-size: clamp(10px, .8vw, 13px); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .7em .9em; border: 1px solid #00CCFF; text-align: left; vertical-align: top; }
+  th { background: #003366; text-transform: uppercase; }
+  .years { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.6vw; margin: 0; padding: 0; list-style: none; }
+  .years li { padding-top: .7em; border-top: 4px solid #00CCFF; font-size: clamp(12px, 1vw, 16px); }
+  .years b { display: block; margin-bottom: .3em; color: #00CCFF; font-size: clamp(18px, 2.2vw, 38px); line-height: 1; }
+  footer { padding: 5vh 3vw; border-top: 1px solid #333333; color: #999999; font-size: clamp(11px, .85vw, 14px); }
+  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vw; margin-bottom: 4vh; }
+  .cols b { display: block; margin-bottom: .5em; color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top black">
+<div class="eye"><i></i></div>
+<div class="name">Mirrorball</div>
+<nav><a href="#lab">Rendering lab</a><a href="#gpu">What is a GPU?</a><a href="#company">Company</a><a href="#products">Products</a></nav>
+<div class="where">Fremont, California<br>Since 1994</div>
+</header>
+
+<section class="hero">
+<p class="kicker">Ray tracing, in real time</p>
+<h1>The chips that draw. The chips that think. The same chips.</h1>
+<p>We make the chips that draw 3D graphics, and the chips that run artificial intelligence. They turned out to be the same chips.</p>
+<div><a class="go" href="#gpu">What is a GPU?</a></div>
+<div class="live">Live: ray traced by your graphics card as you watch<br>Four bounces a ray. 216 colors.</div>
+</section>
+
+<div class="banner"><b>Is your PC 3D ready?</b><span>Mirrorball 3D<small>Ask your dealer</small></span></div>
+
+<section class="white" id="lab">
+<h2>From the rendering lab</h2>
+<div class="cards">
+<div class="card"><img src="teapot.jpg" width="640" height="480" alt="A rendered teapot"><div><p class="tag">Fig. 1</p><h3>The teapot</h3><p>The test object of computer graphics since 1975.</p></div></div>
+<div class="card"><img src="spheres.jpg" width="800" height="600" alt="Glass spheres over water, ray traced"><div><p class="tag">Fig. 2</p><h3>Ray tracing, 1997</h3><p>Every reflection is worked out, ray by ray. Then an overnight job for one picture. The one at the top of this page is done sixty times a second.</p></div></div>
+<div class="card"><img class="plot" src="plot.gif" width="180" height="138" alt="A surface plot, moving"><div><p class="tag">Fig. 3</p><h3>Not only games</h3><p>The same chip plots weather, molecules and markets.</p></div></div>
+</div>
+</section>
+
+<section class="gpu" id="gpu">
+<div>
+<h2>What is a GPU?</h2>
+<ol class="three">
+<li>A central processor does one hard sum after another.</li>
+<li>A Graphics Processing Unit does thousands of easy sums at the same moment. That is what a picture needs: every dot on your monitor, worked out again 60 times a second.</li>
+<li>It is also what a neural network needs, which is why the computers that are learning to read, write and drive are full of graphics cards.</li>
+</ol>
+</div>
+<img src="cubes.gif" width="213" height="252" alt="Green, yellow and blue blocks, stacked">
+</section>
+
+<section class="white" id="company">
+<h2>The company</h2>
+<div class="two">
+<div class="who">
+<img src="card.gif" width="480" height="554" alt="A graphics card seen from above: two fans, a blue stripe, gold contacts down one side">
+<div>
+<p class="tag">The board</p>
+<h3>Four engineers and a rented room</h3>
+<p>Mirrorball was started in 1994 by four engineers who had built flight simulators, in a room above a bicycle shop in Fremont, California. Their first board drew 3D in a window on an ordinary PC.</p>
+<p>This is the newest. Two fans, sixteen thousand cores, and a mirror ball in the middle of each fan.</p>
+<p class="src">Drawing: made for this page.</p>
+</div>
+</div>
+<div class="who">
+<img src="die.gif" width="480" height="554" alt="A chip seen from above, much enlarged: rows of small blue blocks with a band across the middle">
+<div>
+<p class="tag">Inside the chip</p>
+<h3>16,384 cores</h3>
+<p>The chip under the fans, seen from above and much enlarged. It is laid out in 128 blocks of 128 small cores each, and every core does one easy sum at a time.</p>
+<p>Across the middle runs a band of memory that all of them share. The gold strips at the top and the bottom talk to the memory chips around it.</p>
+<p class="src">Drawing: made for this page. Not to scale.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="black" id="products">
+<h2>Products</h2>
+<table>
+<tr><th>Product</th><th>For</th><th>What it does</th></tr>
+<tr><td><b>Mirrorball Arcade</b></td><td>The PC gamer</td><td>Draws the game. Traces the light in it as you play.</td></tr>
+<tr><td><b>Mirrorball Studio</b></td><td>The workstation</td><td>For engineers, architects and film studios.</td></tr>
+<tr><td><b>Mirrorball Hall</b></td><td>The data center</td><td>Rooms of GPUs, wired together, that train artificial intelligence.</td></tr>
+<tr><td><b>Mirrorball Pocket</b></td><td>Robots</td><td>A whole computer, smaller than a playing card.</td></tr>
+<tr><td><b>Mirrorball Road</b></td><td>Automobiles</td><td>The computer that watches the road.</td></tr>
+<tr><td><b>Facets</b></td><td>Programmers</td><td>Write an ordinary program. Run it on the graphics chip.</td></tr>
+</table>
+</section>
+
+<section class="black" id="history">
+<h2>How we got here</h2>
+<ol class="years">
+<li><b>1963</b>Ivan Sutherland's Sketchpad: drawing on a screen, with a light pen.</li>
+<li><b>1975</b>Martin Newell models a teapot at the University of Utah.</li>
+<li><b>1980</b>Turner Whitted traces rays for mirrors, shadows and glass.</li>
+<li><b>1986</b>James Kajiya writes down the rendering equation.</li>
+<li><b>1992</b>OpenGL 1.0.</li>
+<li><b>1994</b>Mirrorball, above a bicycle shop.</li>
+<li><b>Today</b>See the top of this page.</li>
+</ol>
+</section>
+
+<footer class="black">
+<div class="cols">
+<div><b>Products</b>Mirrorball Arcade<br>Mirrorball Studio<br>Mirrorball Hall<br>Mirrorball Pocket<br>Mirrorball Road</div>
+<div><b>For programmers</b>Facets</div>
+<div><b>Company</b>Fremont, California<br>Founded 1994<br>Privately held</div>
+<div><b>This page</b>The picture at the top is computed in your browser, by your own graphics card, and is never the same twice.</div>
+</div>
+Graphics from internetarchaeology.org. The board and the chip were drawn for this page.
+</footer>
+
+</div>
+
+<script type="x-shader/x-fragment" id="scene">
+// RAY TRACED, LIVE: the picture every ray tracer made first, four balls on a checked floor, done here for each dot of
+// the screen every frame. A ray leaves the eye, finds the nearest thing, takes its color and the sun's, and bounces,
+// up to four times. Two rays a dot, to soften the edges. Then each color is brought down to six steps of red, green
+// and blue, 216 colors in all (the web's safe ones), against an 8 by 8 pattern of thresholds.
+
+const vec3 SUN = vec3(-0.5051, 0.8081, 0.3030);
+
+vec4 ball(int i, float t) {
+  if (i == 0) return vec4(0.0, 1.0, 0.0, 1.0);
+  if (i == 1) return vec4(2.1 * cos(t * 0.5), 0.55 + 0.4 * abs(sin(t * 1.7)), 2.1 * sin(t * 0.5), 0.55);
+  if (i == 2) return vec4(1.7 * cos(t * 0.5 + 2.4), 0.4, 1.7 * sin(t * 0.5 + 2.4), 0.4);
+  return vec4(2.7 * cos(4.4 - t * 0.35), 0.3 + 0.9 * abs(sin(t * 1.1 + 1.0)), 2.7 * sin(4.4 - t * 0.35), 0.3);
+}
+float hitBall(vec3 ro, vec3 rd, vec4 s) {
+  vec3 oc = ro - s.xyz;
+  float b = dot(oc, rd), h = b * b - (dot(oc, oc) - s.w * s.w);
+  return h < 0.0 ? -1.0 : -b - sqrt(h);
+}
+// the nearest thing along a ray: how far, which way its surface faces, and which it is (0 the floor, 1 to 4 the balls)
+float nearest(vec3 ro, vec3 rd, float time, out vec3 n, out int id) {
+  float t = 1e9;
+  id = -1;
+  n = vec3(0.0, 1.0, 0.0);
+  if (rd.y < 0.0) { float tp = -ro.y / rd.y; if (tp > 1e-3) { t = tp; id = 0; } }
+  for (int i = 0; i < 4; i++) {
+    vec4 s = ball(i, time);
+    float tb = hitBall(ro, rd, s);
+    if (tb > 1e-3 && tb < t) { t = tb; id = i + 1; n = normalize(ro + rd * tb - s.xyz); }
+  }
+  return t;
+}
+float sunlit(vec3 p, float time) {
+  for (int i = 0; i < 4; i++) if (hitBall(p, SUN, ball(i, time)) > 0.0) return 0.25;
+  return 1.0;
+}
+vec3 sky(vec3 rd) {
+  float down = 1.0 - max(rd.y, 0.0);
+  return vec3(0.0, 0.1, 0.2) * down * down + vec3(0.6, 0.9, 1.0) * pow(max(dot(rd, SUN), 0.0), 200.0);
+}
+vec3 trace(vec3 ro, vec3 rd, float time) {
+  vec3 col = vec3(0.0);
+  float keep = 1.0;
+  for (int bounce = 0; bounce < 4; bounce++) {
+    vec3 n;
+    int id;
+    float t = nearest(ro, rd, time, n, id);
+    if (id < 0) { col += keep * sky(rd); break; }
+    vec3 p = ro + rd * t, base;
+    float mirror;
+    if (id == 0) { base = mix(vec3(0.02), vec3(0.0, 0.8, 1.0), mod(floor(p.x) + floor(p.z), 2.0)); mirror = 0.3; }
+    else if (id == 1) { base = vec3(0.04); mirror = 0.92; }
+    else if (id == 2) { base = vec3(0.0, 0.8, 1.0); mirror = 0.3; }
+    else if (id == 3) { base = vec3(0.9); mirror = 0.12; }
+    else { base = vec3(0.0, 0.2, 0.4); mirror = 0.75; }
+    float haze = exp(-0.045 * t);
+    float sun = max(dot(n, SUN), 0.0) * sunlit(p + n * 2e-3, time);
+    float shine = pow(max(dot(n, normalize(SUN - rd)), 0.0), 90.0) * sun;
+    col += keep * haze * ((1.0 - mirror) * base * (0.12 + 0.88 * sun) + shine);
+    keep *= mirror * haze;
+    if (keep < 0.02) break;
+    ro = p + n * 2e-3;
+    rd = reflect(rd, n);
+  }
+  return col;
+}
+float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
+
+void mainImage(out vec4 o, in vec2 f) {
+  float cell = max(1.0, floor(iResolution.y / 540.0));       // the size of a dot
+  vec2 g = floor(f / cell);
+  float aspect = iResolution.x / iResolution.y;
+  float a = iTime * 0.08 + 0.6;
+  vec3 ro = vec3(6.5 * cos(a), 2.2, 6.5 * sin(a)), ta = vec3(0.0, 0.8, 0.0);
+  vec3 ww = normalize(ta - ro), uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0))), vv = cross(uu, ww);
+  vec3 col = vec3(0.0);
+  for (int s = 0; s < 2; s++) {
+    vec2 q = (g + vec2(0.25 + 0.5 * float(s), 0.75 - 0.5 * float(s))) * cell;
+    vec2 uv = (q - 0.5 * iResolution.xy) / iResolution.y;
+    uv.x -= 0.2 * aspect;                                    // the balls stand right of the middle; the words are left
+    col += trace(ro, normalize(uv.x * uu + uv.y * vv + 1.6 * ww), iTime);
+  }
+  col *= 0.5;
+  // it is darker where the words are, so they can be read
+  col *= 0.22 + 0.78 * smoothstep(-0.5 * aspect, 0.02 * aspect, (f.x - 0.5 * iResolution.x) / iResolution.y);
+  col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));
+  col = min(floor(col * 5.0 + bayer8(g)) / 5.0, 1.0);
+  // the runtime's last pass lays a curve over everything, c / (1 + c / 4); this is that curve undone, so the six
+  // steps stay where the safe colors are
+  o = vec4(col / (1.0 - 0.25 * col), 1.0);
+}
+</script>
+<script src="noshi-gpu.js"></script>
+<script>NoshiGPU.run({ scene: document.getElementById('scene').textContent, title: 'Ray Traced, Live', hud: false, bloom: 0, still: 9 });</script>
+</body>
+</html>

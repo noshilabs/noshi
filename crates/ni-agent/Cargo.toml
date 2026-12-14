@@ -1,0 +1,36 @@
+[package]
+name = "ni-agent"
+version = "0.1.0"
+description = "Agents on The New Internet: the tool catalog, approvals, the audit log, the keychain, the app bridge and the MCP server"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+[dependencies]
+async-trait = "0.1.80"
+base64 = "0.22.1"
+hex = "0.4.3"
+interprocess = { version = "2.4.7", features = ["tokio"] }
+ni-core = { path = "../ni-core" }
+ni-protocol = { path = "../../packages/ord/ord/crates/ni-protocol" }
+# the official MCP SDK (modelcontextprotocol/rust-sdk), pinned: its API moves between releases
+rmcp = { version = "=3.8.0", default-features = false, features = ["server", "transport-io"] }
+serde = { version = "1.0.137", features = ["derive"] }
+serde_json = { version = "1.0.81", features = ["float_roundtrip", "preserve_order"] }
+tokio = { version = "1.43.0", features = ["io-std", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+zeroize = "1.8.0"
+
+# The OS keychain: macOS's Keychain, Windows' Credential Manager, Linux's kernel keyring (keyutils, which works
+# headless and in a static musl build; it forgets on reboot)
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6.3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6.3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6.3", features = ["linux-native"] }
+
+[dev-dependencies]
+bitcoin = { version = "0.32.102", features = ["serde"] }

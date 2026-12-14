@@ -1,0 +1,13 @@
+/* Starfield, Times and a gray beveled box: 1997 called. */
+body {
+  background: #000033 url(../img/bg.gif);
+  color: #ffff66;
+  font-family: "Times New Roman", Times, serif;
+}
+h1 { color: #ffffff; font-family: "Comic Sans MS", "Times New Roman", serif; }
+a { color: #66ffff; }
+a:visited { color: #ff99ff; }
+.bevel { background: #c0c0c0; color: #000000; border: 4px outset #ffffff; }
+.bevel a { color: #0000ee; }
+.bevel a:visited { color: #551a8b; }
+.webring { background: #000080; border: 2px outset #c0c0c0; }

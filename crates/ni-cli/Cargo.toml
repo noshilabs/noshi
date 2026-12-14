@@ -1,0 +1,33 @@
+[package]
+name = "ni-cli"
+version = "0.1.0"
+description = "noshi: The New Internet from the command line, and `noshi mcp` for agents"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+# The binary's name is also names::BINARY in ni-core. `ni`, its old name, is an alias the release installs beside it
+# (a link to the same binary), and the help says whichever name ran it (src/named.rs)
+[[bin]]
+name = "noshi"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22.1"
+clap = { version = "4.6.7", features = ["derive", "string"] }
+hex = "0.4.3"
+# the update check's signature, as Tauri's updater checks it (src/update.rs)
+minisign-verify = "0.3.0"
+ni-agent = { path = "../ni-agent" }
+ni-core = { path = "../ni-core" }
+ni-protocol = { path = "../../packages/ord/ord/crates/ni-protocol" }
+ratatui = "0.30.2"
+rpassword = "7.5.4"
+serde_json = { version = "1.0.81", features = ["float_roundtrip", "preserve_order"] }
+tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "signal", "time"] }
+toml_edit = "0.25.17"
+zeroize = "1.8.0"
+
+[dev-dependencies]
+bitcoin = { version = "0.32.102", features = ["serde"] }

@@ -1,0 +1,1357 @@
+/* ni-desktop-ui: the window, a browser first. Title bar, menu bar (first on the Mac), the component's toolbar with the
+   throbber, the "Go to:" bar with the Bookmarks button, the personal toolbar, the white page in a sunken frame, the
+   status bar with the component bar docked at its end. At phone width the toolbar keeps a few buttons with small
+   labels, the location bar takes two rows (one in the browser), and the components move to a labeled bottom bar in
+   place of the status bar. */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: 2px;
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+
+.splash {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 200px;
+  height: 100dvh;
+  margin: 0 auto;
+}
+
+.splash > div {
+  width: 100%;
+}
+
+.mark {
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- title bar */
+
+.titlebar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: var(--titlebar);
+  padding: 0 4px 0 7px;
+  background: var(--title-bg);
+  color: var(--title-fg);
+  font: 700 14px/1 var(--font-ui);
+  user-select: none;
+}
+
+.titlebar__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.titlebar__buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.titlebar__btn {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 18px;
+  background: var(--face);
+  box-shadow: var(--raised);
+  color: var(--ink);
+}
+
+.titlebar__btn--close {
+  margin-left: 2px;
+}
+
+.titlebar__box {
+  display: none;
+}
+
+/* mainnet: a window that can't be mistaken for the playground's. A red frame all round, a red title bar in both
+   looks, and "Real money" in it (M8) */
+.app--mainnet {
+  --title-bg: linear-gradient(90deg, #7a0d08, #e8908a);
+  border: 3px solid var(--red);
+}
+
+.app--mainnet .titlebar::after {
+  content: 'Real money';
+  padding: 2px 8px;
+  border: 1px solid #ffffff;
+  background: var(--red);
+  color: #ffffff;
+  font-size: 13px;
+}
+
+:root[data-look='platinum'] .app.app--mainnet {
+  --title-bg: repeating-linear-gradient(#e2aaa6 0 1px, #fbeeed 1px 2px);
+  border: 3px solid var(--red);
+}
+
+:root[data-look='platinum'] .app--mainnet .titlebar__text {
+  background: #fbeeed;
+}
+
+:root[data-look='platinum'] .app {
+  padding: 0;
+  border: 1px solid #000000;
+  box-shadow: none;
+}
+
+:root[data-look='platinum'] .titlebar {
+  justify-content: center;
+  height: var(--titlebar);
+  padding: 0 60px;
+  border-bottom: 1px solid #777777;
+}
+
+:root[data-look='platinum'] .titlebar__icon,
+:root[data-look='platinum'] .titlebar__buttons {
+  display: none;
+}
+
+:root[data-look='platinum'] .titlebar__text {
+  flex: none;
+  max-width: 100%;
+  padding: 0 12px;
+  background: #e2e2e2;
+  line-height: 27px;
+  text-align: center;
+}
+
+:root[data-look='platinum'] .titlebar__box {
+  position: absolute;
+  top: 6px;
+  display: block;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #000000;
+  background: linear-gradient(135deg, #ffffff, #a8a8a8);
+}
+
+:root[data-look='platinum'] .titlebar__box--close {
+  left: 10px;
+}
+
+:root[data-look='platinum'] .titlebar__box--zoom {
+  right: 32px;
+}
+
+:root[data-look='platinum'] .titlebar__box--zoom::after {
+  content: '';
+  position: absolute;
+  inset: 1px 5px 5px 1px;
+  border: 1px solid #000000;
+}
+
+:root[data-look='platinum'] .titlebar__box--collapse {
+  right: 10px;
+}
+
+:root[data-look='platinum'] .titlebar__box--collapse::after {
+  content: '';
+  position: absolute;
+  inset: 5px 1px;
+  border-top: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+}
+
+/* ---------------------------------------------------------------- menu bar */
+
+.menubar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: none;
+  height: var(--menubar);
+  padding: 0 3px;
+  user-select: none;
+}
+
+.menubar__mark,
+.menubar__clock {
+  display: none;
+}
+
+.menubar__item {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/24px var(--font-ui);
+}
+
+.menubar__item[data-state='open'] {
+  background: var(--hl);
+  color: var(--hl-fg);
+}
+
+/* a menu title under the keyboard is highlighted like an open one: an outline would be cut by the bar */
+:root .menubar__item:focus-visible {
+  outline: none;
+  background: var(--hl);
+  color: var(--hl-fg);
+}
+
+.menubar__menu {
+  min-width: 240px;
+}
+
+.menu__item[data-state='open'] {
+  background: var(--hl);
+  color: var(--hl-fg);
+}
+
+:root[data-look='platinum'] .menubar {
+  order: -1;
+  height: var(--menubar);
+  padding: 0 12px;
+  border-bottom: 1px solid #000000;
+  background: #f2f2f2;
+}
+
+:root[data-look='platinum'] .menubar__mark {
+  display: block;
+  margin-right: 10px;
+}
+
+:root[data-look='platinum'] .menubar__item {
+  height: 25px;
+  padding: 0 11px;
+  font-weight: 700;
+  line-height: 25px;
+}
+
+:root[data-look='platinum'] .menubar__clock {
+  display: block;
+  margin-left: auto;
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------- toolbar */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: var(--toolbar);
+  padding: 4px 8px;
+  border-top: 1px solid var(--hi);
+  border-bottom: 1px solid var(--lo);
+  box-shadow: inset 0 1px 0 var(--lo);
+}
+
+.toolbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 68px;
+  height: 66px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 13px/1 var(--font-ui);
+  text-decoration: none;
+}
+
+.tb:hover {
+  text-decoration: none;
+}
+
+.tb:hover:not(:disabled) {
+  box-shadow: var(--raised-thin);
+}
+
+.tb:active:not(:disabled),
+.tb[data-state='open'] {
+  box-shadow: var(--sunken-thin);
+}
+
+.tb:active:not(:disabled) > *,
+.tb[data-state='open'] > * {
+  transform: translate(1px, 1px);
+}
+
+.tb[aria-current='page'] {
+  background: var(--face-hi);
+  box-shadow: var(--sunken);
+}
+
+.tb:focus-visible {
+  outline: 1px dotted var(--focus);
+  outline-offset: -4px;
+}
+
+.tb:disabled {
+  color: var(--lo);
+  text-shadow: 1px 1px 0 var(--hi);
+}
+
+.tb:disabled .icon {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.tb__count {
+  position: absolute;
+  top: 3px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border: 1px solid var(--ink);
+  background: #d2402f;
+  color: #ffffff;
+  font: 700 12px/1 var(--font-ui);
+}
+
+.toolbar__sep {
+  width: 2px;
+  height: 54px;
+  margin: 0 8px;
+  border-left: 1px solid var(--lo);
+  border-right: 1px solid var(--hi);
+}
+
+.throbber {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  margin-left: auto;
+  padding: 2px;
+  box-shadow: var(--sunken);
+}
+
+.throbber:hover {
+  text-decoration: none;
+}
+
+.throbber:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* a button whose label is a few words: Edit This Page, Claim This Name… */
+.tb--text {
+  width: auto;
+  min-width: 76px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.tb[aria-pressed='true'] {
+  background: var(--face-hi);
+  box-shadow: var(--sunken);
+}
+
+:root[data-look='platinum'] .tb[aria-pressed='true'] {
+  background: #c8c8c8;
+  box-shadow: inset 1px 1px #888888, inset -1px -1px #ffffff;
+}
+
+.throbber__art.is-busy .throbber__comet {
+  animation: ni-comet 1.4s linear infinite;
+}
+
+.throbber__art.is-busy .throbber__star {
+  animation: ni-twinkle 0.9s steps(2) infinite;
+}
+
+.throbber__art.is-busy .throbber__star--b {
+  animation-delay: 0.45s;
+}
+
+@keyframes ni-comet {
+  0% {
+    transform: translate(-26px, 18px);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(16px, -11px);
+    opacity: 0;
+  }
+}
+
+@keyframes ni-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+:root[data-look='platinum'] .toolbar {
+  border-top: 0;
+  border-bottom: 1px solid #999999;
+  box-shadow: none;
+}
+
+:root[data-look='platinum'] .tb {
+  border-radius: 4px;
+}
+
+:root[data-look='platinum'] .tb:hover:not(:disabled) {
+  box-shadow: inset 1px 1px #ffffff, inset -1px -1px #999999;
+}
+
+:root[data-look='platinum'] .tb[aria-current='page'],
+:root[data-look='platinum'] .tb:active:not(:disabled) {
+  background: #c8c8c8;
+  box-shadow: inset 1px 1px #888888, inset -1px -1px #ffffff;
+}
+
+:root[data-look='platinum'] .tb:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+:root[data-look='platinum'] .throbber {
+  box-shadow: inset 1px 1px #555555, inset -1px -1px #ffffff;
+}
+
+/* ---------------------------------------------------------------- Go to, and the balance */
+
+.locbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: var(--locbar);
+  padding: 0 10px;
+  border-top: 1px solid var(--hi);
+  border-bottom: 1px solid var(--lo);
+}
+
+.locbar__go {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  max-width: 900px;
+}
+
+.locbar__label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.locbar__field {
+  flex: 1;
+  height: 30px;
+  padding-right: 3px;
+}
+
+.locbar__drop {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: var(--face);
+  box-shadow: var(--raised);
+  color: var(--ink);
+}
+
+.locbar__drop:active,
+.locbar__drop[data-state='open'] {
+  box-shadow: var(--pressed);
+}
+
+.locbar__coins {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* the Bookmarks button: Netscape's quickfile, at the bar's start */
+.locbar__marks {
+  flex: none;
+  gap: 6px;
+}
+
+.locbar__marks .glyph,
+.locbar__marks > svg:last-child {
+  margin-left: 2px;
+}
+
+.locbar__go {
+  position: relative;
+}
+
+.locbar__spin {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* what fits what is typed: recent places, bookmarks, your names, then the index's */
+.goto__list {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 70px;
+  right: 60px;
+  z-index: var(--z-overlay);
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.goto__item {
+  height: auto;
+  min-height: 34px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  cursor: pointer;
+}
+
+.goto__text {
+  display: grid;
+  min-width: 0;
+  line-height: 16px;
+}
+
+.goto__item.is-active,
+.goto__item:hover {
+  background: var(--hl);
+  color: var(--hl-fg);
+}
+
+.goto__title,
+.goto__where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goto__where {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.goto__item.is-active .goto__where,
+.goto__item:hover .goto__where {
+  color: inherit;
+}
+
+/* the personal toolbar: one bookmarks folder, as buttons */
+.ptoolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  min-height: 30px;
+  padding: 2px 8px;
+  border-bottom: 1px solid var(--lo);
+  overflow: hidden;
+  font-size: var(--text-sm);
+}
+
+.ptoolbar__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  height: 24px;
+  padding: 0 8px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ptoolbar__item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ptoolbar__item:hover {
+  box-shadow: var(--raised-thin);
+  text-decoration: none;
+}
+
+.ptoolbar__item:active {
+  box-shadow: var(--sunken-thin);
+}
+
+:root[data-look='platinum'] .ptoolbar {
+  border-bottom-color: #999999;
+}
+
+:root[data-look='platinum'] .ptoolbar__item {
+  border-radius: 3px;
+}
+
+.locbar__balance-label {
+  white-space: nowrap;
+}
+
+.locbar__balance {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 150px;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--page);
+  box-shadow: var(--field-shadow);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.locbar__balance:hover {
+  text-decoration: none;
+}
+
+.locbar__balance .amount__zeros {
+  color: inherit;
+}
+
+/* the wallet's own change on its way back: spendable, and counted in the balance */
+.locbar__settling {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+:root[data-look='platinum'] .locbar {
+  border-top: 0;
+  border-bottom: 1px solid #999999;
+}
+
+:root[data-look='platinum'] .locbar__drop {
+  border: 1px solid #000000;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #d4d4d4);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- the page */
+
+.main {
+  --surface: var(--page);
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 2px;
+  padding: 2px;
+  background: var(--page);
+  box-shadow: var(--sunken);
+  overflow: hidden;
+}
+
+.main:focus {
+  outline: none;
+}
+
+:root[data-look='platinum'] .main {
+  margin: 0;
+  padding: 1px;
+  box-shadow: inset 1px 1px #777777, inset -1px -1px #ffffff;
+}
+
+/* a screen restyled for the new look scrolls inside the page */
+.screen {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px 28px 36px;
+  overflow: auto;
+  font-family: var(--font-page);
+}
+
+/* ---------------------------------------------------------------- status bar */
+
+.statusbar {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  height: var(--statusbar);
+  padding: 2px 0 0;
+  font-size: var(--text-sm);
+}
+
+.status__cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  box-shadow: var(--sunken-thin);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.status__message {
+  flex: 1;
+}
+
+.status__cell > .ai {
+  flex: none;
+}
+
+.status__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status__meter {
+  padding: 0 5px;
+}
+
+.status__meter:hover {
+  text-decoration: none;
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+  width: 126px;
+  height: 18px;
+  padding: 2px;
+  box-shadow: var(--sunken-thin);
+}
+
+.segments i {
+  width: 10px;
+}
+
+.segments i.is-on {
+  background: var(--meter);
+}
+
+.status__money {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* the block: Litecoin, live */
+.status__block {
+  color: var(--ink);
+}
+
+.status__block:hover {
+  text-decoration: underline;
+}
+
+/* news of a site you follow, until you look */
+.status__news {
+  flex: 0 1 auto;
+  max-width: 250px;
+  border: 0;
+  background: var(--tip-bg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.status__news:hover .status__text {
+  text-decoration: underline;
+}
+
+/* Communicator's component bar, docked at the status bar's end */
+.compbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+
+/* in the toolbar its items are toolbar buttons (.tb) that happen to be links */
+.compbar__item {
+  position: relative;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.compbar__item:hover {
+  text-decoration: none;
+}
+
+.compbar__item[aria-current='page'] {
+  font-weight: 700;
+}
+
+.compbar__count {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border: 1px solid var(--ink);
+  background: #d2402f;
+  color: #ffffff;
+  font: 700 11px/1 var(--font-ui);
+}
+
+.compbar--bottom {
+  display: none;
+}
+
+.status__money.is-real {
+  color: var(--red);
+}
+
+:root[data-look='platinum'] .status__cell,
+:root[data-look='platinum'] .segments {
+  box-shadow: inset 1px 1px #aaaaaa, inset -1px -1px #ffffff;
+}
+
+/* ---------------------------------------------------------------- a component's page: its title, description and actions */
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.page--fill {
+  overflow: hidden;
+}
+
+.page--fill .page__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.page--fill .table-wrap {
+  flex: 1;
+  border-top: 1px solid var(--lo);
+}
+
+.page__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 22px 28px 16px;
+}
+
+.page__heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page__title {
+  font: 700 22px/28px var(--font-page);
+}
+
+.page__description {
+  max-width: 820px;
+  color: var(--muted);
+  font-family: var(--font-page);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.page__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 0 28px 14px;
+}
+
+.page__body {
+  padding: 0 28px 36px;
+}
+
+.page__search {
+  width: 300px;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+
+.crumbs span > span {
+  margin-left: 4px;
+  color: var(--muted);
+}
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  width: var(--inspector);
+  flex: none;
+  min-height: 0;
+  margin: 16px 16px 16px 0;
+  border: 1px solid var(--box-line);
+  background: var(--page);
+  overflow-y: auto;
+}
+
+.inspector--sheet {
+  width: auto;
+  margin: -12px -11px -8px;
+  border: 0;
+}
+
+.inspector__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 6px 9px 14px;
+  border-bottom: 1px solid var(--bar-line);
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+}
+
+.inspector__heading {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.inspector__title {
+  font: 700 16px/22px var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.inspector__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+
+.inspector__actions {
+  display: flex;
+  gap: 4px;
+}
+
+.inspector__section {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.inspector__section + .inspector__section {
+  border-top: 1px dotted #b8b8b8;
+}
+
+.inspector__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.inspector__section-title {
+  font: 700 14px/20px var(--font-ui);
+}
+
+/* ---------------------------------------------------------------- phone width */
+
+/* a narrower window: the toolbar's buttons close up, then the components keep only their icons */
+@media (max-width: 1280px) {
+  .toolbar {
+    gap: 4px;
+  }
+
+  .tb {
+    width: 58px;
+  }
+
+  .toolbar__sep {
+    margin: 0 3px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .toolbar > .compbar .tb {
+    width: 40px;
+  }
+
+  .toolbar > .compbar .tb__label {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --toolbar: 52px;
+  }
+
+  .titlebar__buttons {
+    display: none;
+  }
+
+  /* the menus scroll sideways rather than widen the window (WebKit's bold Platinum labels run past 390 px) */
+  .menubar {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .menubar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .menubar__item {
+    flex: none;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  :root[data-look='platinum'] .menubar {
+    padding: 0 4px;
+  }
+
+  :root[data-look='platinum'] .menubar__item {
+    padding: 0 4px;
+  }
+
+  :root[data-look='platinum'] .menubar__mark {
+    margin-right: 4px;
+  }
+
+  :root[data-look='platinum'] .menubar__clock {
+    display: none;
+  }
+
+  .toolbar {
+    gap: 4px;
+    padding: 3px 4px;
+  }
+
+  .toolbar__nav {
+    flex: 1;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  /* a few buttons, with small labels under their icons */
+  .tb {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 76px;
+    height: 46px;
+    gap: 2px;
+  }
+
+  .tb .ai--32,
+  .tb .ai--32 svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .tb__label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tb--wide,
+  .toolbar__sep {
+    display: none;
+  }
+
+  .tb__count {
+    top: 0;
+    right: 2px;
+  }
+
+  .throbber {
+    display: none;
+  }
+
+  .ptoolbar {
+    display: none;
+  }
+
+  .locbar__marks-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .goto__list {
+    left: 0;
+    right: 0;
+  }
+
+  .goto__from {
+    display: none;
+  }
+
+  /* browsing needs no wallet: the browser's bar is Go to alone */
+  .locbar--browser .locbar__coins {
+    display: none;
+  }
+
+  .statusbar {
+    display: none;
+  }
+
+  .compbar--bottom {
+    display: flex;
+    justify-content: space-around;
+    min-height: 54px;
+    padding: 2px 0 calc(2px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--hi);
+    box-shadow: none;
+  }
+
+  .toolbar > .compbar {
+    display: none;
+  }
+
+  .compbar--bottom .compbar__item {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 2px 0;
+    font-size: 11px;
+  }
+
+  .compbar--bottom .compbar__count {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+  }
+
+  .locbar {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    padding: 4px 6px;
+  }
+
+  .locbar__go {
+    flex: 1 1 0;
+    gap: 6px;
+  }
+
+  .locbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .locbar__submit {
+    min-width: 44px;
+  }
+
+  .locbar__coins {
+    flex-basis: 100%;
+    gap: 6px;
+  }
+
+  .locbar__balance {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* room for "(0.0317 of it settling)" under the balance: the box says what it is */
+  .locbar__coins--settling .locbar__balance-label {
+    display: none;
+  }
+
+  .locbar__coins--settling .locbar__balance {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    height: auto;
+    min-height: 30px;
+    padding: 2px 10px;
+    line-height: 1.15;
+  }
+
+  .locbar__coins--settling .locbar__settling {
+    margin-left: 0;
+  }
+
+  .status__lock-text,
+  .status__block {
+    display: none;
+  }
+
+  .segments {
+    width: 64px;
+  }
+
+  .segments i:nth-child(even) {
+    display: none;
+  }
+
+  .status__cell {
+    padding: 0 5px;
+  }
+
+  .screen {
+    padding: 14px 12px 24px;
+  }
+
+  .page__header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 12px 12px 8px;
+  }
+
+  .page__actions {
+    justify-content: flex-start;
+  }
+
+  .page__toolbar {
+    padding: 0 12px 8px;
+  }
+
+  .page__body {
+    padding: 0 12px 20px;
+  }
+
+  .page__search {
+    width: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------- Graphite (ui/tokens.css): the chrome's bars */
+:root[data-finish='graphite'] .menubar {
+  border-bottom-color: var(--bar-line);
+  background: var(--face-hi);
+}
+
+:root[data-finish='graphite'] .menubar__item {
+  border-radius: 5px;
+  font-weight: 500;
+}
+
+:root[data-finish='graphite'] .toolbar {
+  border-bottom-color: var(--bar-line);
+}
+
+:root[data-finish='graphite'] .tb {
+  border-radius: 8px;
+}
+
+/* the line icons sit a little smaller in a toolbar button than the drawn ones */
+:root[data-finish='graphite'] .tb .ai--32 {
+  width: 26px;
+  height: 26px;
+  margin: 3px;
+}
+
+:root[data-finish='graphite'] .tb[aria-current='page'] {
+  background: color-mix(in srgb, var(--hl) 12%, transparent);
+  box-shadow: none;
+  color: var(--hl);
+}
+
+:root[data-finish='graphite'] .locbar {
+  border-bottom-color: var(--bar-line);
+}
+
+:root[data-finish='graphite'] .locbar__drop {
+  border-color: var(--lo);
+  border-radius: 5px;
+  background: var(--btn-bg);
+}
+
+:root[data-finish='graphite'] .titlebar {
+  border-bottom-color: var(--bar-line);
+}
+
+:root[data-finish='graphite'] .titlebar__text {
+  background: transparent;
+}
+
+:root[data-finish='graphite'] .titlebar__box {
+  border-color: var(--lo);
+  border-radius: 50%;
+  background: var(--btn-bg);
+}
+
+:root[data-finish='graphite'] .titlebar__box::after {
+  display: none;
+}
+
+:root[data-finish='graphite'] .status__cell,
+:root[data-finish='graphite'] .segments {
+  box-shadow: var(--sunken-thin);
+}
+
+/* the desktop app on a Mac: no title bar, so the menu bar leaves room for the window's three buttons */
+:root[data-window-buttons='overlay'] .menubar {
+  padding-left: 80px;
+}
+

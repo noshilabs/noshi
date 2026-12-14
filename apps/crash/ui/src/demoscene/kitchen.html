@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#f4f4f2">
+<meta name="description" content="Low-poly food for people making games, by Mina Sato.">
+<title>Mina's Kitchen</title>
+<!-- Mina's Kitchen, by Mina Sato: her packs of low-poly food, every model turning on the counter. The models are not
+     copied into the page: each is named by its place in the site's tree (<link rel="x-model">), the same inscriptions
+     the packs are made of, wherever they are held now. lowpoly.js, one inscription too, draws them. -->
+<style>
+  :root { --ink: #111; --soft: #5f5f5f; --faint: #7a7a7a; --counter: #f4f4f2; --plate: #ffffff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--counter); color: var(--ink); }
+  body { font: 14px/1.5 -apple-system, "Helvetica Neue", Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1080px; margin: 0 auto; padding: 44px 32px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--soft); }
+  nav { display: flex; gap: 4px; margin: 28px 0 0; flex-wrap: wrap; }
+  nav button { appearance: none; border: 0; background: transparent; color: var(--soft); font: inherit; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  nav button:hover { color: var(--ink); }
+  nav button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .counter { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; margin-top: 24px; align-items: stretch; }
+  .stage { position: relative; aspect-ratio: 1; background: var(--plate); border-radius: 22px; overflow: hidden; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .stage canvas:active { cursor: grabbing; }
+  .label { position: absolute; left: 22px; bottom: 18px; right: 22px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+  .label b { font-weight: 600; }
+  .label span { color: var(--faint); font-variant-numeric: tabular-nums; }
+  .side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .side h2 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
+  .side p { margin: 0; color: var(--soft); max-width: 36ch; }
+  .plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: auto; }
+  .plates button { appearance: none; border: 0; padding: 0; background: var(--plate); border-radius: 14px; aspect-ratio: 1; cursor: pointer; position: relative; overflow: hidden; transition: background 120ms; }
+  .plates button:hover { background: #ececea; }
+  .plates button[aria-pressed="true"] { background: #e4e4e1; }
+  .plates img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+  .plates button span { position: absolute; left: 10px; bottom: 7px; font-size: 11px; color: var(--soft); }
+  .note { margin-top: 40px; color: var(--faint); font-size: 12px; }
+  @media (max-width: 760px) { .counter { grid-template-columns: 1fr; } main { padding: 28px 18px 48px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mina's Kitchen</h1>
+    <p>Low-poly food for people making games.</p>
+  </header>
+  <nav id="packs" aria-label="Packs"></nav>
+  <div class="counter">
+    <div class="stage"><canvas id="stage" aria-label="The model, turning. Drag to turn it."></canvas>
+      <div class="label"><b id="name"></b><span id="size"></span></div>
+    </div>
+    <div class="side">
+      <h2 id="pack"></h2>
+      <p id="blurb"></p>
+      <div class="plates" id="plates"></div>
+    </div>
+  </div>
+  <p class="note">Each model is a GLB file of its own, flat-shaded with its colours in the vertices. Made by Mina Sato.</p>
+</main>
+<!--#models-->
+<script src="lowpoly.js"></script>
+<script>
+(function () {
+  'use strict';
+  var packs = [].map.call(document.querySelectorAll('section[data-pack]'), function (s) {
+    return { title: s.dataset.pack, blurb: s.dataset.blurb, items: [].map.call(s.querySelectorAll('link[rel="x-model"]'), function (l) {
+      return { title: l.title, href: l.href, file: l.getAttribute('href') || '', mesh: null, bytes: 0, still: null };
+    }) };
+  });
+  var canvas = document.getElementById('stage'), view = null, on = null;
+
+  /** A file's bytes: a data: address (where the page is shown from its files kept apart) is read here, since such a
+   *  page may fetch nothing; any other is fetched from the site's own origin. */
+  function bytes(href) {
+    if (href.slice(0, 5) !== 'data:') return fetch(href).then(function (r) { return r.arrayBuffer(); });
+    var text = atob(href.slice(href.indexOf(',') + 1)), out = new Uint8Array(text.length);
+    for (var i = 0; i < text.length; i++) out[i] = text.charCodeAt(i);
+    return Promise.resolve(out.buffer);
+  }
+  /** A model's bytes, made into a mesh once. */
+  function load(item) {
+    if (item.mesh) return Promise.resolve(item);
+    return bytes(item.href).then(function (buf) {
+      item.bytes = buf.byteLength;
+      item.mesh = LowPoly.parse(buf);
+      return item;
+    });
+  }
+  function show(item) {
+    on = item;
+    load(item).then(function () {
+      if (on !== item) return;
+      document.getElementById('name').textContent = item.title;
+      document.getElementById('size').textContent = (item.bytes / 1024).toFixed(1) + ' KB';
+      if (view) view.set(item.mesh); else view = LowPoly.view(canvas, item.mesh, { spin: 0.35 });
+      [].forEach.call(document.querySelectorAll('#plates button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.file === item.file)); });
+    });
+  }
+  function open(pack) {
+    document.getElementById('pack').textContent = pack.title;
+    document.getElementById('blurb').textContent = pack.blurb;
+    [].forEach.call(document.querySelectorAll('#packs button'), function (b) { b.setAttribute('aria-pressed', String(b.textContent === pack.title)); });
+    var plates = document.getElementById('plates');
+    plates.textContent = '';
+    pack.items.forEach(function (item) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.file = item.file;
+      b.setAttribute('aria-label', item.title);
+      var name = document.createElement('span');
+      name.textContent = item.title;
+      b.appendChild(name);
+      b.onclick = function () { show(item); };
+      plates.appendChild(b);
+      load(item).then(function () {
+        if (!item.still) item.still = LowPoly.still(item.mesh, 256, { background: null });
+        var img = new Image();
+        img.alt = '';
+        img.src = item.still;
+        b.insertBefore(img, name);
+      });
+    });
+    if (pack.items[0]) show(pack.items[0]);
+  }
+  var nav = document.getElementById('packs');
+  packs.forEach(function (pack) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = pack.title;
+    b.onclick = function () { open(pack); };
+    nav.appendChild(b);
+  });
+  if (packs[0]) open(packs[0]);
+})();
+</script>
+</body>
+</html>

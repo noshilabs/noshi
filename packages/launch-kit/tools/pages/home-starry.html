@@ -1,0 +1,31 @@
+<!doctype html><!-- Starter home page, starry night: an off-centre column and a side rail, built from launch-kit pieces. -->
+<meta charset="utf-8"><title>My Home Page</title><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:6vh 4vw 6vh 9vw;color:#ff8;font:17px/1.55 Georgia,serif;
+background:radial-gradient(#fff 1px,transparent 1.6px) 0 0/97px 89px,radial-gradient(#9bf 1px,transparent 1.6px) 40px 60px/131px 113px,radial-gradient(#ffd 1.3px,transparent 2px) 70px 20px/173px 157px,#000024}
+.wrap{display:flex;flex-wrap:wrap;gap:24px 36px;align-items:flex-start;max-width:880px}
+main{flex:1 1 360px;max-width:540px}
+aside{flex:0 0 180px;text-align:center;background:#00094a;border:3px ridge #88f;padding:12px 8px;font-size:14px;margin-top:3em}
+h1{color:#fff;font:bold 2.2em/1.15 "Comic Sans MS",sans-serif;margin:0 0 .3em;text-shadow:2px 2px #b0f}
+h2{color:#7ff;font-size:1.15em;margin:1.4em 0 .3em}
+a{color:#7ff}
+svg{max-width:100%;height:auto}.rule{display:block;width:100%;height:6px}
+.uc{float:right;margin:0 0 8px 14px}
+.wr{clear:both;margin-top:2em;background:#008;color:#fff;border:3px outset #ccc;padding:.4em .8em;font:13px/1.6 Verdana,sans-serif;display:inline-block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div class="wrap"><main>
+<h1>Welcome to my Home Page!</h1>
+{{rainbow-rule.svg 400 6 rule}}
+<p>Hi, and thanks for stopping by! This is my little corner of The New Internet. It is written on Litecoin, so it stays up as long as the chain does.</p>
+<h2>Things I like</h2>
+{{under-construction.svg 160 104 uc}}
+<ul><li><a href="#">My favourite links</a></li><li><a href="#">Pictures of my cat</a></li><li><a href="#">Songs I have on repeat</a></li></ul>
+<p>Pardon the dust: more pages are on the way.</p>
+<h2>Say hello</h2>
+<p>Sign my <a href="guestbook.html">guestbook</a>!</p>
+<div class="wr">This site is in the <b>RING</b> webring<br>[ <a href="/ni/ring/RING/prev">&lt;&lt; Prev</a> | <a href="/ni/ring/RING/random">Random</a> | <a href="/ni/ring/RING/next">Next &gt;&gt;</a> ]</div>
+</main><aside>
+You are visitor number<br>{{hit-counter.svg 136 34}}
+<p>and counting<br>since launch day.</p>
+</aside></div>

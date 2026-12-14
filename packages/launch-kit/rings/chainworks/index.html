@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Chainworks: the home page of noshi's Chainworks webring, a site that lists the ring and that the ring lists first. Its ring id and the launch kit's pictures are filled in as it is inscribed. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chainworks webring</title><meta name="description" content="How block chains work: hashes, supply, forks, explained by hand."><meta name="keywords" content="block chain, hashes, merkle, forks, supply"><link rel="icon" href="data:,">
+<style>[hidden]{display:none!important}code{overflow-wrap:anywhere}kbd{font:.92em ui-monospace,Menlo,monospace;white-space:nowrap}img{max-width:100%;height:auto}
+html{background:#0f3d6e linear-gradient(#ffffff12 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/24px 24px;background-color:#0f3d6e;color:#e8f1fb;font:15px/1.55 "Helvetica Neue",Arial,sans-serif}
+body{margin:0;padding:48px 4vw 64px}
+.chain{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;max-width:1140px;margin:0 auto}
+.b{position:relative;border:2px solid #cfe3f7;padding:20px 22px 18px;background:#0f3d6ecc}
+.b .h{display:flex;justify-content:space-between;font:12px ui-monospace,Menlo,monospace;color:#9cc4ec;border-bottom:1px dashed #9cc4ec88;padding-bottom:6px;margin-bottom:12px}
+.b0{grid-column:1/7}.b1{grid-column:4/10}.b2{grid-column:7/13}.b3{grid-column:2/9}
+.b:not(.b0)::before{content:"";position:absolute;top:-20px;left:44px;height:18px;border-left:2px dashed #cfe3f7}
+.b:not(.b0)::after{content:"prev";position:absolute;top:-19px;left:52px;font:11px ui-monospace,Menlo,monospace;color:#9cc4ec}
+h1{margin:0 0 6px;font:700 clamp(36px,5vw,60px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+h2{margin:0 0 8px;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#ffd166}
+code{display:block;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#092a4d;color:#ffd166;padding:8px;margin:6px 0}
+#members{padding-left:1.4em;margin:0;font-family:ui-monospace,Menlo,monospace;font-size:14px}a{color:#ffd166}#ringnav a{margin-right:14px}
+.side{grid-column:9/13;align-self:end;font-size:12px;color:#9cc4ec}
+.foot{max-width:1140px;margin:20px auto 0;font-size:12px;color:#9cc4ec;display:flex;gap:12px;align-items:center}
+@media(max-width:820px){.chain{grid-template-columns:1fr}.b0,.b1,.b2,.b3,.side{grid-column:auto}}</style></head>
+<body>
+<div class="chain">
+<section class="b b0"><div class="h"><span>BLOCK 0</span><span>genesis</span></div><h1>Chainworks</h1><p style="font-size:18px;margin:0">How block chains work: hashes, supply, forks, explained by hand.</p></section>
+<section class="b b1"><div class="h"><span>BLOCK 1</span><span>what it holds</span></div><p style="margin:0">How a block chain works, explained by hand: hashes, Merkle trees, supply schedules, forks and the longest chain.</p></section>
+<section class="b b2"><div class="h"><span>BLOCK 2</span><span>how to join</span></div><p>In noshi, open the ring’s page and choose <b>Join…</b>: it opens Publish with the ring ticked.</p><code>noshi ring join {{ring}} --site mysite</code><p style="font-size:13px"><i>mysite</i> is your site’s folder or name. Only a small version is inscribed, your files as they are, and your other rings stay.</p><p style="margin:0">The ring is open: its keeper adds every site that lists it.</p></section>
+<section class="b b3"><div class="h"><span>BLOCK 3</span><span>the sites in the ring</span></div><ol id="members" data-ring="{{ring}}"><li>The keeper’s list of sites shows here, read from the chain.</li></ol><p id="ringnav" hidden><a href="/ni/ring/{{ring}}/random">Random site</a> <a href="/ni/ring/{{ring}}/list">Every site</a></p></section>
+<aside class="side"><h2>Prior art</h2><p>GeoCities’ ResearchTriangle, added in 1997, was the neighborhood for the future of technology.<br><a href="https://web.archive.org/web/19990209135604/http://geocities.com/neighborhoods/">GeoCities neighborhoods, Feb 1999</a></p><p><img src="/content/{{kit:button-on-chain.svg}}" width="88" height="31" alt="On-chain on Litecoin"> <img src="/content/{{kit:button-webring.svg}}" width="88" height="31" alt="Webring member"></p></aside>
+</div>
+<div class="foot">A tribute to GeoCities and today’s ringmasters. noshi is not affiliated with or endorsed by Yahoo, GeoCities, Neocities or any webring service.</div>
+<script>(async()=>{const l=document.getElementById('members'),r=l.dataset.ring;if(!/^[0-9a-f]{64}i\d+$/.test(r))return
+const g=async u=>{const x=await fetch(u);if(!x.ok)throw x.status;return x.json()};let s,m=0
+try{s=(await g('/ni/api/ring/'+r)).members.map(e=>[e.title||e.name||e.site,'/ni/'+(e.name||e.site)+'/',e.site]);m=1}catch{try{
+let i=[],p=0,c,k;do{c=await g('/r/children/'+r+'/'+p++);i=i.concat(c.ids)}while(c.more&&p<20)
+for(const d of[...i.reverse(),r]){const o=await g('/content/'+d).catch(()=>0);if(o&&o.p=='ni'&&o.op=='ring'&&Array.isArray(o.members)){k=o.members;break}}
+s=k.map(e=>/i\d+$/.test(e)?['site '+e.slice(0,8),'/content/'+e,e]:[e,0,e])}catch{return}}
+l.textContent='';for(const[t,h,id]of s){const li=document.createElement('li'),a=document.createElement(h?'a':'span');if(h)a.href=h
+a.textContent=t;li.append(a);if(location.href.includes(id))li.append(' (this page)');l.append(li)}
+if(!s.length)l.innerHTML='<li>No sites yet: yours can be the first.</li>';if(m)document.getElementById('ringnav').hidden=false})()</script>
+</body></html>

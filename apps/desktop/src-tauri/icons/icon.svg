@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The app's mark (ui/src/app/shell.tsx, Mark), inset for the platforms' icon grids -->
+  <g transform="translate(100 100) scale(51.5)">
+    <rect width="16" height="16" rx="3.6" fill="#345D9D"/>
+    <path d="M4.75 11.25v-6.5l6.5 6.5v-6.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

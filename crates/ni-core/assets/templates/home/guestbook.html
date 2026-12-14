@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+<title>My Guestbook</title>
+<meta charset="utf-8">
+<meta name="description" content="My guestbook: leave a message, and visit the sites of the people who signed it.">
+<meta name="keywords" content="guestbook, sign my guestbook, homepage">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<center>
+<h1>Sign My Guestbook!</h1>
+<table class="bevel" border="4" cellpadding="10" cellspacing="2" width="520">
+<tr><td>
+<p>Thanks for stopping by! To sign it, open this page in The New Internet and press <b>Sign Guestbook</b>.</p>
+<div id="entries" hidden></div>
+<p><a href="index.html">Back home</a></p>
+</td></tr>
+</table>
+</center>
+<script>
+// The entries, newest first, from the mirror that serves the page; each signer links to their own site. Where no
+// mirror answers (a preview, a plain file, a gateway without The New Internet's index), the box stays hidden.
+(function () {
+  var ni = window.ni || {};
+  var path = /^\/ni\/([^\/@]+)/.exec(location.pathname);
+  var label = location.hostname.replace(/^nisite\./, '').split('.')[0];
+  var who = ni.name || (path && decodeURIComponent(path[1])) || (/^[a-z0-9]+-[a-z0-9]+$/.test(label) && label.replace('-', '.')) || ni.root;
+  if (!who) return;
+  var get = function (url) {
+    return fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r); });
+  };
+  get('/r/ni/guestbook/' + who)['catch'](function () { return get('/ni/api/guestbook/' + who); }).then(function (book) {
+    var box = document.getElementById('entries');
+    box.textContent = '';
+    box.hidden = false;
+    if (!book.entries.length) {
+      var none = document.createElement('p');
+      none.textContent = 'Nobody has signed yet. Be the first!';
+      box.appendChild(none);
+      return;
+    }
+    book.entries.forEach(function (e) {
+      var p = document.createElement('p');
+      var b = document.createElement('b');
+      if (e.name) {
+        var a = document.createElement('a');
+        a.href = '/ni/' + e.name + '/';
+        a.textContent = e.name;
+        b.appendChild(a);
+      } else {
+        b.textContent = 'Anonymous';
+      }
+      p.appendChild(b);
+      p.appendChild(document.createTextNode(' wrote: ' + e.message));
+      box.appendChild(p);
+    });
+  }, function () {});
+})();
+</script>
+</body>
+</html>

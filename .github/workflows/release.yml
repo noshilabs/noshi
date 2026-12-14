@@ -1,0 +1,388 @@
+# The release. On a version tag (v0.1.0, matching every version in the repository), each platform's build, signed
+# where the secrets are set, then one draft GitHub release holding all of it: the installers with the download address
+# written in, the npm package, SHA256SUMS (and its GPG signature), the update feed latest.json (and its signature), and
+# GitHub's build provenance for every file. A person reads the draft and publishes it, as Bitcoin Core's and ord's
+# releases are looked over before they go out. Run by hand (Actions, Release, Run workflow), it builds everything and
+# keeps the files as the run's artifact, with no release: a dry run.
+#
+#   macOS, Apple silicon and Intel   apps/crash/tools/release-mac.sh: the app with noshi inside, the command line alone
+#   Linux, x86_64 and aarch64        apps/crash/tools/release-linux.sh: noshi (static musl), the app as .deb and AppImage
+#   Windows, x86_64                  apps/crash/tools/release-windows.ps1: noshi.exe, the app's NSIS installer
+#
+# Settings (Settings, Secrets and variables, Actions). Every one but ORD_FORK_URL is optional, and each signing step
+# runs only when its secrets are there; a release without them is unsigned, and says so in its log.
+#   Variables  ORD_FORK_URL, ORD_FORK_REF       our ord fork (.github/actions/ord-fork)
+#              NOSHI_DOWNLOAD_URL               where the release is served, if not this GitHub release: written into the
+#                                               installers and, as <it>/latest.json, into the app and noshi as their
+#                                               update feed (the files must then be copied there; nothing here does)
+#              NOSHI_UPDATE_PUBKEY              the update key's public half (tauri signer generate)
+#              CRASH_MARKET_ORIGIN              the Market's https origin, for the Market tab
+#              NOSHI_WINDOWS_SIGN_COMMAND       Authenticode by a command (a cloud key), with %1 for the file
+#              NOSHI_WINDOWS_TIMESTAMP_URL      the timestamp server for a .pfx's signatures (default DigiCert's)
+#   Secrets    TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD   the update key (signs updates and the feed)
+#              APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD                   the Developer ID Application .p12, base64
+#              APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID                         notarization by Apple ID, or:
+#              APPLE_API_KEY, APPLE_API_ISSUER, APPLE_API_KEY_P8               notarization by App Store Connect API key
+#              WINDOWS_CERTIFICATE, WINDOWS_CERTIFICATE_PASSWORD               an Authenticode .pfx, base64
+#              AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, AZURE_TENANT_ID           for a NOSHI_WINDOWS_SIGN_COMMAND that needs them
+#              GPG_PRIVATE_KEY, GPG_PASSPHRASE                                 signs SHA256SUMS (SHA256SUMS.asc)
+#              ORD_FORK_TOKEN                                                  reads the ord fork while it is private
+#              NPM_TOKEN                                                       the npm package, once its release is published (npm.yml)
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
+  NODE_VERSION: 22
+  # the Tauri CLI the release scripts use
+  TAURI_CLI: '@tauri-apps/cli@2.12.6'
+
+jobs:
+  plan:
+    name: Version and addresses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      download: ${{ steps.plan.outputs.download }}
+      assets: ${{ steps.plan.outputs.assets }}
+      feed: ${{ steps.plan.outputs.feed }}
+      updates: ${{ steps.plan.outputs.updates }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASES: ${{ github.server_url }}/${{ github.repository }}/releases
+          DOWNLOAD_URL: ${{ vars.NOSHI_DOWNLOAD_URL }}
+          UPDATE_PUBKEY: ${{ vars.NOSHI_UPDATE_PUBKEY }}
+          HAS_UPDATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          version=$(node -p 'require("./apps/crash/src-tauri/tauri.conf.json").version')
+          # one version everywhere: the app's, every crate's, the npm package's, and the tag's
+          for manifest in Cargo.toml crates/*/Cargo.toml apps/*/src-tauri/Cargo.toml; do
+            found=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$manifest" | head -n 1)
+            [ -z "$found" ] || [ "$found" = "$version" ] ||
+              { echo "::error file=$manifest::version $found, not $version (tauri.conf.json)"; exit 1; }
+          done
+          npm=$(node -p 'require("./packages/npm/package.json").version')
+          [ "$npm" = "$version" ] || { echo "::error file=packages/npm/package.json::version $npm, not $version"; exit 1; }
+          if [ "$REF_TYPE" = tag ]; then
+            [ "$REF_NAME" = "v$version" ] || { echo "::error::the tag $REF_NAME isn't v$version"; exit 1; }
+          fi
+          tag=v$version
+          case $version in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          # the feed is always the newest full release's; a pre-release's installers install that pre-release
+          if [ -n "$DOWNLOAD_URL" ]; then
+            download=${DOWNLOAD_URL%/} assets=${DOWNLOAD_URL%/} latest=${DOWNLOAD_URL%/}
+          else
+            assets=$RELEASES/download/$tag latest=$RELEASES/latest/download download=$RELEASES/latest/download
+            [ "$prerelease" = false ] || download=$assets
+          fi
+          updates=false feed=
+          if [ "$HAS_UPDATE_KEY" = true ] && [ -n "$UPDATE_PUBKEY" ]; then
+            updates=true feed=$latest/latest.json
+          elif [ "$HAS_UPDATE_KEY" = true ] || [ -n "$UPDATE_PUBKEY" ]; then
+            echo "::error::the update key needs both halves: the secret TAURI_SIGNING_PRIVATE_KEY and the variable NOSHI_UPDATE_PUBKEY"
+            exit 1
+          else
+            echo "::warning::no update key: this release's app and noshi will never check for updates"
+          fi
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "prerelease=$prerelease"
+            echo "download=$download"
+            echo "assets=$assets"
+            echo "feed=$feed"
+            echo "updates=$updates"
+          } >> "$GITHUB_OUTPUT"
+          echo "noshi $version ($tag): installers from $download, files at $assets, feed ${feed:-none}"
+
+  build:
+    name: ${{ matrix.name }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple silicon)
+            os: macos-15
+            kind: mac
+            target: aarch64-apple-darwin
+          - name: macOS (Intel)
+            os: macos-15
+            kind: mac
+            target: x86_64-apple-darwin
+          # Ubuntu 22.04's glibc and WebKitGTK, so the .deb and the AppImage run on that and everything newer
+          - name: Linux (x86_64)
+            os: ubuntu-22.04
+            kind: linux
+            target: x86_64-unknown-linux-gnu
+          - name: Linux (aarch64)
+            os: ubuntu-22.04-arm
+            kind: linux
+            target: aarch64-unknown-linux-gnu
+          - name: Windows (x86_64)
+            os: windows-2025
+            kind: windows
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      CRASH_MARKET_ORIGIN: ${{ vars.CRASH_MARKET_ORIGIN }}
+      # built into the app and noshi (src/update.rs in each); empty: no update check at all
+      NOSHI_UPDATE_FEED: ${{ needs.plan.outputs.feed }}
+      NOSHI_UPDATE_PUBKEY: ${{ needs.plan.outputs.updates == 'true' && vars.NOSHI_UPDATE_PUBKEY || '' }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      HAS_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE != '' }}
+      HAS_APPLE_ID: ${{ secrets.APPLE_ID != '' }}
+      HAS_APPLE_API_KEY: ${{ secrets.APPLE_API_KEY_P8 != '' }}
+      HAS_WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/ord-fork
+        with:
+          url: ${{ vars.ORD_FORK_URL }}
+          ref: ${{ vars.ORD_FORK_REF || 'noshi' }}
+          token: ${{ secrets.ORD_FORK_TOKEN }}
+      - name: Install Tauri's Linux prerequisites
+        if: matrix.kind == 'linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libwebkit2gtk-4.1-dev librsvg2-dev \
+            libayatana-appindicator3-dev libxdo-dev libssl-dev patchelf xdg-utils file
+      # no caches in a release: every build starts from the lockfiles alone
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: ./.github/actions/interfaces
+        with:
+          market-origin: ${{ vars.CRASH_MARKET_ORIGIN }}
+      - name: Install Rust
+        run: rustup toolchain install
+
+      # macOS: the certificate into a keychain of this run's own, as GitHub's guide to signing on macOS runners does
+      - name: Import the Developer ID certificate
+        if: matrix.kind == 'mac' && env.HAS_APPLE_CERTIFICATE == 'true'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain=$RUNNER_TEMP/noshi-signing.keychain-db
+          password=$(openssl rand -base64 24)
+          echo "::add-mask::$password"
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" >/dev/null
+          security list-keychain -d user -s "$keychain"
+          rm "$RUNNER_TEMP/certificate.p12"
+          echo "NOSHI_SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+          security find-identity -v -p codesigning "$keychain"
+      - name: Store the notary credentials
+        if: matrix.kind == 'mac' && env.HAS_APPLE_CERTIFICATE == 'true' && (env.HAS_APPLE_ID == 'true' || env.HAS_APPLE_API_KEY == 'true')
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ "$HAS_APPLE_API_KEY" = true ]; then
+            printf '%s' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/notary.p8"
+            xcrun notarytool store-credentials noshi-notary --key "$RUNNER_TEMP/notary.p8" --key-id "$APPLE_API_KEY" \
+              --issuer "$APPLE_API_ISSUER" --keychain "$NOSHI_SIGNING_KEYCHAIN"
+            rm "$RUNNER_TEMP/notary.p8"
+          else
+            xcrun notarytool store-credentials noshi-notary --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+              --password "$APPLE_PASSWORD" --keychain "$NOSHI_SIGNING_KEYCHAIN"
+          fi
+          echo "NOSHI_NOTARY_PROFILE=noshi-notary" >> "$GITHUB_ENV"
+          echo "NOSHI_NOTARY_KEYCHAIN=$NOSHI_SIGNING_KEYCHAIN" >> "$GITHUB_ENV"
+      - name: Build (macOS)
+        if: matrix.kind == 'mac'
+        run: apps/crash/tools/release-mac.sh --target "${{ matrix.target }}" --out dist
+      - name: Remove the keychain
+        if: always() && matrix.kind == 'mac' && env.NOSHI_SIGNING_KEYCHAIN != ''
+        run: security delete-keychain "$NOSHI_SIGNING_KEYCHAIN"
+
+      - name: Build (Linux)
+        if: matrix.kind == 'linux'
+        env:
+          # Tauri's linuxdeploy is an AppImage itself: unpacked and run, with no FUSE needed
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: apps/crash/tools/release-linux.sh --no-ui --out dist
+
+      # Windows: a .pfx into the user's certificate store, by thumbprint; or a signing command (variables)
+      - name: Import the Authenticode certificate
+        if: matrix.kind == 'windows' && env.HAS_WINDOWS_CERTIFICATE == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'certificate.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $certificate = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          Remove-Item $pfx
+          "NOSHI_WINDOWS_CERT_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
+      - name: Build (Windows)
+        if: matrix.kind == 'windows'
+        shell: pwsh
+        env:
+          NOSHI_WINDOWS_SIGN_COMMAND: ${{ vars.NOSHI_WINDOWS_SIGN_COMMAND }}
+          NOSHI_WINDOWS_TIMESTAMP_URL: ${{ vars.NOSHI_WINDOWS_TIMESTAMP_URL }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        run: ./apps/crash/tools/release-windows.ps1 -Out dist -NoUi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ matrix.target }}
+          # each platform's own SHA256SUMS stays behind: the release's covers every file
+          path: |
+            dist/
+            !dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: ${{ github.ref_type == 'tag' && 'Draft the release' || 'Assemble the release (dry run)' }}
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      DOWNLOAD: ${{ needs.plan.outputs.download }}
+      ASSETS: ${{ needs.plan.outputs.assets }}
+      UPDATES: ${{ needs.plan.outputs.updates }}
+      RELEASE_PAGE: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.plan.outputs.tag }}
+      HAS_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: build-*
+          merge-multiple: true
+          path: dist
+      - name: The installers, the update feed and the npm package
+        run: |
+          node tools/release-assets.mjs prepare --dir dist --version "$VERSION" --download "$DOWNLOAD" \
+            --assets "$ASSETS" --notes "What's new in noshi $VERSION: $RELEASE_PAGE"
+          if [ "$UPDATES" = true ] && [ ! -e dist/latest.json ]; then
+            echo "::error::there is an update key, but no build left an updater signature"
+            exit 1
+          fi
+      - name: Sign the update feed
+        if: needs.plan.outputs.updates == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        # noshi's update check believes the feed only with this signature, for this version (crates/ni-cli/src/update.rs)
+        run: npx --yes "$TAURI_CLI" signer sign --app-version "$VERSION" dist/latest.json >/dev/null
+      - name: Check every update signature against the update key
+        if: needs.plan.outputs.updates == 'true'
+        env:
+          NOSHI_UPDATE_PUBKEY: ${{ vars.NOSHI_UPDATE_PUBKEY }}
+        run: node tools/release-assets.mjs verify --dir dist --pubkey "$NOSHI_UPDATE_PUBKEY" --version "$VERSION"
+      - name: SHA256SUMS
+        run: node tools/release-assets.mjs sums --dir dist
+      - name: Sign SHA256SUMS (GPG)
+        if: env.HAS_GPG_KEY == 'true'
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          export GNUPGHOME=$RUNNER_TEMP/gnupg
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --quiet --import
+          printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --armor --detach-sign --output dist/SHA256SUMS.asc dist/SHA256SUMS
+          gpg --batch --verify dist/SHA256SUMS.asc dist/SHA256SUMS
+          rm -rf "$GNUPGHOME"
+      - name: Release notes
+        run: |
+          {
+            echo "noshi $VERSION, the browser for The New Internet, and \`noshi\`, its command line (also called \`ni\`)."
+            echo
+            echo "**Install**"
+            echo
+            echo '```sh'
+            echo "curl -fsSL $DOWNLOAD/install.sh | sh          # macOS and Linux"
+            echo '```'
+            echo '```powershell'
+            echo "irm $DOWNLOAD/install.ps1 | iex               # Windows"
+            echo '```'
+            echo
+            echo "**Check a download**"
+            echo
+            echo '```sh'
+            echo "sha256sum --ignore-missing -c SHA256SUMS                      # the files against the sums"
+            [ "$HAS_GPG_KEY" != true ] || echo "gpg --verify SHA256SUMS.asc SHA256SUMS                        # the sums themselves"
+            echo "gh attestation verify <file> --repo $GITHUB_REPOSITORY   # built here, from this tag"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+      - name: Build provenance
+        if: github.ref_type == 'tag'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Draft the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+        run: |
+          flags=
+          [ "$PRERELEASE" = false ] || flags=--prerelease
+          # shellcheck disable=SC2086 # one flag or none
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag $flags \
+            --title "noshi $VERSION" --notes-file "$RUNNER_TEMP/notes.md" dist/*
+      - name: Keep the files (dry run)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ needs.plan.outputs.version }}
+          path: dist/
+          retention-days: 14

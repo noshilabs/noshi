@@ -1,0 +1,124 @@
+{
+  "n": 9,
+  "slug": "fan-club",
+  "title": "Fan Club",
+  "kind": "plain",
+  "membership": "open",
+  "day1": true,
+  "description": "Fan pages and shrines for a show, band, book, game or character.",
+  "about": "The shrine to a character, the page for a band nobody else remembers, the episode guide you keep up by hand.",
+  "echo": "GeoCities' TelevisionCity was the neighborhood for TV fan clubs, sitcoms and talk shows.",
+  "sources": [
+    {
+      "label": "GeoCities neighborhoods, Feb 1999",
+      "url": "https://web.archive.org/web/19990209135604/http://geocities.com/neighborhoods/"
+    }
+  ],
+  "keywords": "fan pages, shrines, fandom, episode guides",
+  "inscriptions": [
+    {
+      "step": "open",
+      "what": "the ring: a ring op with no members, a child of the directory",
+      "file": "fan-club/ring.json",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "directory",
+      "bytes": 54,
+      "body": "{\"p\":\"ni\",\"op\":\"ring\",\"title\":\"Fan Club\",\"members\":[]}",
+      "command": "noshi ring create \"Fan Club\" --parent <directory> --dry-run"
+    },
+    {
+      "step": "root",
+      "what": "the home site's root: noshi's router page, with the site's Dublin Core metadata",
+      "file": "crates/ni-core/assets/router.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29306,
+      "metadata": {
+        "description": "Fan pages and shrines for a show, band, book, game or character.",
+        "title": "Fan Club webring",
+        "type": "site"
+      },
+      "metadataBytes": 112,
+      "command": "noshi site publish out/fan-club --ring <ring> -m \"Ring home\" --description \"Fan pages and shrines for a show, band, book, game or character.\" --dry-run"
+    },
+    {
+      "step": "commit",
+      "what": "the home's first version: a commit op, child of the root, listing the ring",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "root",
+      "bytes": 152,
+      "op": {
+        "p": "ni",
+        "op": "commit",
+        "tree": {
+          "index.html": "i1"
+        },
+        "message": "Ring home",
+        "rings": [
+          "<ring>"
+        ]
+      },
+      "command": "(the same publish)"
+    },
+    {
+      "step": "page",
+      "what": "the home page, inscription 1 of the version's reveal",
+      "file": "fan-club/index.html",
+      "filled": "out/fan-club/index.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5850,
+      "templateBytes": 5536,
+      "tokens": [
+        "ring",
+        "kit:rainbow-rule.svg",
+        "kit:button-webring.svg"
+      ],
+      "command": "(the same publish)"
+    },
+    {
+      "step": "member",
+      "what": "the keeper's first update: a ring op, child of the ring, naming the home as its first member",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "ring",
+      "bytes": 122,
+      "op": {
+        "p": "ni",
+        "op": "ring",
+        "title": "Fan Club",
+        "members": [
+          "<home root>"
+        ]
+      },
+      "command": "noshi ring keep <ring> --dry-run"
+    }
+  ],
+  "plans": {
+    "open": {
+      "commit": 154,
+      "reveal": 268,
+      "vbytes": 422,
+      "outputs": 1
+    },
+    "root": {
+      "commit": 154,
+      "reveal": 7544,
+      "vbytes": 7698,
+      "outputs": 1
+    },
+    "version": {
+      "commit": 154,
+      "reveal": 1774,
+      "vbytes": 1928,
+      "outputs": 1
+    },
+    "member": {
+      "commit": 154,
+      "reveal": 285,
+      "vbytes": 439,
+      "outputs": 1
+    }
+  },
+  "bytes": 35596
+}

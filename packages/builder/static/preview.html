@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';
+  style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; frame-src 'self'; form-action 'none';
+  base-uri 'none'">
+<title>Preview</title>
+<style>html, body, iframe { margin: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }</style>
+</head>
+<body>
+<script>
+// The builder's preview shell. The builder frames it sandboxed without allow-same-origin, so it runs in an opaque
+// origin, apart from the wallet; opened any other way it does nothing. It shows each draft page it is sent in a
+// srcdoc frame, which takes this page's policy: the draft's own scripts and styles run, nothing loads from the
+// network (data: URLs only).
+(() => {
+  if (self.origin !== 'null' || parent === self) {
+    document.body.textContent = 'This page only works inside the builder.';
+    return;
+  }
+  const frame = document.createElement('iframe');
+  frame.title = 'Your page';
+  frame.setAttribute('sandbox', 'allow-scripts allow-modals');
+  document.body.append(frame);
+  addEventListener('message', (e) => {
+    if (e.source === parent && typeof e.data?.html === 'string') frame.srcdoc = e.data.html;
+    else if (e.source === frame.contentWindow && e.data?.niPreview) parent.postMessage(e.data, '*');
+  });
+  parent.postMessage({ niPreview: 'ready' }, '*');
+})();
+</script>
+</body>
+</html>

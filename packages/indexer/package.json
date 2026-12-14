@@ -1,0 +1,22 @@
+{
+  "name": "ni-indexer",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "NI protocol index and /ni/* gateway: reads ord, applies docs/PROTOCOL.md, serves names, sites and rings.",
+  "type": "module",
+  "exports": "./src/index.js",
+  "bin": {
+    "ni-indexer": "./bin/ni-indexer.js"
+  },
+  "scripts": {
+    "start": "node bin/ni-indexer.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ni-protocol": "file:../protocol"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

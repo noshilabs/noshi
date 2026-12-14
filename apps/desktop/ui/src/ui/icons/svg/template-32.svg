@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, a template (a ready page), on a 32 px grid -->
+<path d="M5.5 2.5h21v27h-21z" fill="#fff" stroke="#000"/>
+<path d="M8.5 5.5h15v9h-15z" fill="#0B0B3B" stroke="#000"/>
+<circle cx="19.5" cy="8.5" r="1.5" fill="#F6C343"/>
+<path d="M10.5 12.5l4-3" stroke="#9DB4FF"/>
+<path d="M8.5 18h15M8.5 21.5h15M8.5 25h10" stroke="#2B5FD9" stroke-width="1.5"/>
+</svg>

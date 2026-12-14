@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- PERSPICIL, for the Business ring: a data-software company's site on the plan such a site has now, with a demo
+     behind its first screen as the Demoscene's sites have: a ball of glass (the old word means an optical glass),
+     drawn live by the graphics card and then brought down to one bit a pixel, black or white, the way a 1984 screen
+     showed everything. Black and white and nothing else, in the browser's own Helvetica. Under the glass the page
+     runs from one edge of the window to the other: a row of four products, then halves and thirds. The interference
+     and the traced lines (a rock carving, from a 1996 page on the Coa Valley) are GeoCities-era graphics kept by
+     Internet Archaeology (internetarchaeology.org). The company and its products are made up. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#000000">
+<title>PERSPICIL</title>
+<style>
+  html { background: #000000; color: #FFFFFF; font: 300 clamp(15px, 1.25vw, 21px)/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  body { margin: 0; }
+  a { color: #0000FF; }
+  a:visited { color: #800080; }
+  a:active { color: #FF0000; }
+  /* the page lies over the glass, which fills the window behind it; only the first screen lets it show */
+  .page { position: relative; z-index: 1; }
+  .solid { background: #000000; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 2vw; padding: 2.2vh 3vw; }
+  .mark { font-weight: 500; font-size: clamp(15px, 1.3vw, 22px); letter-spacing: .5em; }
+  /* a lens, edge on */
+  .mark::before { content: ""; display: inline-block; width: 1.5em; height: .6em; margin-right: .9em; border: 2px solid #FFFFFF; border-radius: 50%; vertical-align: .05em; }
+  .top nav { display: flex; }
+  .top nav a { padding: 6px 12px; background: #CCCCCC; border: 2px outset #FFFFFF; font: bold 12px/1.2 Helvetica, Arial, sans-serif; letter-spacing: .06em; white-space: nowrap; }
+  .hero { box-sizing: border-box; display: grid; align-content: center; min-height: calc(100vh - 70px); padding: 4vh 3vw 10vh; }
+  h1 { margin: 0 0 .6em; max-width: 9.5em; font-weight: 200; font-size: clamp(34px, 6vw, 112px); line-height: 1.02; letter-spacing: -.01em; text-transform: uppercase; }
+  .hero p { margin: 0 0 1em; max-width: 27em; }
+  .live { position: absolute; right: 3vw; bottom: 3vh; padding: 6px 10px; background: #000000; font: bold 11px/1.4 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-align: right; text-transform: uppercase; }
+  .hero { position: relative; }
+  .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: #FFFFFF; border-top: 1px solid #FFFFFF; border-bottom: 1px solid #FFFFFF; }
+  .four > div { min-height: 24vh; padding: 2.4vw; background: #000000; }
+  .four b { display: block; margin-bottom: .5em; font-weight: 200; font-size: clamp(24px, 3vw, 54px); line-height: 1; text-transform: uppercase; }
+  .half { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5vw; align-items: center; padding: 10vh 3vw; border-bottom: 1px solid #FFFFFF; }
+  h2 { margin: 0 0 .6em; font-weight: 200; font-size: clamp(24px, 3vw, 54px); line-height: 1; text-transform: uppercase; }
+  .half p, .third p { margin: 0 0 1em; max-width: 30em; }
+  .onto { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 1.2vh 1vw; align-items: center; text-align: center; font-size: clamp(11px, 1.05vw, 18px); text-transform: uppercase; letter-spacing: .08em; }
+  .onto .node { padding: 1.1em .4em; border: 1px solid #FFFFFF; font-weight: 500; }
+  .third { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4vw; align-items: start; padding: 10vh 3vw; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid #FFFFFF; box-sizing: border-box; image-rendering: pixelated; }
+  figcaption { margin-top: 1em; font: bold 11px/1.4 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .banner { aspect-ratio: 468 / 60; display: grid; place-content: center; background: #FFFFFF; color: #000000; text-align: center; text-transform: uppercase; }
+  .banner b { font-weight: 200; font-size: clamp(18px, 4.6vw, 84px); line-height: 1; }
+  .banner span { margin-top: .6em; font: bold clamp(9px, 1vw, 16px)/1 Helvetica, Arial, sans-serif; letter-spacing: .3em; }
+  footer { display: flex; justify-content: space-between; gap: 4vw; padding: 4vh 3vw; color: #999999; font: 11px/1.6 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  footer div:last-child { max-width: 62em; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top solid">
+<div class="mark">PERSPICIL</div>
+<nav><a href="#products">PRODUCTS</a><a href="#map">THE MAP</a><a href="#figures">BEFORE AND AFTER</a><a href="#name">THE NAME</a></nav>
+</header>
+
+<section class="hero">
+<h1>Software for seeing what you already know</h1>
+<p>Every large organization keeps its facts in a hundred places: this department's database, that one's spreadsheet, a filing cabinet in Tulsa.</p>
+<p>Our software puts them in one place and shows how each connects to the rest, so that a person can decide something.</p>
+<div class="live">Live: a ball of glass, drawn by your graphics card<br>One bit per pixel</div>
+</section>
+
+<section class="four solid" id="products">
+<div><b>Rampart</b>Defense and intelligence. Where we started.</div>
+<div><b>Mill</b>Companies: factories, hospitals, airlines.</div>
+<div><b>Carrier</b>Delivers the software to any machine, anywhere, connected or not.</div>
+<div><b>Counsel</b>Artificial intelligence, put to work on the other three.</div>
+</section>
+
+<section class="half solid" id="map">
+<div>
+<h2>The map</h2>
+<p>Every thing your organization knows about, and how each one connects to the next. At right, a small one.</p>
+<p>Ask it a question about the aircraft and it knows about the port.</p>
+</div>
+<div class="onto">
+<div class="node">Supplier</div><div>ships &rarr;</div><div class="node">Part</div><div>fits &rarr;</div><div class="node">Aircraft</div>
+<div>located in &darr;</div><div></div><div>stored at &darr;</div><div></div><div>based at &darr;</div>
+<div class="node">Port</div><div></div><div class="node">Warehouse</div><div></div><div class="node">Airfield</div>
+</div>
+</section>
+
+<section class="third solid" id="figures">
+<figure><img src="static.gif" width="150" height="150" alt="Interference"><figcaption>Fig. 1. Your data, as found.</figcaption></figure>
+<figure><img src="lines.gif" width="600" height="507" alt="White lines traced on black"><figcaption>Fig. 2. The same, with the lines drawn in.</figcaption></figure>
+<div id="name">
+<h2>The name</h2>
+<p>A perspicil is an old word for an optical glass: a lens, a spyglass. In 1610 Galileo called his telescope a perspicillum. Look through one and you see what is far away. There is a ball of glass at the top of this page.</p>
+</div>
+</section>
+
+<div class="banner"><b>You already have the data.</b><span>We show you where it was.</span></div>
+
+<footer class="solid">
+<div>Perspicil. Reston, Virginia. Est. 2004.</div>
+<div>Graphics from internetarchaeology.org.</div>
+</footer>
+
+</div>
+
+<script type="x-shader/x-fragment" id="scene">
+// THE GLASS: a ball of dark glass on a ruled floor, with weather turning inside it, quicker toward the middle.
+// A ray is followed through the glass and what it passes is added up. Then every dot of the picture is made black
+// or white and nothing between, against an 8 by 8 pattern of thresholds (ordered dither), as a one-bit screen was.
+
+const float R = 0.74;
+
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) {
+  float a = 0.5, s = 0.0;
+  for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.02 + 7.1; a *= 0.5; }
+  return s;
+}
+// the thresholds: 2 by 2, then 4 by 4 and 8 by 8 made of it
+float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
+
+void mainImage(out vec4 o, in vec2 f) {
+  float cell = max(2.0, floor(iResolution.y / 330.0));      // the size of a dot
+  vec2 g = floor(f / cell);
+  float aspect = iResolution.x / iResolution.y;
+  vec2 uv = ((g + 0.5) * cell - 0.5 * iResolution.xy) / iResolution.y;
+  vec3 ro = vec3(0.0, 0.15, 3.4), rd = normalize(vec3(uv, -1.7));
+  vec3 c = vec3(0.46 * aspect, 0.0, 0.0);                     // the glass stands right of the middle; the words are left
+  float lum = 0.0;
+
+  if (rd.y < -0.02) {
+    // the floor, ruled, and the glass's light on it
+    float t = (-R - ro.y) / rd.y;
+    vec3 p = ro + rd * t;
+    vec2 q = abs(fract(p.xz * 0.9 + vec2(0.0, iTime * 0.04)) - 0.5);
+    float rule = smoothstep(0.46, 0.5, max(q.x, q.y));
+    float d = length(p.xz - c.xz);
+    lum = ((0.07 + 0.5 * rule) + 0.45 * exp(-1.1 * d * d)) * exp(-0.11 * t);
+  } else {
+    // a few stars, which don't move
+    lum = step(0.9965, hash(vec3(floor(uv * 110.0), 1.0)));
+  }
+
+  vec3 oc = ro - c;
+  float b = dot(oc, rd), h = b * b - (dot(oc, oc) - R * R);
+  if (h > 0.0) {
+    h = sqrt(h);
+    float t0 = -b - h, t1 = -b + h;
+    vec3 n = normalize(oc + rd * t0);
+    float rim = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+    float glow = 0.0;
+    for (int i = 0; i < 18; i++) {
+      vec3 x = (oc + rd * mix(t0, t1, (float(i) + 0.5) / 18.0)) / R;
+      float r = length(x), a = iTime * 0.22 + 3.0 * (1.0 - r);
+      x.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * x.xz;
+      glow += smoothstep(0.42, 0.76, fbm(x * 2.6 + vec3(0.0, iTime * 0.07, 0.0))) * (1.0 - r * r);
+    }
+    float shine = pow(max(dot(reflect(rd, n), normalize(vec3(-0.6, 0.7, 0.5))), 0.0), 60.0);
+    lum = glow / 18.0 * 3.2 + rim * 0.75 + shine;
+  }
+
+  // it is darker where the words are, so they can be read
+  lum *= smoothstep(-0.16 * aspect, 0.08 * aspect, uv.x);
+  float on = step(bayer8(g) + 0.015, clamp(lum, 0.0, 1.0));
+  // the runtime's last pass lays a curve over everything, c / (1 + c / 4); this is that curve undone, so white stays white
+  o = vec4(vec3(on / (1.0 - 0.25 * on)), 1.0);
+}
+</script>
+<script src="noshi-gpu.js"></script>
+<script>NoshiGPU.run({ scene: document.getElementById('scene').textContent, title: 'The Glass', hud: false, bloom: 0, still: 14 });</script>
+</body>
+</html>

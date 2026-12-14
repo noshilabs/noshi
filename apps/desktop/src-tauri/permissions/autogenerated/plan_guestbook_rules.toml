@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-guestbook-rules"
+description = "Enables the plan_guestbook_rules command without any pre-configured scope."
+commands.allow = ["plan_guestbook_rules"]
+
+[[permission]]
+identifier = "deny-plan-guestbook-rules"
+description = "Denies the plan_guestbook_rules command without any pre-configured scope."
+commands.deny = ["plan_guestbook_rules"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-send"
+description = "Enables the plan_send command without any pre-configured scope."
+commands.allow = ["plan_send"]
+
+[[permission]]
+identifier = "deny-plan-send"
+description = "Denies the plan_send command without any pre-configured scope."
+commands.deny = ["plan_send"]

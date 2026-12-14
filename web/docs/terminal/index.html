@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>noshi in the terminal · noshi docs</title>
+  <meta name="description" content="Everything noshi does, from your terminal: look things up, claim names, publish sites, inscribe, send, mint tokens and trade. It uses the same wallet as the app, and shows every spend's plan before it sends." />
+  <meta property="og:site_name" content="noshi docs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://docs.noshi.cc/terminal/" />
+  <meta property="og:title" content="noshi in the terminal · noshi docs" />
+  <meta property="og:description" content="Everything noshi does, from your terminal: look things up, claim names, publish sites, inscribe, send, mint tokens and trade. It uses the same wallet as the app, and shows every spend's plan before it sends." />
+  <meta property="og:image" content="https://docs.noshi.cc/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="noshi in the terminal · noshi docs" />
+  <meta name="twitter:description" content="Everything noshi does, from your terminal: look things up, claim names, publish sites, inscribe, send, mint tokens and trade. It uses the same wallet as the app, and shows every spend's plan before it sends." />
+  <meta name="twitter:image" content="https://docs.noshi.cc/og.png" />
+  <link rel="icon" href="../../brand/icon_n_black.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../fonts/fonts.css" />
+  <link rel="stylesheet" href="../docs.css" />
+</head>
+<body data-root="../">
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="bar">
+    <button class="bar__menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg></button>
+    <a class="bar__brand" href="https://noshi.cc/"><span class="tile" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>noshi</a>
+    <a class="bar__docs" href="../">Docs</a>
+    <button class="bar__search" type="button" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><span>Search the docs</span><kbd>⌘K</kbd></button>
+    <nav class="bar__links" aria-label="noshi">
+      <a href="https://noshi.cc/">Home</a>
+      <a href="https://app.noshi.cc/">Web App</a>
+      <a href="https://market.noshi.cc/">Market</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a class="bar__pill" href="https://wallet.noshi.cc/">Get Wallet</a>
+    </nav>
+  </header>
+  <div class="frame">
+    <aside class="side" id="side" aria-label="Pages"><nav><div class="side__group"><p class="side__head">Start here</p><ul><li><a href="../">Welcome</a></li><li><a href="../install/">Install</a></li><li><a href="../networks/">Networks</a></li><li><a href="../the-window/">The window</a></li></ul></div><div class="side__group"><p class="side__head">The basics</p><ul><li><a href="../litecoin/">Litecoin in plain words</a></li><li><a href="../inscriptions/">Ordinals and inscriptions</a></li><li><a href="../names/">How names work</a></li><li><a href="../sites/">How sites work</a></li><li><a href="../fees/">Fees and postage</a></li></ul></div><div class="side__group"><p class="side__head">Browsing</p><ul><li><a href="../find/">Find anything</a></li><li><a href="../webrings/">Webrings</a></li><li><a href="../files/">Files</a></li><li><a href="../page-info/">Page info</a></li></ul></div><div class="side__group"><p class="side__head">Your wallet</p><ul><li><a href="../wallet/">Create or restore</a></li><li><a href="../send-receive/">Receive and send</a></li><li><a href="../coins/">Coins and inscriptions</a></li><li><a href="../tokens/">Tokens</a></li><li><a href="../activity/">Activity</a></li><li><a href="../safety/">Keep it safe</a></li></ul></div><div class="side__group"><p class="side__head">Making things</p><ul><li><a href="../claim-a-name/">Claim a name</a></li><li><a href="../new-site/">Make a site</a></li><li><a href="../publish/">Publish and versions</a></li><li><a href="../inscribe/">Inscribe a file</a></li><li><a href="../guestbooks/">Guestbooks</a></li></ul></div><div class="side__group"><p class="side__head">Agents and the terminal</p><ul><li><a href="../agents/">Connect an agent</a></li><li><a href="../approvals/">Approvals and allowances</a></li><li><a href="../terminal/" aria-current="page">noshi in the terminal</a></li></ul></div><div class="side__group"><p class="side__head">Reference</p><ul><li><a href="../shortcuts/">Keyboard shortcuts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../privacy/">Privacy policy</a></li></ul></div></nav></aside>
+    <main class="page" id="content">
+      <article>
+        <p class="page__group">Agents and the terminal</p>
+        <h1>noshi in the terminal</h1>
+        <p class="page__lede">Everything noshi does, from your terminal: look things up, claim names, publish sites, inscribe, send, mint tokens and trade. It uses the same wallet as the app, and shows every spend's plan before it sends.</p>
+<h2 id="two-ways-to-use-it"><a class="anchor" href="#two-ways-to-use-it" aria-hidden="true" tabindex="-1">#</a>Two ways to use it</h2>
+<ul><li><strong>Commands</strong>, like <code>noshi name show maya.ltc</code>, for scripts, agents and quick lookups.</li><li><strong>The terminal app:</strong> type <code>noshi</code> on its own for noshi in full screen, with its screens and keys.</li></ul>
+<p>See <a href="../install/">Install noshi</a> for getting it. <code>noshi --help</code>, and <code>--help</code> after any command, lists every option.</p>
+<h2 id="look-things-up"><a class="anchor" href="#look-things-up" aria-hidden="true" tabindex="-1">#</a>Look things up</h2>
+<p>These cost nothing and need no wallet. The first ran on the playground, the second on mainnet:</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi name show maya.ltc</span>
+maya.ltc
+  registration  bcbaf2bb0d13ddca…ebc9756i0 (owner rltc1pzyypzlpuj4…ays5y3lvx)
+  site          5e1c1759dc076e37…d030fd3ai0
+  records       {}
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi files types</span>
+image     562227
+  image/png                      240030
+  image/svg+xml                  221135
+  image/webp                     48948
+  image/jpeg                     42636
+code      20118
+  text/html                      20108
+video     1863
+  video/mp4                      1708
+audio     29
+  audio/mpeg                     29</code></pre></div>
+<p><code>noshi names</code> lists the network's names, newest first, with the last line saying how to see the page before:</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi names --limit 3</span>
+audit44600.ltc               #302      block 115134   d4ad7301e35d…da019c44i0
+whiskers.ltc                 #277      block 109646   dd16a9cd7b14…49dd57fi0
+ufohunter.ltc                #276      block 109645   5cc38cb6f81d…73a19f5i0
+More: noshi names --before 5cc38cb6f81d…73a19f5i0</code></pre></div>
+<p><code>noshi open</code> shows a site's page as text: what it is and who holds it, then its headings, paragraphs and lists, with its links numbered and listed at the end. <code>noshi open</code> and one of those links follows it. It takes a name (<code>maya.ltc</code>), a page (<code>maya.ltc/about.html</code>), a version (<code>maya.ltc@1</code>), a site's root or a file's id, or an inscription's number in quotes, like <code>'#309'</code>. <code>--raw</code> prints the file as it is inscribed.</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi open maya.ltc</span>
+Maya's Corner
+  at        maya.ltc
+  version   2 of 2, block 5380: Added a picture of Biscuit
+  held by   rltc1pzyypzlpuj4c5g3pqftqtwdhlv0n0s0j4dsu795gz6h824whu2ays5y3lvx
+  …
+
+# ~*~ Maya's Corner ~*~
+
+Hi! This is my first homepage!
+…
+Links
+  [1] maya.ltc/about.html
+  …
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi open maya.ltc/about.html</span></code></pre></div>
+<p><code>noshi status</code> shows the network, its servers and your address; <code>noshi network</code> shows Litecoin now, with its newest blocks. <code>noshi ring list</code> lists the webrings.</p>
+<h2 id="make-things"><a class="anchor" href="#make-things" aria-hidden="true" tabindex="-1">#</a>Make things</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>noshi wallet create</code> / <code>import</code></td><td>Make or restore a wallet</td></tr><tr><td><code>noshi name register maya.ltc</code></td><td>Claim a name</td></tr><tr><td><code>noshi site init mysite</code></td><td>A starter site in a folder</td></tr><tr><td><code>noshi site publish mysite</code></td><td>Publish a folder, as a new site or its next version</td></tr><tr><td><code>noshi site log</code> / <code>restore</code></td><td>A site's versions, and making an old one the newest</td></tr><tr><td><code>noshi inscribe file.png</code></td><td>Inscribe files</td></tr><tr><td><code>noshi guestbook sign</code></td><td>Sign a guestbook</td></tr><tr><td><code>noshi ring create</code> / <code>update</code></td><td>Start a webring, or change its title and members</td></tr><tr><td><code>noshi rune etch</code> / <code>mint</code> / <code>send</code></td><td>Make a new rune, mint one, or send some</td></tr><tr><td><code>noshi ltc20 deploy</code> / <code>mint</code> / <code>transfer</code> / <code>send</code></td><td>LTC-20 tokens</td></tr><tr><td><code>noshi market buy</code> / <code>sell</code> / <code>stop</code></td><td>Buy and sell on the Market</td></tr><tr><td><code>noshi wallet send</code></td><td>Pay someone</td></tr><tr><td><code>noshi coins freeze</code> / <code>thaw</code> / <code>label</code></td><td>Keep a coin out of spends, or note what it is for</td></tr><tr><td><code>noshi wallet backup</code></td><td>Show your recovery words again</td></tr></tbody></table></div>
+<h2 id="every-spend-shows-its-plan"><a class="anchor" href="#every-spend-shows-its-plan" aria-hidden="true" tabindex="-1">#</a>Every spend shows its plan</h2>
+<p>A command that spends shows what it will do and what it costs, then asks:</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi site publish mysite -m &quot;second version&quot;</span>
+Publish mysite as the next version of 1ff97fe2f26e…ff8bbfb1i0
+  new       index.html
+  reused    about.html, css/style.css, favicon.ico, guestbook.html,
+            img/bg.gif (already on-chain)
+  inscribe  2 inscriptions (4.0 KB), the commit included
+  cost      0.00011424 LTC (network fee 0.00001424, postage 0.00010000
+            kept with your inscriptions)
+  takes     1 block (about 2.5 minutes)
+Go ahead? [y/N] y
+Wallet passphrase:</code></pre></div>
+<p>Answer <code>y</code> to send, anything else to stop. <code>--dry-run</code> only shows the plan; <code>--yes</code> sends without asking, for scripts. A command that wasn't sent exits with code 2.</p>
+<h2 id="fee-limits"><a class="anchor" href="#fee-limits" aria-hidden="true" tabindex="-1">#</a>Fee limits</h2>
+<p><code>noshi</code> refuses a transaction that would pay more than 0.1 LTC in fees, or more than 1,000 litoshis a vbyte. These are Litecoin Core's own limits, and they stop a typo from costing a fortune. Nothing is sent, and the message says why.</p>
+<p>To pay more than 0.1 LTC on purpose, give one command <code>--max-fee</code> and the most it may pay in LTC, or set it for the network with <code>noshi config set maxFee 0.5</code>. Agents can't change it.</p>
+<p>When a plan's fee rate is 10 times what the network asks or more, the plan says so:</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi wallet send &lt;address&gt; 0.001 --fee-rate 50</span>
+Send 0.00100000 LTC to rltc1phytgl066…zv0shq82f47p
+  cost      0.00107700 LTC (0.00100000 to the recipient, network fee 0.00007700)
+  takes     1 block (about 2.5 minutes)
+  warning   50 lit/vB is 50 times the network's estimate now (1 lit/vB): the fee is far more than a block asks
+Go ahead? [y/N]</code></pre></div>
+<h2 id="runes-and-ltc-20"><a class="anchor" href="#runes-and-ltc-20" aria-hidden="true" tabindex="-1">#</a>Runes and LTC-20</h2>
+<p><code>noshi rune etch</code> makes a new rune, as ord does it: a first transaction now, and a second that etches the rune once the first is 5 blocks deep, about 15 minutes in all. <code>noshi activity advance</code> sends the second once it can go, and <code>noshi activity resume</code> with the etching's id waits for it. A rune's name is capital letters, with <code>•</code> or <code>.</code> where you want spacers; short names unlock over time, and the plan says how long one must be now.</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi rune etch NOSHI•LITECOIN•RUNE --symbol ⧉ --divisibility 2 --premine 1000 --amount 10 --cap 100000</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi activity advance</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi rune mint NOSHI•LITECOIN•RUNE</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi rune send NOSHI•LITECOIN•RUNE 12.5 &lt;address&gt;</span></code></pre></div>
+<p>LTC-20 tokens go to someone in two steps. <code>transfer</code> inscribes a transfer at your inscription address, setting the amount aside. Once it is in a block, <code>send</code> gives that inscription to the recipient, and with it the amount. <code>balance</code> shows what you hold and the transfers waiting, with their ids. The first deploy of a tick is the only one.</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi ltc20 deploy lite --max 21000000 --lim 1000</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi ltc20 mint lite 1000</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi ltc20 transfer lite 250</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi ltc20 balance</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi ltc20 send &lt;inscription id&gt; &lt;address&gt;</span></code></pre></div>
+<p>See <a href="../tokens/">Tokens</a> for the same in the app.</p>
+<h2 id="the-market"><a class="anchor" href="#the-market" aria-hidden="true" tabindex="-1">#</a>The Market</h2>
+<p>The Market commands need a Market set for the network first, with <code>noshi config set market</code> and its address. Then:</p>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi market things</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi market thing alice.ltc</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi market ready 0.5</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi market buy alice.ltc 0.5</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi market sell alice.ltc 0.5</span>
+<span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi market stop alice.ltc</span></code></pre></div>
+<p><code>buy</code> takes the price you agree to, and is refused if the Market asks another. Before your first purchase, <code>ready</code> sets aside the two small coins a purchase needs. A sale moves nothing until it sells.</p>
+<h2 id="the-network"><a class="anchor" href="#the-network" aria-hidden="true" tabindex="-1">#</a>The network</h2>
+<p><code>noshi</code> starts on <strong>Litecoin mainnet</strong> by default. You can point it at custom endpoints via <code>noshi config set</code> or <code>NI_ORD</code> / <code>NI_ESPLORA</code>. See <a href="../networks/">Litecoin Mainnet &amp; mirrors</a>.</p>
+<p><code>--json</code> makes any command print one JSON object, for scripts and agents.</p>
+<h2 id="the-terminal-app"><a class="anchor" href="#the-terminal-app" aria-hidden="true" tabindex="-1">#</a>The terminal app</h2>
+<p>Type <code>noshi</code> with no command to open the full-screen terminal interface on Litecoin mainnet.</p>
+<div class="table"><table><thead><tr><th>Screen</th><th>Keys</th></tr></thead><tbody><tr><td><strong>Home</strong></td><td>With no wallet, <code>c</code> create one and <code>i</code> import one</td></tr><tr><td><strong>Names</strong></td><td><code>l</code> list the network's names, <code>]</code> older ones, <code>/</code> look up a name, <code>n</code> claim one</td></tr><tr><td><strong>Files</strong></td><td><code>/</code> pick a kind, <code>]</code> the next page, <code>[</code> back to the kinds, <code>n</code> inscribe a file, <code>o</code> inscribe one with options</td></tr><tr><td><strong>Sites</strong></td><td><code>/</code> show a site's versions, <code>o</code> open a page as text, <code>i</code> a new starter site, <code>p</code> publish a folder, <code>v</code> restore a version</td></tr><tr><td><strong>Guestbooks</strong></td><td><code>/</code> show a site's guestbook, <code>]</code> older entries, <code>s</code> sign it</td></tr><tr><td><strong>Webrings</strong></td><td><code>c</code> create one, <code>u</code> update one</td></tr><tr><td><strong>Runes</strong></td><td><code>m</code> mint, <code>s</code> send, <code>e</code> etch</td></tr><tr><td><strong>LTC-20</strong></td><td><code>d</code> deploy, <code>m</code> mint, <code>t</code> transfer, <code>s</code> send</td></tr><tr><td><strong>Activity</strong></td><td><code>a</code> move everything unfinished along</td></tr><tr><td><strong>Approvals</strong></td><td><code>a</code> approve, <code>d</code> deny</td></tr><tr><td><strong>Wallet</strong></td><td><code>s</code> send, <code>b</code> back up, <code>c</code> freeze, thaw or label a coin</td></tr><tr><td><strong>Settings</strong></td><td><code>s</code> set a key, <code>n</code> switch network for this session</td></tr></tbody></table></div>
+<p>Everywhere: <kbd>↑</kbd> <kbd>↓</kbd> (or <code>j</code> <code>k</code>) choose a screen, <kbd>tab</kbd> moves between the list of screens and the page, <code>r</code> refreshes, <code>?</code> lists the keys, and <code>q</code> quits. Anything that spends hands the terminal to the normal command, with its plan, "Go ahead? [y/N]" and your passphrase, then <strong>Press Enter to go back to noshi</strong>.</p>
+      </article>
+      <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../approvals/"><span>Previous</span>Approvals and allowances</a><a class="pager__next" href="../shortcuts/"><span>Next</span>Keyboard shortcuts</a></nav>
+      <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
+    </main>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#two-ways-to-use-it">Two ways to use it</a></li><li class="toc--2"><a href="#look-things-up">Look things up</a></li><li class="toc--2"><a href="#make-things">Make things</a></li><li class="toc--2"><a href="#every-spend-shows-its-plan">Every spend shows its plan</a></li><li class="toc--2"><a href="#fee-limits">Fee limits</a></li><li class="toc--2"><a href="#runes-and-ltc-20">Runes and LTC-20</a></li><li class="toc--2"><a href="#the-market">The Market</a></li><li class="toc--2"><a href="#the-network">The network</a></li><li class="toc--2"><a href="#the-terminal-app">The terminal app</a></li></ul></nav>
+  </div>
+  <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+    <div class="find__box">
+      <label class="find__field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="find-list" /><kbd>esc</kbd></label>
+      <ul class="find__list" id="find-list" role="listbox"></ul>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" /></defs>
+</svg>
+  <script src="../docs.js" defer></script>
+</body>
+</html>

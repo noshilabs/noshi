@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-release"
+description = "Enables the app_release command without any pre-configured scope."
+commands.allow = ["app_release"]
+
+[[permission]]
+identifier = "deny-app-release"
+description = "Denies the app_release command without any pre-configured scope."
+commands.deny = ["app_release"]

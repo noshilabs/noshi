@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-ring-update"
+description = "Enables the plan_ring_update command without any pre-configured scope."
+commands.allow = ["plan_ring_update"]
+
+[[permission]]
+identifier = "deny-plan-ring-update"
+description = "Denies the plan_ring_update command without any pre-configured scope."
+commands.deny = ["plan_ring_update"]

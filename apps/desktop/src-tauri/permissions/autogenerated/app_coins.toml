@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-coins"
+description = "Enables the app_coins command without any pre-configured scope."
+commands.allow = ["app_coins"]
+
+[[permission]]
+identifier = "deny-app-coins"
+description = "Denies the app_coins command without any pre-configured scope."
+commands.deny = ["app_coins"]

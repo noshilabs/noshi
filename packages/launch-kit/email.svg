@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100"><title>E-mail me!</title>
+<!-- Spinning e-mail icon: an envelope turning on its axis over its shadow, with two twinkles. -->
+<style>.emf{transform-box:fill-box;transform-origin:center;animation:emf 2.4s linear infinite}.emt{animation:emt 1.2s steps(1) infinite}.emt+.emt{animation-delay:-.6s}@keyframes emf{50%{transform:scaleX(-1)}}@keyframes emt{50%{opacity:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<ellipse class="emf" cx="60" cy="74" rx="34" ry="3" opacity=".2"/>
+<g class="emf"><rect x="23" y="18" width="74" height="48" rx="3" fill="#fff" stroke="#2453a6" stroke-width="3"/><path d="M25 21l35 25 35-25M25 64l25-19m45 19L70 45" fill="none" stroke="#2453a6" stroke-width="2.5"/><circle cx="60" cy="45" r="5" fill="#d42"/></g>
+<path class="emt" d="M104 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fc0"/><path class="emt" d="M14 56l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z" fill="#fc0"/>
+<text x="60" y="93" font-family="Arial,sans-serif" font-weight="bold" font-size="15" fill="#2453a6" text-anchor="middle">e-mail me!</text>
+</svg>

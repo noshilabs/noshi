@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-coins"
+description = "Enables the coins command without any pre-configured scope."
+commands.allow = ["coins"]
+
+[[permission]]
+identifier = "deny-coins"
+description = "Denies the coins command without any pre-configured scope."
+commands.deny = ["coins"]

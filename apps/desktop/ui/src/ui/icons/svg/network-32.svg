@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, Litecoin live, on a 32 px grid -->
+<circle cx="13.5" cy="13.5" r="11" fill="#345D9D" stroke="#000"/>
+<path d="M11.5 6.5v11.5h7M7.5 15l8-3" stroke="#fff" stroke-width="2.5"/>
+<path d="M13.5 26.5h5l2.5-6 3 9 2.5-7 1.5 3.5h3.5" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<path d="M13.5 26.5h5l2.5-6 3 9 2.5-7 1.5 3.5h3.5" stroke="#D2402F" stroke-width="2" stroke-linejoin="round"/>
+</svg>

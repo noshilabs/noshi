@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make a site · noshi docs</title>
+  <meta name="description" content="Start a site in three questions, then make it yours in the page editor, as HTML, or from a folder on your computer. Nothing goes on Litecoin until you publish." />
+  <meta property="og:site_name" content="noshi docs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://docs.noshi.cc/new-site/" />
+  <meta property="og:title" content="Make a site · noshi docs" />
+  <meta property="og:description" content="Start a site in three questions, then make it yours in the page editor, as HTML, or from a folder on your computer. Nothing goes on Litecoin until you publish." />
+  <meta property="og:image" content="https://docs.noshi.cc/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Make a site · noshi docs" />
+  <meta name="twitter:description" content="Start a site in three questions, then make it yours in the page editor, as HTML, or from a folder on your computer. Nothing goes on Litecoin until you publish." />
+  <meta name="twitter:image" content="https://docs.noshi.cc/og.png" />
+  <link rel="icon" href="../../brand/icon_n_black.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../fonts/fonts.css" />
+  <link rel="stylesheet" href="../docs.css" />
+</head>
+<body data-root="../">
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="bar">
+    <button class="bar__menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg></button>
+    <a class="bar__brand" href="https://noshi.cc/"><span class="tile" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>noshi</a>
+    <a class="bar__docs" href="../">Docs</a>
+    <button class="bar__search" type="button" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><span>Search the docs</span><kbd>⌘K</kbd></button>
+    <nav class="bar__links" aria-label="noshi">
+      <a href="https://noshi.cc/">Home</a>
+      <a href="https://app.noshi.cc/">Web App</a>
+      <a href="https://market.noshi.cc/">Market</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a class="bar__pill" href="https://wallet.noshi.cc/">Get Wallet</a>
+    </nav>
+  </header>
+  <div class="frame">
+    <aside class="side" id="side" aria-label="Pages"><nav><div class="side__group"><p class="side__head">Start here</p><ul><li><a href="../">Welcome</a></li><li><a href="../install/">Install</a></li><li><a href="../networks/">Networks</a></li><li><a href="../the-window/">The window</a></li></ul></div><div class="side__group"><p class="side__head">The basics</p><ul><li><a href="../litecoin/">Litecoin in plain words</a></li><li><a href="../inscriptions/">Ordinals and inscriptions</a></li><li><a href="../names/">How names work</a></li><li><a href="../sites/">How sites work</a></li><li><a href="../fees/">Fees and postage</a></li></ul></div><div class="side__group"><p class="side__head">Browsing</p><ul><li><a href="../find/">Find anything</a></li><li><a href="../webrings/">Webrings</a></li><li><a href="../files/">Files</a></li><li><a href="../page-info/">Page info</a></li></ul></div><div class="side__group"><p class="side__head">Your wallet</p><ul><li><a href="../wallet/">Create or restore</a></li><li><a href="../send-receive/">Receive and send</a></li><li><a href="../coins/">Coins and inscriptions</a></li><li><a href="../tokens/">Tokens</a></li><li><a href="../activity/">Activity</a></li><li><a href="../safety/">Keep it safe</a></li></ul></div><div class="side__group"><p class="side__head">Making things</p><ul><li><a href="../claim-a-name/">Claim a name</a></li><li><a href="../new-site/" aria-current="page">Make a site</a></li><li><a href="../publish/">Publish and versions</a></li><li><a href="../inscribe/">Inscribe a file</a></li><li><a href="../guestbooks/">Guestbooks</a></li></ul></div><div class="side__group"><p class="side__head">Agents and the terminal</p><ul><li><a href="../agents/">Connect an agent</a></li><li><a href="../approvals/">Approvals and allowances</a></li><li><a href="../terminal/">noshi in the terminal</a></li></ul></div><div class="side__group"><p class="side__head">Reference</p><ul><li><a href="../shortcuts/">Keyboard shortcuts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../privacy/">Privacy policy</a></li></ul></div></nav></aside>
+    <main class="page" id="content">
+      <article>
+        <p class="page__group">Making things</p>
+        <h1>Make a site</h1>
+        <p class="page__lede">Start a site in three questions, then make it yours in the page editor, as HTML, or from a folder on your computer. Nothing goes on Litecoin until you publish.</p>
+<h2 id="start-one"><a class="anchor" href="#start-one" aria-hidden="true" tabindex="-1">#</a>Start one</h2>
+<p>Click <strong>New site</strong> on the start page, choose <strong>File › New Site…</strong>, or <strong>New site…</strong> in the Sites panel. noshi asks three questions:</p>
+<figure class="shot"><img src="../img/new-site.webp" alt="New Site's three questions" loading="lazy" /><figcaption>New Site: a title, a neighborhood, and what to start from.</figcaption></figure>
+<div class="steps">
+<ol><li><strong>What's it called?</strong> The site's title, like <em>Maya's Corner</em>.</li><li><strong>Pick a neighborhood.</strong> A webring to start in, like Area 51 or Arcade, or <strong>None for now</strong>. <strong>And Newcomers</strong> also lists it in the ring for new sites. You're in a ring once its keeper adds you; see <a href="../webrings/">Webrings</a>.</li><li><strong>Start from</strong> a template (a GeoCities-style home page, a fan club, cool links, or a recipe box), a blank page, or <strong>A folder</strong> on your computer, which the app watches for changes.</li></ol>
+</div>
+<p><strong>Create Site</strong> makes it on your computer. Nothing is on Litecoin yet, and nothing has cost anything.</p>
+<h2 id="your-sites"><a class="anchor" href="#your-sites" aria-hidden="true" tabindex="-1">#</a>Your sites</h2>
+<p><strong>noshi › Sites</strong> lists your sites, the version each is at, and whether anything has changed since you last published.</p>
+<figure class="shot"><img src="../img/sites.webp" alt="The Sites panel" loading="lazy" /><figcaption>Sites: each one's name, version, files and status.</figcaption></figure>
+<h2 id="edit-a-page"><a class="anchor" href="#edit-a-page" aria-hidden="true" tabindex="-1">#</a>Edit a page</h2>
+<p>Open a site to edit it. <strong>Edit</strong> shows its files on the left and the page on the right, in the page editor.</p>
+<figure class="shot"><img src="../img/site-edit.webp" alt="The page editor" loading="lazy" /><figcaption>The page editor: files on the left, the page as it looks on the right.</figcaption></figure>
+<ul><li><strong>Normal</strong> edits the page as it looks: type, and use the toolbar for headings, bold, italic, color, links, lists, centering, pictures and lines. A link can go to a name, a page or an address.</li><li><strong>HTML Source</strong> edits its HTML.</li><li><strong>Preview</strong> shows it as visitors will see it.</li></ul>
+<kbd>⌘Z</kbd> and <kbd>⇧⌘Z</kbd> undo and redo. Stylesheets and scripts open in a code editor.
+<h2 id="files"><a class="anchor" href="#files" aria-hidden="true" tabindex="-1">#</a>Files</h2>
+<p>The <strong>Files</strong> tab lists every file of the site and whether it has changed. <strong>Add files</strong> brings in pictures and other files; <strong>New file</strong> makes one, by its path.</p>
+<figure class="shot"><img src="../img/site-files.webp" alt="The site's Files tab" loading="lazy" /><figcaption>Files: each file, its type and size, and whether it is published.</figcaption></figure>
+<p>The meter at the top compares the site with a 3.5-inch floppy disk, 1.44 MB. It is a guide, not a limit: the early web's sites fitted on one, and small sites cost less to publish.</p>
+<h2 id="ready"><a class="anchor" href="#ready" aria-hidden="true" tabindex="-1">#</a>Ready?</h2>
+<p>The site says <em>1 change ready to publish</em> when it has changes. See <a href="../publish/">Publish and versions</a>.</p>
+<h2 id="in-the-terminal"><a class="anchor" href="#in-the-terminal" aria-hidden="true" tabindex="-1">#</a>In the terminal</h2>
+<div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi site init mysite</span></code></pre></div>
+<p><code>init</code> writes a starter home page into the folder <code>mysite</code>. Edit it with anything you like, then publish it.</p>
+      </article>
+      <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../claim-a-name/"><span>Previous</span>Claim a name</a><a class="pager__next" href="../publish/"><span>Next</span>Publish and versions</a></nav>
+      <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
+    </main>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#start-one">Start one</a></li><li class="toc--2"><a href="#your-sites">Your sites</a></li><li class="toc--2"><a href="#edit-a-page">Edit a page</a></li><li class="toc--2"><a href="#files">Files</a></li><li class="toc--2"><a href="#ready">Ready?</a></li><li class="toc--2"><a href="#in-the-terminal">In the terminal</a></li></ul></nav>
+  </div>
+  <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+    <div class="find__box">
+      <label class="find__field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="find-list" /><kbd>esc</kbd></label>
+      <ul class="find__list" id="find-list" role="listbox"></ul>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" /></defs>
+</svg>
+  <script src="../docs.js" defer></script>
+</body>
+</html>

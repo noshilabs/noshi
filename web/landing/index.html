@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>noshi — litecoin browser for the new internet</title>
+  <meta name="description" content="websites, names, files, runes, and ltc-20 on litecoin. browse live, trade and inscribe with zero custody." />
+  <meta property="og:site_name" content="noshi" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://noshi.cc/" />
+  <meta property="og:title" content="noshi — litecoin browser for the new internet" />
+  <meta property="og:description" content="websites, names, files, runes, and ltc-20 on litecoin. browse live, trade and inscribe with zero custody." />
+  <meta property="og:image" content="https://noshi.cc/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="noshi — litecoin browser for the new internet" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="noshi — litecoin browser for the new internet" />
+  <meta name="twitter:description" content="websites, names, files, runes, and ltc-20 on litecoin. browse live, trade and inscribe with zero custody." />
+  <meta name="twitter:image" content="https://noshi.cc/og.png" />
+  <link rel="icon" href="/brand/icon_n_black.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <link rel="stylesheet" href="landing.css?v=2" />
+</head>
+<body>
+  <!-- the bar that slides in once the hero is behind you -->
+  <header class="topbar" id="topbar" aria-label="noshi">
+    <a class="topbar__brand" href="#top"><span class="tile tile--sm" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>noshi</a>
+    <nav class="topbar__links" aria-label="Pages">
+      <a href="https://market.noshi.cc">Market</a>
+      <a href="https://wallet.noshi.cc">Wallet</a>
+      <a href="https://mempool.noshi.cc">Mempool</a>
+      <a href="https://index.noshi.cc">Index</a>
+      <a href="https://docs.noshi.cc">Docs</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill pill--dark pill--sm" href="https://app.noshi.cc">Open App</a>
+    </nav>
+  </header>
+
+  <main class="bento" id="top">
+    <!-- ================================================================ HERO: name, the app, the terminal -->
+    <section class="hero" aria-label="noshi">
+      <div class="tile-card hero__intro">
+        <div class="hero__top">
+          <span class="hero__domain">noshi.cc</span>
+        </div>
+        <div class="hero__words">
+          <div class="hero__lockup">
+            <svg class="hero__wordmark" viewBox="-20 -860 2949 880" role="img" aria-label="noshi"><use href="#wordmark" /></svg>
+            <h1>
+              <span>litecoin browser</span>
+              <span class="hero__line2">for the new internet.</span>
+            </h1>
+          </div>
+          <p class="hero__sub">websites, names, files, runes, and ltc-20 on litecoin. browse live, trade and inscribe with zero custody.</p>
+          <div class="actions">
+            <a class="pill pill--dark" href="https://app.noshi.cc">open web app <span aria-hidden="true">→</span></a>
+            <a class="pill" href="https://market.noshi.cc">market</a>
+            <a class="pill" href="https://wallet.noshi.cc">wallet</a>
+          </div>
+          <div class="get">
+            <div class="install">
+              <button class="install__copy" type="button" data-copy="curl -fsSL https://get.noshi.cc/install.sh | sh" aria-label="Copy the install command"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8" /><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H4.2a1.7 1.7 0 0 0-1.7 1.7v4.6a1.7 1.7 0 0 0 1.7 1.7h.3" /></svg><span>copy</span></button>
+              <code class="install__cmd"><span aria-hidden="true">$ </span>curl -fsSL <wbr>https://get.noshi.cc<wbr>/install.sh <wbr>| sh</code>
+            </div>
+            <p class="install__note"><a href="https://mempool.noshi.cc">mempool</a> · <a href="https://index.noshi.cc">index</a> · <a href="https://docs.noshi.cc">docs</a> · <a href="https://github.com/noshilabs" target="_blank" rel="noopener">github</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tile-card hero__stage wallpaper">
+        <figure class="window window--app">
+          <div class="window__chrome"><i></i><i></i><i></i></div>
+          <!-- the real interface on its demo network: the start page, then the Demoscene, Occult and games webrings -->
+          <video class="tour" src="media/noshi-tour.mp4" poster="img/home.webp" width="1280" height="800" autoplay muted loop playsinline preload="auto" aria-label="noshi on its demo network: the start page, then the Demoscene, Occult and games webrings"></video>
+        </figure>
+        <button class="playpause" type="button" aria-label="Pause the tour" aria-pressed="false">
+          <svg class="playpause__pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" /></svg>
+          <svg class="playpause__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" /></svg>
+        </button>
+        <div class="dock" aria-hidden="true">
+          <span class="dock__app dock__app--files"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span>
+          <span class="dock__app dock__app--noshi is-open"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>
+          <span class="dock__app dock__app--term is-open"><svg viewBox="0 0 24 24"><path d="m7 9 3 3-3 3m5 0h5" /></svg></span>
+          <span class="dock__rule"></span>
+          <span class="dock__app dock__app--bin"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8zM4 7h16M9 4h6" /></svg></span>
+        </div>
+      </div>
+
+      <div class="tile-card hero__side wallpaper wallpaper--side" aria-hidden="true">
+        <figure class="window window--term">
+          <div class="window__chrome"><i></i><i></i><i></i><b>noshi</b></div>
+<pre class="tui"><strong> noshi</strong>   mainnet  <em>litecoin</em>
+
+ <em>Home</em>           <strong>Sites · ~/site1</strong>
+ <em>Names</em>
+ <em>Files</em>          v1    c89c3585d189c9d4cd70fa77ccbebbd9e7ddd75649c80825f3ac62efada89b8ai0  block 3229690  6 files
+<mark> Sites        </mark>  v2    6b6ff280825bbcde145ed98d620629bb343486c62e82325daa34c4e20b7f865fi0  block 3229694  6 files  "second version"
+ <em>Guestbooks</em>     v3    a39cbf3fb208719f9e883e00dd4cabdfebca8016718b50115e30498ca866fe29i0  block 3229698  6 files  "Restored version 1"
+ <em>Webrings</em>
+ <em>Runes</em>
+ <em>LTC-20</em>
+ <em>Activity</em>
+ <em>Approvals</em>
+ <em>Wallet</em>
+ <em>Settings</em>
+
+
+
+
+
+
+
+
+
+
+
+ <strong>/</strong><em> show  </em><strong>i</strong><em> new  </em><strong>p</strong><em> publish  </em><strong>v</strong><em> restore  </em><strong>r</strong><em> refresh  </em><strong>?</strong><em> keys  </em><strong>q</strong><em> quit</em></pre>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================================ WHAT IT IS -->
+    <section class="tile-card dark statement" aria-labelledby="what">
+      <p class="lede" id="what"><strong>noshi is a browser for the early web, rebuilt on Litecoin.</strong> Home pages, names,
+        webrings and files live in inscriptions, so they don't hang on any one host, and every version of a page stays
+        readable. Every server is a mirror anyone can run.</p>
+      <p class="lede lede--quiet">All in a quiet, native app, and in your terminal.</p>
+      <div class="drift" aria-hidden="true">
+        <ol class="drift__list">
+          <li class="is-hot"><span class="drift__dot"></span><b>Home page</b><i>alice.ltc</i><u>Area 51 · version 3</u></li>
+          <li><span class="drift__dot"></span><b>The Compleat Angler</b><i>bob.ltc</i><u>Heartland · version 1</u></li>
+          <li><span class="drift__dot"></span><b>Urania’s Mirror</b><i>carol.ltc</i><u>Area 51 · 32 cards</u></li>
+          <li><span class="drift__dot"></span><b>Lab notes</b><i>no name yet</i><u>version 2</u></li>
+          <li><span class="drift__dot"></span><b>Kenji Moro</b><i>Vectors</i><u>a webring of games</u></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================================================================ NEW TO THIS: Litecoin and ordinals, from nothing.
+         The words follow the app's Help glossary (apps/crash/ui/src/help.tsx) and docs/PROTOCOL.md. -->
+    <section class="tile-card learn" id="learn" aria-labelledby="learn-title">
+      <div class="learn__head">
+        <h2 id="learn-title">New to Litecoin and ordinals?</h2>
+        <p class="big">You don’t need to know either to look around. This is what noshi stands on, in five steps.</p>
+      </div>
+      <div class="learn__body">
+        <figure class="learn__film">
+          <video class="explainer" src="media/noshi-explainer.mp4" poster="img/explainer.webp" width="1280" height="720" muted loop playsinline preload="none" aria-hidden="true"></video>
+        </figure>
+        <ol class="learn__steps">
+          <li><h3>A browser for sites on Litecoin</h3>
+            <p>noshi opens sites that live on Litecoin, not on a company’s server. Anyone can read them, and no one host has to stay up.</p></li>
+          <li><h3>Litecoin is a public record</h3>
+            <p>Many computers keep the same copy of it. It has run since 2011 and adds new entries in a <em>block</em> about every 2½ minutes.</p></li>
+          <li><h3>It keeps coins, not balances</h3>
+            <p>Like notes in a wallet, each coin is a separate piece you hold and pass on whole. Their technical name is <em>UTXOs</em>, unspent outputs.</p></li>
+          <li><h3>Ordinals let a file ride on a coin</h3>
+            <p><em>Ordinals</em> number every litoshi, a hundred-millionth of a litecoin, so a file can be written onto one. That is an <em>inscription</em>, and it is there for good.</p></li>
+          <li><h3>A site is inscriptions and a name</h3>
+            <p>A site is a few inscriptions under a name like maya.ltc. Whoever holds them holds the site: no host, and no renewal fee.</p></li>
+        </ol>
+      </div>
+      <p class="learn__foot">Looking around is free and needs no wallet. Publishing costs Litecoin’s network fee, and noshi shows it before anything is sent.</p>
+    </section>
+
+    <!-- ================================================================ NAMES AND SITES -->
+    <section class="pair" aria-labelledby="names">
+      <div class="tile-card shot shot--dark">
+        <img src="img/go-anywhere.webp" alt="Go anywhere: typing bob finds The Compleat Angler at bob.ltc, version 1, in the Heartland webring" width="1200" height="496" loading="lazy" />
+      </div>
+      <div class="tile-card copy">
+        <h2 id="names">Make any name a website.</h2>
+        <p class="big">A name is yours the way a coin is: whoever holds its inscription owns it. Any ending but the
+          web’s own, first come, first served, and no yearly fee.</p>
+        <div class="features">
+          <div>
+            <svg class="glyph" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 12h20l8 8-8 8H6z" /><circle cx="12" cy="20" r="2" /></svg>
+            <h3>Names</h3>
+            <p>alice.ltc, maya.lit, whatever you like, but not .com or .org. Claim it, point it at a site, give it records. Nothing is reserved.</p>
+          </div>
+          <div>
+            <svg class="glyph" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="6" width="22" height="26" rx="2" /><rect x="12" y="10" width="22" height="26" rx="2" /></svg>
+            <h3>Sites with versions</h3>
+            <p>Publish a folder and each version inscribes only what changed. Every old version stays readable and can
+              be restored as the newest.</p>
+          </div>
+        </div>
+        <p class="footnote">The browser is the first application on The New Internet. The rules are an open draft:
+          read the <a class="chip" href="https://docs.noshi.cc"><span class="chip__dot"></span>docs</a> behind names, sites and webrings.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ AGENTS AND SCRIPTS -->
+    <section class="tile-card dark drive" id="drive" aria-labelledby="drive-title">
+      <div class="drive__copy">
+        <h2 id="drive-title">A browser your agents and scripts can drive.</h2>
+        <ol class="steps" id="steps">
+          <li class="is-open">
+            <button type="button">Look up any name, on any network.</button>
+            <code><span>$</span> noshi name show maya.ltc</code>
+          </li>
+          <li>
+            <button type="button">Publish a folder: a new site, then each next version.</button>
+            <code><span>$</span> noshi site publish mysite -m "second version"</code>
+          </li>
+          <li>
+            <button type="button">Read every version back, and restore any of them.</button>
+            <code><span>$</span> noshi site log mysite</code>
+          </li>
+          <li>
+            <button type="button">Browse the network’s files by what they are.</button>
+            <code><span>$</span> noshi files types</code>
+          </li>
+          <li>
+            <button type="button">Let your agent in, with an allowance you set.</button>
+            <code><span>$</span> noshi agents connect claude-code</code>
+          </li>
+        </ol>
+        <p class="aside">Claude Code, Claude Desktop, Cursor and Codex connect through MCP. On mainnet an agent asks
+          you before it spends, unless you gave it an allowance by name.</p>
+        <div class="actions">
+          <a class="pill pill--glass" href="https://docs.noshi.cc/terminal/">noshi command line <span aria-hidden="true">→</span></a>
+          <a class="pill pill--glass" href="https://docs.noshi.cc/agents/">Agents and MCP <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <figure class="window window--console" aria-live="polite">
+        <div class="window__chrome window__chrome--dark"><i></i><i></i><i></i><b id="console-title">noshi name show</b></div>
+        <pre class="console" id="console"></pre>
+      </figure>
+      <!-- the outputs below are what the command printed (as ni, 2026-12-06; agents connect again as noshi, 2026-12-09); long
+           ids shortened with …, the path made a typical one, and the JSON's args put on one line -->
+      <template id="out-0">maya.ltc
+  registration  bcbaf2bb0d13ddca…ebc9756i0 (owner ltc1pzyypzlpuj4…ays5y3lvx)
+  site          5e1c1759dc076e37…d030fd3ai0
+  records       {}</template>
+      <template id="out-1">Publish mysite as the next version of 1ff97fe2f26e…ff8bbfb1i0
+  new       index.html
+  reused    about.html, css/style.css, favicon.ico, guestbook.html,
+            img/bg.gif (already on-chain)
+  inscribe  2 inscriptions (4.0 KB), the commit included
+  cost      0.00011424 LTC (network fee 0.00001424, postage 0.00010000
+            kept with your inscriptions)
+  takes     1 block (about 2.5 minutes)
+Go ahead? [y/N] y
+Wallet passphrase:
+Published. Site root: 1ff97fe2f26e…ff8bbfb1i0
+  version   6b6ff280825b…7f865fi0
+  It shows once the next block is mined.</template>
+      <template id="out-2">v1    c89c3585d189…ada89b8ai0  block 105057  6 files
+v2    6b6ff280825b…0b7f865fi0  block 105059  6 files  "second version"
+v3    a39cbf3fb208…ca866fe29i0  block 105061  6 files  "Restored version 1"</template>
+      <template id="out-3">image     562227
+  image/png                      240030
+  image/svg+xml                  221135
+  image/webp                     48948
+  image/jpeg                     42636
+code      20118
+  text/html                      20108
+video     1863
+  video/mp4                      1708
+audio     29
+  audio/mpeg                     29</template>
+      <template id="out-4">claude-code: the MCP server "new-internet" for agent claude-code, in ~/.claude.json
+
+  {
+    "mcpServers": {
+      "new-internet": {
+        "type": "stdio",
+        "command": "/home/maya/.local/bin/noshi",
+        "args": ["mcp", "--agent", "claude-code"],
+        "env": {}
+      }
+    }
+  }
+
+Or: claude mcp add --scope user new-internet -- /home/maya/.local/bin/noshi mcp --agent claude-code
+The agent skill goes to ~/.claude/skills/new-internet/SKILL.md.
+Run it again with --write to apply it (and give claude-code the default allowances).</template>
+    </section>
+
+    <!-- ================================================================ WHERE IT RUNS, WHAT IT IS BUILT ON -->
+    <section class="pair" aria-label="Where noshi runs">
+      <div class="tile-card copy copy--bottom">
+        <figure class="window window--float">
+          <div class="window__chrome"><i></i><i></i><i></i></div>
+          <img src="img/urania.webp" alt="carol.ltc, Urania’s Mirror: star charts from 1825, with the Area 51 webring bar at the foot of the page" width="1600" height="1000" loading="lazy" />
+        </figure>
+        <p class="big"><strong>Made for the screens you work on.</strong> Live on the web, native on Mac, <code>noshi</code> in any
+          terminal, and a non-custodial Litecoin wallet for Chrome.</p>
+        <dl class="where">
+          <div><dt>App</dt><dd><a class="pill pill--dark pill--sm" href="https://app.noshi.cc">Web</a><span class="pill pill--sm">Mac</span></dd></div>
+          <div><dt>Terminal</dt><dd><span class="pill pill--sm">macOS</span><span class="pill pill--sm">Linux</span></dd></div>
+          <div><dt>Wallet</dt><dd><a class="pill pill--dark pill--sm" href="https://wallet.noshi.cc">Chrome</a></dd></div>
+        </dl>
+      </div>
+      <div class="tile-card copy copy--bottom">
+        <div class="stack" aria-hidden="true">
+          <span class="stack__layer"></span><span class="stack__layer"></span><span class="stack__layer"></span>
+          <span class="stack__top"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>
+        </div>
+        <p class="big"><strong>Built on ord and Litecoin.</strong> noshi reads the chain through our <a href="https://github.com/noshilabs/ord" target="_blank" rel="noopener">fork of ord</a>, whose
+          full Litecoin index matches ordinalslite.com. Pages on Litecoin can reach Bitcoin’s inscriptions too.
+          <a href="https://index.noshi.cc">Explore index</a> · <a href="https://mempool.noshi.cc">Live mempool</a></p>
+      </div>
+    </section>
+
+    <!-- ================================================================ WEBRINGS AND VERSIONS -->
+    <section class="pair" aria-label="Webrings and versions">
+      <div class="tile-card copy copy--bottom">
+        <div class="shot shot--column"><img src="img/webrings.webp" alt="The start page’s webrings: Chainworks, Vectors, Museum, Demoscene, Studios, Area 51, Arcade, Athens, Heartland, Newcomers, Litecoin" width="600" height="824" loading="lazy" /></div>
+        <p class="big"><strong>Every webring, every site.</strong> Sites join webrings, and a bar at the foot of each
+          page takes you to the next one, the one before, or one at random.</p>
+      </div>
+      <div class="tile-card copy copy--bottom">
+        <div class="shot shot--panel"><img src="img/sites-panel.webp" alt="The Sites panel: Home page at alice.ltc, version 3, one change to publish; Lab notes, version 2, published" width="1200" height="416" loading="lazy" /></div>
+        <p class="big"><strong>Every version, for good.</strong> Edit a page as it looks, then publish: only what changed
+          is written, and what it said before is still there to read.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ YOUR KEYS -->
+    <section class="tile-card dark keys" aria-labelledby="keys">
+      <div class="keys__copy">
+        <p class="lede" id="keys"><strong>Your keys, your say.</strong> The wallet is built in and holds its keys on
+          your machine. Nothing is spent until you have read the plan and said yes.</p>
+        <div class="features features--dark">
+          <div>
+            <svg class="glyph" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="6" width="26" height="28" rx="3" /><path d="M13 14h14M13 20h14M13 26h8" /></svg>
+            <h3>A plan before every spend</h3>
+            <p>What it inscribes, what it reuses, the fee and the postage, then “Go ahead? [y/N]”. No is the default.</p>
+          </div>
+          <div>
+            <svg class="glyph" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" /><path d="M14 20l4 4 8-8" /></svg>
+            <h3>Inscriptions kept apart</h3>
+            <p>Payments come from spendable coins, never from the coins that hold your inscriptions. Freeze and label
+              coins yourself if you like.</p>
+          </div>
+        </div>
+      </div>
+      <figure class="plan" aria-label="A plan, as noshi shows it">
+<pre>Publish ~/site1 as a new site: a root (the router page) and version 1
+  <em>new</em>       about.html, css/style.css, favicon.ico,
+            guestbook.html, img/bg.gif, index.html
+  <em>inscribe</em>  7 inscriptions (7.7 KB), the commit included
+  <em>cost</em>      0.00029725 LTC
+            network fee 0.00009725
+            postage 0.00020000, kept with your inscriptions
+  <em>takes</em>     1 block (about 2.5 minutes)
+
+<strong>Go ahead? [y/N]</strong> <span class="caret"></span></pre>
+      </figure>
+    </section>
+
+    <!-- ================================================================ THE SMALL THINGS -->
+    <section class="tile-card grid8" aria-label="More">
+      <div><svg class="glyph" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" /><path d="M7 20h26M20 7c4 4 5 9 5 13s-1 9-5 13c-4-4-5-9-5-13s1-9 5-13z" /></svg><h3>Go anywhere</h3><p>⌘K finds a name, a site or a webring.</p></div>
+      <div><svg class="glyph" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" /><circle cx="20" cy="8" r="3" /><circle cx="30.4" cy="26" r="3" /><circle cx="9.6" cy="26" r="3" /></svg><h3>Webrings</h3><p>Next, previous, or a surprise, at the foot of every page.</p></div>
+      <div><svg class="glyph" viewBox="0 0 40 40"><path d="M9 8h22v20H17l-8 6z" /><path d="M14 15h12M14 21h8" /></svg><h3>Guestbooks</h3><p>Sign a site’s book. Its owner sets the rules.</p></div>
+      <div><svg class="glyph" viewBox="0 0 40 40"><rect x="7" y="7" width="11" height="11" rx="2" /><rect x="22" y="7" width="11" height="11" rx="2" /><rect x="7" y="22" width="11" height="11" rx="2" /><rect x="22" y="22" width="11" height="11" rx="2" /></svg><h3>Files</h3><p>Images, code, fonts, audio, video and models, by kind.</p></div>
+      <div><svg class="glyph" viewBox="0 0 40 40"><path d="M10 14h20v18H10z" /><path d="M8 10h24v4H8zM20 10v22M20 10c-3-5-9-4-7 0m7 0c3-5 9-4 7 0" /></svg><h3>Free to inscribe</h3><p>You pay Litecoin’s network fee, and 0.0001 LTC of postage that stays with the file.</p></div>
+      <div><svg class="glyph" viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="22" rx="3" /><path d="m11 17 4 3-4 3m7 0h8" /></svg><h3>Keyboard first</h3><p>The same network in a terminal app: run noshi.</p></div>
+      <div><svg class="glyph" viewBox="0 0 40 40"><circle cx="14" cy="20" r="7" /><circle cx="26" cy="20" r="7" /></svg><h3>Runes &amp; LTC-20</h3><p>Etch, mint, and transfer Litecoin tokens with zero custody.</p></div>
+      <div><svg class="glyph" viewBox="0 0 40 40"><rect x="8" y="7" width="24" height="8" rx="2" /><rect x="8" y="17" width="24" height="8" rx="2" /><rect x="8" y="27" width="24" height="6" rx="2" /><path d="M13 11h2M13 21h2" /></svg><h3>Your own mirror</h3><p>Same chain, same rules, same answers, on your server.</p></div>
+    </section>
+
+    <!-- ================================================================ DOWNLOAD -->
+    <section class="cta" id="download" aria-label="Install">
+      <span class="tile tile--lg" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>
+      <div class="cta__words">
+        <h2>Install noshi</h2>
+        <p class="install__note">One line puts the app and <code>noshi</code> on macOS and Linux.</p>
+      </div>
+      <div class="install install--big">
+        <button class="install__copy" type="button" data-copy="curl -fsSL https://get.noshi.cc/install.sh | sh" aria-label="Copy the install command"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8" /><path d="M10.5 3.5v-.3A1.7 1.7 0 0 0 8.8 1.5H4.2a1.7 1.7 0 0 0-1.7 1.7v4.6a1.7 1.7 0 0 0 1.7 1.7h.3" /></svg><span>Copy</span></button>
+        <code class="install__cmd"><span aria-hidden="true">$ </span>curl -fsSL <wbr>https://get.noshi.cc<wbr>/install.sh <wbr>| sh</code>
+      </div>
+      <div class="actions">
+        <a class="pill pill--dark pill--big" href="https://app.noshi.cc">Open Web App</a>
+        <a class="pill pill--big" href="https://wallet.noshi.cc">Get Wallet</a>
+        <a class="pill pill--big" href="https://docs.noshi.cc" id="docs">Docs</a>
+        <a class="pill pill--big" href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <svg class="foot__mark" viewBox="-20 -860 2949 880" role="img" aria-label="noshi"><use href="#wordmark" /></svg>
+    <span class="foot__rule"></span>
+    <nav aria-label="More">
+      <a href="https://app.noshi.cc">App</a>
+      <a href="https://market.noshi.cc">Market</a>
+      <a href="https://wallet.noshi.cc">Wallet</a>
+      <a href="https://mempool.noshi.cc">Mempool</a>
+      <a href="https://index.noshi.cc">Index</a>
+      <a href="https://docs.noshi.cc">Docs</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://docs.noshi.cc/privacy/">Privacy</a>
+      <span>© 2026 noshi</span>
+    </nav>
+  </footer>
+
+  <!-- the brand's letterforms (brand/noshi_wordmark.svg), drawn once and used everywhere -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" />
+      <g id="wordmark" fill-rule="evenodd">
+        <path d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" />
+        <path transform="translate(707.4 0)" d="M170 6 L430 6 A170 170 0 0 0 600 -164 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -164 A170 170 0 0 0 170 6 Z M170 -114 L430 -114 A50 50 0 0 0 480 -164 L480 -436 A50 50 0 0 0 430 -486 L170 -486 A50 50 0 0 0 120 -436 L120 -164 A50 50 0 0 0 170 -114 Z" />
+        <path transform="translate(1402.8 0)" d="M534 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -410 A170 170 0 0 0 170 -240 L394 -240 A50 50 0 0 1 444 -190 L444 -164 A50 50 0 0 1 394 -114 L30 -114 A30 30 0 0 0 0 -84 L0 -24 A30 30 0 0 0 30 6 L394 6 A170 170 0 0 0 564 -164 L564 -190 A170 170 0 0 0 394 -360 L170 -360 A50 50 0 0 1 120 -410 L120 -436 A50 50 0 0 1 170 -486 L534 -486 A30 30 0 0 0 564 -516 L564 -576 A30 30 0 0 0 534 -606 Z" />
+        <path transform="translate(2066.3 0)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L120 -606 L120 -810 A30 30 0 0 0 90 -840 L30 -840 A30 30 0 0 0 0 -810 L0 -30 A30 30 0 0 0 30 0 Z" />
+        <path transform="translate(2789.2 0)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -570 A30 30 0 0 0 90 -600 L30 -600 A30 30 0 0 0 0 -570 L0 -30 A30 30 0 0 0 30 0 Z M45 -720 L75 -720 A45 45 0 0 0 120 -765 L120 -795 A45 45 0 0 0 75 -840 L45 -840 A45 45 0 0 0 0 -795 L0 -765 A45 45 0 0 0 45 -720 Z" />
+      </g>
+    </defs>
+  </svg>
+
+  <script src="landing.js" defer></script>
+</body>
+</html>

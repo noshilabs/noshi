@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-inscribe"
+description = "Enables the plan_inscribe command without any pre-configured scope."
+commands.allow = ["plan_inscribe"]
+
+[[permission]]
+identifier = "deny-plan-inscribe"
+description = "Denies the plan_inscribe command without any pre-configured scope."
+commands.deny = ["plan_inscribe"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-rune-mint"
+description = "Enables the plan_rune_mint command without any pre-configured scope."
+commands.allow = ["plan_rune_mint"]
+
+[[permission]]
+identifier = "deny-plan-rune-mint"
+description = "Denies the plan_rune_mint command without any pre-configured scope."
+commands.deny = ["plan_rune_mint"]

@@ -1,0 +1,1900 @@
+{
+  "what": "noshi's 30 launch webrings: what each inscribes, in order, with sizes. Made by tools/build.mjs; nothing here is inscribed yet.",
+  "made": "2026-12-10",
+  "protocol": "NI protocol v0 (docs/PROTOCOL.md): ring ops, commits, the directory (docs/APP.md, Featured neighborhoods)",
+  "ids": {
+    "length": 66,
+    "note": "Every {{ring}} and {{kit:…}} token, and every <ring>/<home root> in an op, becomes an inscription id: 64 hex digits, i, and its index in the reveal. Sizes assume an index under 10; add a byte per id for i10 and up."
+  },
+  "budget": {
+    "page": 8192,
+    "note": "Each home is under 8 KB once filled; the router root is noshi's own and the same for every site."
+  },
+  "kit": [
+    {
+      "file": "button-webring.svg",
+      "path": "../button-webring.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 1001
+    },
+    {
+      "file": "button-best-viewed.svg",
+      "path": "../button-best-viewed.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 1253
+    },
+    {
+      "file": "button-on-chain.svg",
+      "path": "../button-on-chain.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 1134
+    },
+    {
+      "file": "button-hand-coded.svg",
+      "path": "../button-hand-coded.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 907
+    },
+    {
+      "file": "divider-beads.svg",
+      "path": "../divider-beads.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 1154
+    },
+    {
+      "file": "divider-chrome.svg",
+      "path": "../divider-chrome.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 1197
+    },
+    {
+      "file": "rainbow-rule.svg",
+      "path": "../rainbow-rule.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 895
+    },
+    {
+      "file": "under-construction.svg",
+      "path": "../under-construction.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 1748
+    },
+    {
+      "file": "new.svg",
+      "path": "../new.svg",
+      "contentType": "image/svg+xml",
+      "bytes": 1050
+    }
+  ],
+  "directory": {
+    "file": "neighborhoods.html",
+    "contentType": "text/html;charset=utf-8",
+    "bytes": 9345
+  },
+  "rings": [
+    {
+      "n": 1,
+      "slug": "area51",
+      "title": "Area51",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "Science fiction, fantasy, space, and the unexplained as documents.",
+      "files": [
+        {
+          "step": "open",
+          "file": "area51/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 52
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 112
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "area51/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 6001
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 120
+        }
+      ],
+      "bytes": 35743,
+      "manifest": "area51/manifest.json"
+    },
+    {
+      "n": 2,
+      "slug": "athens",
+      "title": "Athens",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "Reading, writing, poetry, philosophy, and how-to pages that teach.",
+      "files": [
+        {
+          "step": "open",
+          "file": "athens/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 52
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 112
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "athens/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5980
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 120
+        }
+      ],
+      "bytes": 35722,
+      "manifest": "athens/manifest.json"
+    },
+    {
+      "n": 3,
+      "slug": "heartland",
+      "title": "Heartland",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "Family, home towns, gardens, quilts and crafts, everyday life.",
+      "files": [
+        {
+          "step": "open",
+          "file": "heartland/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 55
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 111
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "heartland/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5451
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 123
+        }
+      ],
+      "bytes": 35198,
+      "manifest": "heartland/manifest.json"
+    },
+    {
+      "n": 4,
+      "slug": "arcade",
+      "title": "Arcade",
+      "kind": "plain",
+      "membership": "open",
+      "day1": true,
+      "description": "Games you can play in the page, high scores, game fan pages.",
+      "files": [
+        {
+          "step": "open",
+          "file": "arcade/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 52
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 106
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "arcade/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 6173
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 120
+        }
+      ],
+      "bytes": 35909,
+      "manifest": "arcade/manifest.json"
+    },
+    {
+      "n": 5,
+      "slug": "siliconvalley",
+      "title": "SiliconValley",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "Computers, programming, home-made tools, hardware projects.",
+      "files": [
+        {
+          "step": "open",
+          "file": "siliconvalley/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 59
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 112
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "siliconvalley/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 6078
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 127
+        }
+      ],
+      "bytes": 35834,
+      "manifest": "siliconvalley/manifest.json"
+    },
+    {
+      "n": 6,
+      "slug": "soho",
+      "title": "SoHo",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "Art, illustration, pixel art, poetry and prose by the people who made it.",
+      "files": [
+        {
+          "step": "open",
+          "file": "soho/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 50
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 117
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "soho/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5177
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 118
+        }
+      ],
+      "bytes": 34920,
+      "manifest": "soho/manifest.json"
+    },
+    {
+      "n": 7,
+      "slug": "sunsetstrip",
+      "title": "SunsetStrip",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "Music you make, collect or love: bands, mixtapes, chiptune.",
+      "files": [
+        {
+          "step": "open",
+          "file": "sunsetstrip/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 57
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 110
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "sunsetstrip/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5665
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 125
+        }
+      ],
+      "bytes": 35415,
+      "manifest": "sunsetstrip/manifest.json"
+    },
+    {
+      "n": 8,
+      "slug": "cinema",
+      "title": "Cinema",
+      "kind": "plain",
+      "membership": "open",
+      "day1": false,
+      "description": "Film and television: reviews, lists, home movies.",
+      "files": [
+        {
+          "step": "open",
+          "file": "cinema/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 52
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 95
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "cinema/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5906
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 120
+        }
+      ],
+      "bytes": 35631,
+      "manifest": "cinema/manifest.json"
+    },
+    {
+      "n": 9,
+      "slug": "fan-club",
+      "title": "Fan Club",
+      "kind": "plain",
+      "membership": "open",
+      "day1": true,
+      "description": "Fan pages and shrines for a show, band, book, game or character.",
+      "files": [
+        {
+          "step": "open",
+          "file": "fan-club/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 54
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 112
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "fan-club/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5850
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 122
+        }
+      ],
+      "bytes": 35596,
+      "manifest": "fan-club/manifest.json"
+    },
+    {
+      "n": 10,
+      "slug": "tokyo",
+      "title": "Tokyo",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "Anime, manga and Japanese media.",
+      "files": [
+        {
+          "step": "open",
+          "file": "tokyo/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 51
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 77
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "tokyo/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5621
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 119
+        }
+      ],
+      "bytes": 35326,
+      "manifest": "tokyo/manifest.json"
+    },
+    {
+      "n": 11,
+      "slug": "colosseum",
+      "title": "Colosseum",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": false,
+      "description": "Sports and recreation: teams, leagues, your club, your stats.",
+      "files": [
+        {
+          "step": "open",
+          "file": "colosseum/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 55
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 110
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "colosseum/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5517
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 123
+        }
+      ],
+      "bytes": 35263,
+      "manifest": "colosseum/manifest.json"
+    },
+    {
+      "n": 12,
+      "slug": "great-outdoors",
+      "title": "Great Outdoors",
+      "kind": "plain",
+      "membership": "open",
+      "day1": false,
+      "description": "Hiking, camping, fishing, climbing, trip reports.",
+      "files": [
+        {
+          "step": "open",
+          "file": "great-outdoors/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 60
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 103
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "great-outdoors/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5291
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 128
+        }
+      ],
+      "bytes": 35040,
+      "manifest": "great-outdoors/manifest.json"
+    },
+    {
+      "n": 13,
+      "slug": "rainforest",
+      "title": "RainForest",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": false,
+      "description": "Nature, gardens, birds, the environment.",
+      "files": [
+        {
+          "step": "open",
+          "file": "rainforest/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 56
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 90
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "rainforest/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5970
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 124
+        }
+      ],
+      "bytes": 35698,
+      "manifest": "rainforest/manifest.json"
+    },
+    {
+      "n": 14,
+      "slug": "capecanaveral",
+      "title": "CapeCanaveral",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": false,
+      "description": "Science, mathematics, astronomy and flight.",
+      "files": [
+        {
+          "step": "open",
+          "file": "capecanaveral/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 59
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 96
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "capecanaveral/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5329
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 127
+        }
+      ],
+      "bytes": 35069,
+      "manifest": "capecanaveral/manifest.json"
+    },
+    {
+      "n": 15,
+      "slug": "collegepark",
+      "title": "CollegePark",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": false,
+      "description": "Students: class notes, school projects, clubs.",
+      "files": [
+        {
+          "step": "open",
+          "file": "collegepark/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 57
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 97
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "collegepark/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5638
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 125
+        }
+      ],
+      "bytes": 35375,
+      "manifest": "collegepark/manifest.json"
+    },
+    {
+      "n": 16,
+      "slug": "motorcity",
+      "title": "MotorCity",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": false,
+      "description": "Cars, motorcycles, garages and race days.",
+      "files": [
+        {
+          "step": "open",
+          "file": "motorcity/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 55
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 90
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "motorcity/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 6247
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 123
+        }
+      ],
+      "bytes": 35973,
+      "manifest": "motorcity/manifest.json"
+    },
+    {
+      "n": 17,
+      "slug": "westhollywood",
+      "title": "WestHollywood",
+      "kind": "neighborhood",
+      "membership": "open",
+      "day1": true,
+      "description": "LGBTQ+ home pages.",
+      "files": [
+        {
+          "step": "open",
+          "file": "westhollywood/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 59
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 70
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "westhollywood/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5216
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 127
+        }
+      ],
+      "bytes": 34930,
+      "manifest": "westhollywood/manifest.json"
+    },
+    {
+      "n": 18,
+      "slug": "kitchen",
+      "title": "Kitchen",
+      "kind": "plain",
+      "membership": "open",
+      "day1": false,
+      "description": "Recipes, family cookbooks, restaurants you love.",
+      "files": [
+        {
+          "step": "open",
+          "file": "kitchen/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 53
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 95
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "kitchen/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5634
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 121
+        }
+      ],
+      "bytes": 35361,
+      "manifest": "kitchen/manifest.json"
+    },
+    {
+      "n": 19,
+      "slug": "menagerie",
+      "title": "Menagerie",
+      "kind": "plain",
+      "membership": "open",
+      "day1": false,
+      "description": "Pets and the people who love them.",
+      "files": [
+        {
+          "step": "open",
+          "file": "menagerie/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 55
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 83
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "menagerie/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5674
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 123
+        }
+      ],
+      "bytes": 35393,
+      "manifest": "menagerie/manifest.json"
+    },
+    {
+      "n": 20,
+      "slug": "main-street",
+      "title": "Main Street",
+      "kind": "plain",
+      "membership": "open",
+      "day1": true,
+      "description": "Personal home pages: about me, my links, my guestbook.",
+      "files": [
+        {
+          "step": "open",
+          "file": "main-street/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 57
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 105
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "main-street/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5956
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 125
+        }
+      ],
+      "bytes": 35701,
+      "manifest": "main-street/manifest.json"
+    },
+    {
+      "n": 21,
+      "slug": "newcomers",
+      "title": "Newcomers",
+      "kind": "era",
+      "membership": "open",
+      "day1": true,
+      "description": "Your first page, on any subject.",
+      "files": [
+        {
+          "step": "open",
+          "file": "newcomers/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 55
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 81
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "newcomers/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5998
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 123
+        }
+      ],
+      "bytes": 35715,
+      "manifest": "newcomers/manifest.json"
+    },
+    {
+      "n": 22,
+      "slug": "under-construction",
+      "title": "Under Construction",
+      "kind": "era",
+      "membership": "open",
+      "day1": true,
+      "description": "Sites built the 1996 way: tables, GIFs, MIDI, hit counters.",
+      "files": [
+        {
+          "step": "open",
+          "file": "under-construction/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 64
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 118
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "under-construction/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5934
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 132
+        }
+      ],
+      "bytes": 35706,
+      "manifest": "under-construction/manifest.json"
+    },
+    {
+      "n": 23,
+      "slug": "whats-cool",
+      "title": "What's Cool",
+      "kind": "era",
+      "membership": "closed",
+      "day1": true,
+      "description": "A curator's picks from every ring (closed, editor-kept).",
+      "files": [
+        {
+          "step": "open",
+          "file": "whats-cool/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 57
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 107
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "whats-cool/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5568
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 125
+        }
+      ],
+      "bytes": 35315,
+      "manifest": "whats-cool/manifest.json"
+    },
+    {
+      "n": 24,
+      "slug": "corner-shop",
+      "title": "Corner Shop",
+      "kind": "plain",
+      "membership": "open",
+      "day1": false,
+      "description": "Real small businesses' and makers' own home pages.",
+      "files": [
+        {
+          "step": "open",
+          "file": "corner-shop/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 57
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 101
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "corner-shop/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 6062
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 125
+        }
+      ],
+      "bytes": 35803,
+      "manifest": "corner-shop/manifest.json"
+    },
+    {
+      "n": 25,
+      "slug": "demoscene",
+      "title": "Demoscene",
+      "kind": "ours",
+      "membership": "open",
+      "day1": true,
+      "description": "Demos, shaders, intros and benchmarks.",
+      "files": [
+        {
+          "step": "open",
+          "file": "demoscene/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 55
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 87
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "demoscene/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5971
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 123
+        }
+      ],
+      "bytes": 35694,
+      "manifest": "demoscene/manifest.json"
+    },
+    {
+      "n": 26,
+      "slug": "occult",
+      "title": "Occult",
+      "kind": "ours",
+      "membership": "open",
+      "day1": true,
+      "description": "Magic, tarot, folklore, sigils, the strange.",
+      "files": [
+        {
+          "step": "open",
+          "file": "occult/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 52
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 90
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "occult/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5465
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 120
+        }
+      ],
+      "bytes": 35185,
+      "manifest": "occult/manifest.json"
+    },
+    {
+      "n": 27,
+      "slug": "litecoin",
+      "title": "Litecoin",
+      "kind": "ours",
+      "membership": "open",
+      "day1": true,
+      "description": "Sites about the chain itself, from its own sources.",
+      "files": [
+        {
+          "step": "open",
+          "file": "litecoin/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 54
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 99
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "litecoin/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 6305
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 122
+        }
+      ],
+      "bytes": 36038,
+      "manifest": "litecoin/manifest.json"
+    },
+    {
+      "n": 28,
+      "slug": "chainworks",
+      "title": "Chainworks",
+      "kind": "ours",
+      "membership": "open",
+      "day1": true,
+      "description": "How block chains work: hashes, supply, forks, explained by hand.",
+      "files": [
+        {
+          "step": "open",
+          "file": "chainworks/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 56
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 114
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "chainworks/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5841
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 124
+        }
+      ],
+      "bytes": 35593,
+      "manifest": "chainworks/manifest.json"
+    },
+    {
+      "n": 29,
+      "slug": "museum",
+      "title": "Museum",
+      "kind": "ours",
+      "membership": "open",
+      "day1": true,
+      "description": "Old plates, scans, films and histories, with their sources.",
+      "files": [
+        {
+          "step": "open",
+          "file": "museum/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 52
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 105
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "museum/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 5453
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 120
+        }
+      ],
+      "bytes": 35188,
+      "manifest": "museum/manifest.json"
+    },
+    {
+      "n": 30,
+      "slug": "plain-text",
+      "title": "Plain Text",
+      "kind": "era",
+      "membership": "open",
+      "day1": true,
+      "description": "Pages in characters only.",
+      "files": [
+        {
+          "step": "open",
+          "file": "plain-text/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "directory",
+          "bytes": 56
+        },
+        {
+          "step": "root",
+          "file": "crates/ni-core/assets/router.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 29306,
+          "metadataBytes": 75
+        },
+        {
+          "step": "commit",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "root",
+          "bytes": 152
+        },
+        {
+          "step": "page",
+          "file": "plain-text/index.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 4148
+        },
+        {
+          "step": "member",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "parent": "ring",
+          "bytes": 124
+        }
+      ],
+      "bytes": 33861,
+      "manifest": "plain-text/manifest.json"
+    }
+  ],
+  "order": [
+    {
+      "step": 0,
+      "what": "The launch kit's pictures the homes show, by inscription id (skip any the kit has inscribed already, and write its id in ids.json)",
+      "files": [
+        {
+          "file": "button-webring.svg",
+          "path": "../button-webring.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 1001
+        },
+        {
+          "file": "button-best-viewed.svg",
+          "path": "../button-best-viewed.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 1253
+        },
+        {
+          "file": "button-on-chain.svg",
+          "path": "../button-on-chain.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 1134
+        },
+        {
+          "file": "button-hand-coded.svg",
+          "path": "../button-hand-coded.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 907
+        },
+        {
+          "file": "divider-beads.svg",
+          "path": "../divider-beads.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 1154
+        },
+        {
+          "file": "divider-chrome.svg",
+          "path": "../divider-chrome.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 1197
+        },
+        {
+          "file": "rainbow-rule.svg",
+          "path": "../rainbow-rule.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 895
+        },
+        {
+          "file": "under-construction.svg",
+          "path": "../under-construction.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 1748
+        },
+        {
+          "file": "new.svg",
+          "path": "../new.svg",
+          "contentType": "image/svg+xml",
+          "bytes": 1050
+        }
+      ],
+      "command": "noshi inscribe ../button-webring.svg ../button-best-viewed.svg ../button-on-chain.svg ../button-hand-coded.svg ../divider-beads.svg ../divider-chrome.svg ../rainbow-rule.svg ../under-construction.svg ../new.svg --dry-run",
+      "plan": {
+        "commit": 154,
+        "reveal": 2801,
+        "vbytes": 2955,
+        "outputs": 1
+      }
+    },
+    {
+      "step": 1,
+      "what": "The directory: the neighborhoods page, parent of every ring",
+      "files": [
+        {
+          "file": "neighborhoods.html",
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 9345
+        }
+      ],
+      "command": "noshi inscribe neighborhoods.html --dry-run",
+      "plan": {
+        "commit": 154,
+        "reveal": 2495,
+        "vbytes": 2649,
+        "outputs": 1
+      }
+    },
+    {
+      "step": 2,
+      "what": "The 30 rings, children of the directory: in one reveal (each ring in an output of its own), or one by one, a block apart (each spends the directory)",
+      "files": [
+        {
+          "file": "area51/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 52
+        },
+        {
+          "file": "athens/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 52
+        },
+        {
+          "file": "heartland/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 55
+        },
+        {
+          "file": "arcade/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 52
+        },
+        {
+          "file": "siliconvalley/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 59
+        },
+        {
+          "file": "soho/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 50
+        },
+        {
+          "file": "sunsetstrip/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 57
+        },
+        {
+          "file": "cinema/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 52
+        },
+        {
+          "file": "fan-club/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 54
+        },
+        {
+          "file": "tokyo/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 51
+        },
+        {
+          "file": "colosseum/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 55
+        },
+        {
+          "file": "great-outdoors/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 60
+        },
+        {
+          "file": "rainforest/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 56
+        },
+        {
+          "file": "capecanaveral/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 59
+        },
+        {
+          "file": "collegepark/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 57
+        },
+        {
+          "file": "motorcity/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 55
+        },
+        {
+          "file": "westhollywood/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 59
+        },
+        {
+          "file": "kitchen/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 53
+        },
+        {
+          "file": "menagerie/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 55
+        },
+        {
+          "file": "main-street/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 57
+        },
+        {
+          "file": "newcomers/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 55
+        },
+        {
+          "file": "under-construction/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 64
+        },
+        {
+          "file": "whats-cool/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 57
+        },
+        {
+          "file": "corner-shop/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 57
+        },
+        {
+          "file": "demoscene/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 55
+        },
+        {
+          "file": "occult/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 52
+        },
+        {
+          "file": "litecoin/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 54
+        },
+        {
+          "file": "chainworks/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 56
+        },
+        {
+          "file": "museum/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 52
+        },
+        {
+          "file": "plain-text/ring.json",
+          "contentType": "application/json",
+          "metaprotocol": "ni",
+          "bytes": 56
+        }
+      ],
+      "command": "noshi ring create --from manifest.json --parent <directory> --dry-run",
+      "orOneByOne": "noshi ring create \"<title>\" --parent <directory> --dry-run   (each ring, in order, waiting for a block between)",
+      "plan": {
+        "commit": 154,
+        "reveal": 2451,
+        "vbytes": 2605,
+        "outputs": 30
+      },
+      "planOneByOne": {
+        "vbytes": 12657,
+        "outputs": 30,
+        "txs": 60
+      }
+    },
+    {
+      "step": 3,
+      "what": "Fill each home with its ring's id and the kit's ids (offline)",
+      "command": "node tools/fill.mjs ids.json"
+    },
+    {
+      "step": 4,
+      "what": "The 30 homes: each a site (root and first version) listing its ring",
+      "command": "noshi site publish out/<slug> --ring <ring> -m \"Ring home\" --description \"<line>\" --dry-run",
+      "plan": {
+        "vbytes": 287562,
+        "outputs": 60,
+        "txs": 120
+      }
+    },
+    {
+      "step": 5,
+      "what": "Each ring's first member list: its home, which lists the ring and so is asking to join. Every ring in one reveal (each update a child of its own ring), or one by one",
+      "command": "noshi ring keep <ring> <ring> … --dry-run   (all 30 ids)",
+      "orOneByOne": "noshi ring keep <ring> --dry-run   (each ring)",
+      "plan": {
+        "commit": 154,
+        "reveal": 4638,
+        "vbytes": 4792,
+        "outputs": 1
+      },
+      "planOneByOne": {
+        "vbytes": 13173,
+        "outputs": 30,
+        "txs": 60
+      }
+    },
+    {
+      "step": 6,
+      "what": "Pin the directory's id in the release so the app features the rings: the one line `pub const MAINNET_DIRECTORY: &str = \"\";` in crates/ni-core/src/browse.rs"
+    }
+  ],
+  "totals": {
+    "all": {
+      "rings": 30,
+      "inscriptions": 160,
+      "bytes": 1082879,
+      "routerBytes": 879180,
+      "ringsInOneBatch": {
+        "vbytes": 300563,
+        "outputs": 93,
+        "txs": 128
+      },
+      "ringsOneByOne": {
+        "vbytes": 318996,
+        "outputs": 122,
+        "txs": 244
+      }
+    },
+    "day1": {
+      "slugs": [
+        "area51",
+        "athens",
+        "heartland",
+        "arcade",
+        "siliconvalley",
+        "soho",
+        "sunsetstrip",
+        "fan-club",
+        "tokyo",
+        "westhollywood",
+        "main-street",
+        "newcomers",
+        "under-construction",
+        "whats-cool",
+        "demoscene",
+        "occult",
+        "litecoin",
+        "chainworks",
+        "museum",
+        "plain-text"
+      ],
+      "rings": 20,
+      "inscriptions": 110,
+      "bytes": 728273,
+      "routerBytes": 586120,
+      "ringsInOneBatch": {
+        "vbytes": 202404,
+        "outputs": 63,
+        "txs": 88
+      },
+      "ringsOneByOne": {
+        "vbytes": 214481,
+        "outputs": 82,
+        "txs": 164
+      }
+    }
+  },
+  "fee": {
+    "formula": "fee in litoshis = the sum, over every transaction, of ceil(vsize x rate); about vbytes x rate. Postage: outputs x postage, which stays with the inscriptions in the wallet. Cost = fee + postage.",
+    "rate": "an input: litoshis per vbyte, as noshi --fee-rate takes it (nothing here assumes one)",
+    "postage": 10000,
+    "note": "vbytes are from ni-wallet's planInscribe with one funding coin per commit, as a plan that chains its change has; noshi --dry-run gives the real figure for the coins it picks."
+  }
+}

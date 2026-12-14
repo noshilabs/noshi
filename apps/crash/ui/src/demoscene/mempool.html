@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#120b00">
+<title>Mempool</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #120b00; overflow: hidden; }
+  pre { display: inline-block; margin: 0; color: #c98600; font: 16px/1.2 ui-monospace, Menlo, Consolas, monospace; cursor: default; user-select: none; }
+  b { color: #fff3d0; font-weight: inherit; }
+  i { color: #ffb000; font-style: normal; }
+  u { color: #6b4700; text-decoration: none; }
+</style>
+</head>
+<body>
+<pre id="screen"></pre>
+<script>
+// MEMPOOL, by Fee Market: a typing game. Transactions come down the screen as words; type one to confirm it, and
+// collect its fee, before it reaches the block being built at the bottom and is dropped. Five dropped and the game
+// is over. Every six confirmed, a block is mined and they come faster. Until a key is pressed it plays itself.
+//
+//   letters: type      backspace: let go of the word you're on
+
+(function () {
+  var COLS = 64;
+  var WORDS = ('nonce merkle scrypt segwit witness taproot mempool orphan reorg halving litoshi coinbase inscription ordinal rune ' +
+    'utxo fee block header target difficulty signature script pubkey address bech32 node peer relay ledger genesis fork hash ' +
+    'tree root leaf proof work chain wallet seed key sign spend output input change dust vbyte weight height tip confirm ' +
+    'miner pool reward epoch envelope reveal commit parent child recursion webring guestbook name pointer version').split(' ');
+  var screen = document.getElementById('screen'), still = !!(window.ni && window.ni.still);
+  var rows = 0, demo, words, on, typed, fees, confirmed, dropped, block, due, over, say, hand, before = 0, best = 0;
+
+  function fit() {
+    screen.style.fontSize = '100px';
+    screen.textContent = 'MMMMMMMMMM';
+    var wide = screen.getBoundingClientRect().width / 1000;
+    var size = Math.floor(innerWidth / (COLS * wide) * 50) / 50;
+    screen.style.fontSize = size + 'px';
+    rows = Math.max(12, Math.floor(innerHeight / (size * 1.2)));
+  }
+  function begin(self) {
+    demo = self; words = []; on = null; typed = ''; fees = 0; confirmed = 0; dropped = 0; block = 3210078; due = 0.4; over = 0; hand = 0;
+    say = '';
+  }
+  function add() {
+    var text;
+    // no two on the screen start with the same letter, so the first key picks one
+    for (var tries = 0; tries < 40; tries++) {
+      text = WORDS[Math.floor(Math.random() * WORDS.length)];
+      if (!words.some(function (w) { return w.text[0] === text[0]; })) break;
+    }
+    if (tries === 40) return;
+    words.push({ text: text, x: 1 + Math.floor(Math.random() * (COLS - text.length - 2)), y: 1, speed: (1.5 + (block - 3210078) * 0.22) * (0.8 + Math.random() * 0.5) });
+  }
+  function press(ch) {
+    if (!on) {
+      var low = null;
+      words.forEach(function (w) { if (w.text[0] === ch && (!low || w.y > low.y)) low = w; });
+      if (!low) return;
+      on = low;
+      typed = '';
+    }
+    if (on.text[typed.length] !== ch) return;
+    typed += ch;
+    if (typed !== on.text) return;
+    fees += on.text.length * 10;
+    confirmed++;
+    if (!demo) best = Math.max(best, fees);
+    words.splice(words.indexOf(on), 1);
+    on = null;
+    typed = '';
+    if (confirmed % 6 === 0) { say = 'BLOCK ' + block + ' MINED'; block++; }
+  }
+
+  function step(dt) {
+    if (over > 0) {
+      over -= dt;
+      if (over <= 0) begin(true);
+      return;
+    }
+    due -= dt;
+    if (due <= 0) { add(); due = Math.max(0.55, 1.1 - (block - 3210078) * 0.1) * (0.7 + Math.random() * 0.6); }
+    var floor = rows - 3;
+    for (var i = words.length - 1; i >= 0; i--) {
+      var w = words[i];
+      w.y += w.speed * dt;
+      if (w.y < floor) continue;
+      if (w === on) { on = null; typed = ''; }
+      words.splice(i, 1);
+      say = w.text.toUpperCase() + ' DROPPED';
+      if (++dropped >= 5) { over = demo ? 2 : 4.5; words = []; break; }
+    }
+    // its own play: the lowest word, a key at a time
+    if (demo) {
+      hand -= dt;
+      if (hand <= 0 && words.length) {
+        hand = 0.15;
+        var low = on || words.reduce(function (a, b) { return b.y > a.y ? b : a; });
+        // and in no hurry: a word is left to fall a third of the way first
+        if (on || low.y > (rows - 3) * 0.35) press(low.text[on ? typed.length : 0]);
+      }
+    }
+  }
+
+  function pad(s, n) { return s + new Array(Math.max(0, n - s.length) + 1).join(' '); }
+  function draw(now) {
+    var dt = Math.min(0.05, (now - before) / 1000 || 0);
+    before = now;
+    if (still) for (var k = 0; k < 400; k++) step(1 / 60);
+    else step(dt);
+
+    var floor = rows - 3, lines = [], y, x;
+    for (y = 0; y < rows; y++) lines.push(new Array(COLS + 1).join(' ').split(''));
+    words.forEach(function (w) {
+      var row = Math.max(1, Math.min(floor - 1, Math.floor(w.y)));
+      for (x = 0; x < w.text.length; x++) lines[row][w.x + x] = w === on && x < typed.length ? '<b>' + w.text[x] + '</b>' : w === on ? '<i>' + w.text[x] + '</i>' : w.text[x];
+    });
+    var head = pad(' MEMPOOL', 14) + pad('FEES ' + fees + ' LITS', 20) + pad('BLOCK ' + block, 16) + 'DROPPED ' + dropped + '/5';
+    lines[0] = ['<i>' + pad(head, COLS) + '</i>'];
+    var label = ' BLOCK ' + block + ' ';
+    lines[floor] = ['<u>' + new Array(5).join('=') + '</u><i>' + label + '</i><u>' + new Array(COLS - 3 - label.length).join('=') + '</u>'];
+    var foot;
+    if (over > 0) foot = '<b> THE MEMPOOL IS FULL. ' + confirmed + ' CONFIRMED FOR ' + fees + ' LITS.</b>';
+    else if (demo) foot = (Math.floor(now / 600) % 2 ? '<b> PRESS ANY KEY</b>' : '              ') + '   TYPE A WORD TO CONFIRM IT BEFORE IT DROPS' + (best ? '   BEST ' + best : '');
+    else foot = ' &gt; <b>' + typed + '</b>' + (Math.floor(now / 300) % 2 ? '_' : ' ') + pad('', 24 - typed.length) + '<u>' + say + '</u>';
+    lines[floor + 1] = [foot];
+    lines[floor + 2] = [''];
+    screen.innerHTML = lines.map(function (line) { return line.join(''); }).join('\n');
+    if (!still) requestAnimationFrame(draw);
+  }
+
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (demo) { begin(false); e.preventDefault(); return; }
+    if (e.key === 'Backspace' || e.key === 'Escape') { on = null; typed = ''; }
+    else if (/^[a-z0-9]$/i.test(e.key)) press(e.key.toLowerCase());
+    else return;
+    e.preventDefault();
+  });
+  addEventListener('pointerdown', function () { window.focus(); });
+  fit();
+  addEventListener('resize', fit);
+  begin(true);
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

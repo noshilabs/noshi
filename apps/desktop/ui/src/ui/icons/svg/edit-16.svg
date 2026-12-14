@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, edit, on a 16 px grid -->
+<path d="M3.5 10.5l7-7 2 2-7 7z" fill="#FFD84D" stroke="#000" stroke-linejoin="round"/>
+<path d="M3.5 10.5 2 14l3.5-1.5z" fill="#F1E3B8" stroke="#000" stroke-linejoin="round"/>
+<path d="M10.5 3.5l1-1a1.2 1.2 0 0 1 1.7 0l.3.3a1.2 1.2 0 0 1 0 1.7l-1 1z" fill="#E5487D" stroke="#000"/>
+</svg>

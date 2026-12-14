@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receive and send · noshi docs</title>
+  <meta name="description" content="How to get LTC into your wallet, and pay someone. Every payment opens a review with its exact fee before anything is sent." />
+  <meta property="og:site_name" content="noshi docs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://docs.noshi.cc/send-receive/" />
+  <meta property="og:title" content="Receive and send · noshi docs" />
+  <meta property="og:description" content="How to get LTC into your wallet, and pay someone. Every payment opens a review with its exact fee before anything is sent." />
+  <meta property="og:image" content="https://docs.noshi.cc/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Receive and send · noshi docs" />
+  <meta name="twitter:description" content="How to get LTC into your wallet, and pay someone. Every payment opens a review with its exact fee before anything is sent." />
+  <meta name="twitter:image" content="https://docs.noshi.cc/og.png" />
+  <link rel="icon" href="../../brand/icon_n_black.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../fonts/fonts.css" />
+  <link rel="stylesheet" href="../docs.css" />
+</head>
+<body data-root="../">
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="bar">
+    <button class="bar__menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg></button>
+    <a class="bar__brand" href="https://noshi.cc/"><span class="tile" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>noshi</a>
+    <a class="bar__docs" href="../">Docs</a>
+    <button class="bar__search" type="button" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><span>Search the docs</span><kbd>⌘K</kbd></button>
+    <nav class="bar__links" aria-label="noshi">
+      <a href="https://noshi.cc/">Home</a>
+      <a href="https://app.noshi.cc/">Web App</a>
+      <a href="https://market.noshi.cc/">Market</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a class="bar__pill" href="https://wallet.noshi.cc/">Get Wallet</a>
+    </nav>
+  </header>
+  <div class="frame">
+    <aside class="side" id="side" aria-label="Pages"><nav><div class="side__group"><p class="side__head">Start here</p><ul><li><a href="../">Welcome</a></li><li><a href="../install/">Install</a></li><li><a href="../networks/">Networks</a></li><li><a href="../the-window/">The window</a></li></ul></div><div class="side__group"><p class="side__head">The basics</p><ul><li><a href="../litecoin/">Litecoin in plain words</a></li><li><a href="../inscriptions/">Ordinals and inscriptions</a></li><li><a href="../names/">How names work</a></li><li><a href="../sites/">How sites work</a></li><li><a href="../fees/">Fees and postage</a></li></ul></div><div class="side__group"><p class="side__head">Browsing</p><ul><li><a href="../find/">Find anything</a></li><li><a href="../webrings/">Webrings</a></li><li><a href="../files/">Files</a></li><li><a href="../page-info/">Page info</a></li></ul></div><div class="side__group"><p class="side__head">Your wallet</p><ul><li><a href="../wallet/">Create or restore</a></li><li><a href="../send-receive/" aria-current="page">Receive and send</a></li><li><a href="../coins/">Coins and inscriptions</a></li><li><a href="../tokens/">Tokens</a></li><li><a href="../activity/">Activity</a></li><li><a href="../safety/">Keep it safe</a></li></ul></div><div class="side__group"><p class="side__head">Making things</p><ul><li><a href="../claim-a-name/">Claim a name</a></li><li><a href="../new-site/">Make a site</a></li><li><a href="../publish/">Publish and versions</a></li><li><a href="../inscribe/">Inscribe a file</a></li><li><a href="../guestbooks/">Guestbooks</a></li></ul></div><div class="side__group"><p class="side__head">Agents and the terminal</p><ul><li><a href="../agents/">Connect an agent</a></li><li><a href="../approvals/">Approvals and allowances</a></li><li><a href="../terminal/">noshi in the terminal</a></li></ul></div><div class="side__group"><p class="side__head">Reference</p><ul><li><a href="../shortcuts/">Keyboard shortcuts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../privacy/">Privacy policy</a></li></ul></div></nav></aside>
+    <main class="page" id="content">
+      <article>
+        <p class="page__group">Your wallet</p>
+        <h1>Receive and send</h1>
+        <p class="page__lede">How to get LTC into your wallet, and pay someone. Every payment opens a review with its exact fee before anything is sent.</p>
+<h2 id="receive"><a class="anchor" href="#receive" aria-hidden="true" tabindex="-1">#</a>Receive</h2>
+<p>Open the wallet and choose <strong>Receive</strong>.</p>
+<figure class="shot"><img src="../img/receive.webp" alt="The Receive tab" loading="lazy" /><figcaption>Receive: an address for coins, and a separate one for names and art.</figcaption></figure>
+<ul><li><strong>Receive LTC</strong> shows a QR code and <strong>Your coin address</strong>. Give either to whoever is paying you. <strong>Ask for an amount</strong> puts an amount in the QR code and the link, and <strong>Copy Payment Link</strong> copies it. <strong>New Address</strong> makes a fresh address; old ones keep working.</li><li><strong>Receive names and art</strong> shows <strong>Your inscription address</strong>, for names, sites and other inscriptions. noshi keeps what arrives there apart from your coins, so it never spends one by accident.</li></ul>
+<aside class="callout callout--tip"><strong class="callout__label">Tip</strong><p>To send someone your site, don't send an address: use <strong>Share</strong>, which gives them its name.</p></aside>
+<h2 id="send"><a class="anchor" href="#send" aria-hidden="true" tabindex="-1">#</a>Send</h2>
+<p>Choose <strong>Send…</strong>, or the wallet's <strong>Send</strong> tab.</p>
+<figure class="shot"><img src="../img/send.webp" alt="The Send tab" loading="lazy" /><figcaption>Send: who to, and how much. The review comes next.</figcaption></figure>
+<div class="steps">
+<ol><li><strong>To:</strong> paste the address you are paying. Mainnet addresses start <code>ltc1</code>.</li><li><strong>Amount:</strong> in LTC. <strong>Max</strong> sends everything spendable.</li><li><strong>Review…</strong> (<kbd>⌘↵</kbd>) shows the payment in full: the network fee, the coins it uses, and the change that comes back to you.</li><li><strong>Send</strong>, if it all looks right. On mainnet, sends over your limit ask for your password.</li></ol>
+</div>
+<p><strong>Details</strong> lets you choose the <strong>Speed</strong>, and pick the coins to pay with yourself (<strong>I'll pick the coins</strong>). Most people leave both alone.</p>
+<aside class="callout callout--warning"><strong class="callout__label">Careful</strong><p>A payment can't be taken back. Check the address: paste it, don't type it, and compare the first and last few characters.</p></aside>
+<h2 id="after-you-send"><a class="anchor" href="#after-you-send" aria-hidden="true" tabindex="-1">#</a>After you send</h2>
+<p>The payment shows in <strong>Activity</strong> as <em>On its way</em>, then <em>In a block</em>, then <em>Done</em> about 15 minutes later. See <a href="../activity/">Activity</a>.</p>
+      </article>
+      <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../wallet/"><span>Previous</span>Create or restore a wallet</a><a class="pager__next" href="../coins/"><span>Next</span>Coins and inscriptions</a></nav>
+      <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
+    </main>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#receive">Receive</a></li><li class="toc--2"><a href="#send">Send</a></li><li class="toc--2"><a href="#after-you-send">After you send</a></li></ul></nav>
+  </div>
+  <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+    <div class="find__box">
+      <label class="find__field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="find-list" /><kbd>esc</kbd></label>
+      <ul class="find__list" id="find-list" role="listbox"></ul>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" /></defs>
+</svg>
+  <script src="../docs.js" defer></script>
+</body>
+</html>

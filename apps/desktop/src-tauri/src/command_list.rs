@@ -1,0 +1,25 @@
+// Every command of the app (src/commands.rs; a test there checks this list against it), for build.rs: each is allowed
+// to the main window through the permission set "app" (capabilities/main.json).
+pub const COMMANDS: &[&str] = &[
+  "status", "search", "network",
+  "wallet", "new_phrase", "create_wallet", "import_wallet", "unlock", "lock", "reveal_phrase", "mark_backed_up",
+  "set_passphrase", "accounts", "add_account", "switch_account", "rename_account", "receive_address", "coins", "update_coin", "inscriptions", "tokens", "rune_info", "ltc20_token",
+  "ltc20_wallet", "faucet",
+  "app_allow", "app_connect", "app_coins", "app_ready", "app_seller", "app_look", "app_cancel", "app_sign", "app_release", "app_withdraw",
+  "app_inscribe_transfer", "plan_market_home",
+  "names", "lookup_name", "name_history",
+  "sites", "site", "site_files", "read_file", "write_file", "rename_file", "delete_file", "discard_changes",
+  "versions", "templates", "template_files", "create_site", "rings",
+  "plan_name_claim", "plan_names_claim", "plan_name_set", "plan_name_transfer", "plan_publish", "plan_restore",
+  "plan_ring_create", "plan_ring_update", "plan_inscribe", "plan_send", "plan_inscription_send", "plan_split",
+  "plan_sign_message", "plan_recover", "plan_sign",
+  "plan_guestbook_rules", "plan_rune_mint", "plan_rune_send", "plan_rune_send_batch", "plan_rune_etch", "plan_ltc20", "plan_ltc20_send", "plan_ltc20_transfer_batch", "confirm", "discard_plan",
+  "operations", "operation", "resume_operation",
+  "agents", "allowances", "set_allowance", "requests", "approve_request", "decline_request", "redo_request", "audit",
+  "revoke_agent", "agent_setup",
+  "resolve", "fetch", "stop", "feed", "files", "network_names", "network_tokens", "file_types", "file_info", "file_after", "old_web_asks", "webrings", "random", "search_network", "guestbook", "share_link",
+  "bookmarks", "add_bookmark", "update_bookmark", "remove_bookmark", "contacts", "add_contact", "update_contact",
+  "remove_contact", "history", "record_visit", "clear_history", "set_plan_tip",
+  "settings", "update_settings", "check_endpoint",
+  "pick_folder", "touch", "set_menu", "open_window",
+];

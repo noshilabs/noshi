@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "The New Internet",
+  "version": "0.1.0",
+  "identifier": "org.thenewinternet.app",
+  "build": {
+    "frontendDist": "../ui/dist"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-hashes' 'sha256-JjmzATH9KF/Wi05nFatGZa8quigYj7/QekWVSag0+mg=' 'sha256-BOrtjmLQd6CF/5aaXnr8DHWmE5HJXf1MpKkQnV3AQog='; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' ipc://localhost http://ipc.localhost; frame-src 'self' nipreview://localhost http://nipreview.localhost nisite: ni: http: https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "capabilities": [
+        "main"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg",
+      "deb",
+      "appimage",
+      "nsis"
+    ],
+    "category": "Utility",
+    "shortDescription": "Names and sites on Litecoin",
+    "longDescription": "Claim a name, publish a site from a folder, and let agents help without handing them the keys.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../fonts/fonts.css"><link rel="stylesheet" href="../../landing/landing.css">
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+  .desk{position:absolute;inset:0}
+  .win{position:absolute;left:312px;top:64px;width:1296px;height:836px;border-radius:12px;background:#0c0d0f;
+       box-shadow:0 0 0 .5px rgba(0,0,0,.5),0 50px 90px -30px rgba(10,14,24,.6),0 18px 36px -18px rgba(10,14,24,.45)}
+  .win .window__chrome{height:26px;border-radius:12px 12px 0 0}
+  .dock{bottom:22px}
+  .cap{position:absolute;left:64px;bottom:34px;display:flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:16px;
+       background:rgba(16,18,24,.55);color:#fff;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+       box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),0 10px 30px -12px rgba(0,0,0,.4);font:500 20px/1.2 Inter,sans-serif}
+  .cap small{display:block;color:rgba(255,255,255,.66);font-size:15px;font-weight:400;margin-top:3px}
+  .end{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:26px;background:rgba(8,10,14,.9);
+       -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .end svg.word{height:64px;fill:#fff}
+  .end p{margin:0;color:rgba(255,255,255,.75);font:400 26px Inter,sans-serif;letter-spacing:-.01em}
+  .end .tile--lg{width:96px;height:96px;border-radius:22px}
+  [hidden]{display:none!important}
+</style></head><body>
+<div class="desk wallpaper" id="bg">
+  <div class="win"><div class="window__chrome"><i></i><i></i><i></i><b>noshi</b></div></div>
+  <div class="dock">
+    <span class="dock__app dock__app--files"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+    <span class="dock__app dock__app--noshi is-open"><svg viewBox="0 0 600 606"><use href="#n"/></svg></span>
+    <span class="dock__app dock__app--term"><svg viewBox="0 0 24 24"><path d="m7 9 3 3-3 3m5 0h5"/></svg></span>
+    <span class="dock__rule"></span>
+    <span class="dock__app dock__app--bin"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8zM4 7h16M9 4h6"/></svg></span>
+  </div>
+</div>
+<div class="cap" id="cap" hidden><span class="tile tile--sm" style="width:40px;height:40px;border-radius:10px"><svg viewBox="0 0 600 606"><use href="#n"/></svg></span><div id="capText"></div></div>
+<div class="end" id="end" hidden><span class="tile tile--lg"><svg viewBox="0 0 600 606"><use href="#n"/></svg></span>
+  <svg class="word" viewBox="-20 -860 2949 880"><use href="#wordmark"/></svg><p>The browser for The New Internet</p><p style="font-size:21px;color:rgba(255,255,255,.6);margin-top:-12px">Sites, names and files on Litecoin, written with ordinals</p><p style="font-size:16px;color:rgba(255,255,255,.45)">Shown on noshi’s demo network</p></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+      <path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" />
+      <g id="wordmark" fill-rule="evenodd">
+        <path d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" />
+        <path transform="translate(707.4 0)" d="M170 6 L430 6 A170 170 0 0 0 600 -164 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -164 A170 170 0 0 0 170 6 Z M170 -114 L430 -114 A50 50 0 0 0 480 -164 L480 -436 A50 50 0 0 0 430 -486 L170 -486 A50 50 0 0 0 120 -436 L120 -164 A50 50 0 0 0 170 -114 Z" />
+        <path transform="translate(1402.8 0)" d="M534 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -410 A170 170 0 0 0 170 -240 L394 -240 A50 50 0 0 1 444 -190 L444 -164 A50 50 0 0 1 394 -114 L30 -114 A30 30 0 0 0 0 -84 L0 -24 A30 30 0 0 0 30 6 L394 6 A170 170 0 0 0 564 -164 L564 -190 A170 170 0 0 0 394 -360 L170 -360 A50 50 0 0 1 120 -410 L120 -436 A50 50 0 0 1 170 -486 L534 -486 A30 30 0 0 0 564 -516 L564 -576 A30 30 0 0 0 534 -606 Z" />
+        <path transform="translate(2066.3 0)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L120 -606 L120 -810 A30 30 0 0 0 90 -840 L30 -840 A30 30 0 0 0 0 -810 L0 -30 A30 30 0 0 0 30 0 Z" />
+        <path transform="translate(2789.2 0)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -570 A30 30 0 0 0 90 -600 L30 -600 A30 30 0 0 0 0 -570 L0 -30 A30 30 0 0 0 30 0 Z M45 -720 L75 -720 A45 45 0 0 0 120 -765 L120 -795 A45 45 0 0 0 75 -840 L45 -840 A45 45 0 0 0 0 -795 L0 -765 A45 45 0 0 0 45 -720 Z" />
+      </g>
+</defs></svg>
+</body></html>

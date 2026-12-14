@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, bookmark, on a 32 px grid -->
+<path d="M24.5 5.5h3v24h-20v-2" fill="#fff" stroke="#000"/>
+<path d="M4.5 3.5h20v24h-20z" fill="#2B5FD9" stroke="#000"/>
+<path d="M6.5 5.5v20" stroke="#9BC3FF"/>
+<path d="M12.5 3.5h7v18l-3.5-3.5-3.5 3.5z" fill="#D2402F" stroke="#000" stroke-linejoin="round"/>
+</svg>

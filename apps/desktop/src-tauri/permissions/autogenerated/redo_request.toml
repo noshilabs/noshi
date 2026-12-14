@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-redo-request"
+description = "Enables the redo_request command without any pre-configured scope."
+commands.allow = ["redo_request"]
+
+[[permission]]
+identifier = "deny-redo-request"
+description = "Denies the redo_request command without any pre-configured scope."
+commands.deny = ["redo_request"]

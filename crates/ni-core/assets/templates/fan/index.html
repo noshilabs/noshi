@@ -1,0 +1,64 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+<title>My Fan Club</title>
+<meta charset="utf-8">
+<meta name="description" content="The official fan club: why we love it, the facts every fan knows, and the guestbook every member signs.">
+<meta name="keywords" content="fan club, fans, facts, guestbook, The New Internet">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<center>
+<h1>THE OFFICIAL FAN CLUB</h1>
+<p><i>For everyone who loves it as much as we do. Est. today.</i></p>
+<marquee scrollamount="3">Members wanted * No dues * Sign the guestbook and you're in *</marquee>
+</center>
+<table class="box" align="center" width="560"><tr><td>
+<h2>Why we love it</h2>
+<p>Write here why this is the best thing in the world. Don't hold back: fan pages never do.</p>
+<h2>Fun facts</h2>
+<ul>
+<li>A fact every fan knows.</li>
+<li>A fact only real fans know.</li>
+<li>A fact nobody believes until they look it up.</li>
+</ul>
+<h2>Join the club</h2>
+<p>Sign the <a href="guestbook.html">guestbook</a>. That's it, you're in.</p>
+</td></tr></table>
+<!-- A webring box of your own, if you'd like one. The New Internet draws a webring's bar under every page of its
+     members, so a site needs none. Put the ring's id for RING and your name for NAME.
+<table class="webring" border="2" cellpadding="4" cellspacing="0"><tr><td align="center">
+<small>This site is a member of the <b>RING</b> WebRing</small><br>
+[ <a href="/ni/ring/RING/prev?from=NAME">&lt;&lt; Prev</a> | <a href="/ni/ring/RING/random?from=NAME">Random</a> |
+<a href="/ni/ring/RING/list">List Sites</a> | <a href="/ni/ring/RING/next?from=NAME">Next &gt;&gt;</a> ]
+</td></tr></table>
+-->
+
+<p class="foot"><small>Made with love on The New Internet.<span id="updated" hidden> Last updated in block <span id="block"></span>.</span></small></p>
+<script>
+// The block this version was written in, from the mirror that serves the page. Where none answers (a preview, a
+// plain file, a gateway without The New Internet's index), it stays hidden.
+(function () {
+  var ni = window.ni || {};
+  var path = /^\/ni\/([^\/@]+)(?:@(h?\d+))?\//.exec(location.pathname);
+  var label = location.hostname.replace(/^nisite\./, '').split('.')[0];
+  var who = ni.name || (path && decodeURIComponent(path[1])) || (/^[a-z0-9]+-[a-z0-9]+$/.test(label) && label.replace('-', '.')) || ni.root;
+  if (!who) return;
+  var pin = ni.version != null ? String(ni.version) : (path && path[2]) || (/^\/@(h?\d+)\//.exec(location.pathname) || [])[1];
+  var get = function (url) {
+    return fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r); });
+  };
+  var ask = function (part) {
+    return get('/r/ni/' + part)['catch'](function () { return get('/ni/api/' + part); });
+  };
+  (/i\d+$/.test(who) ? Promise.resolve(who) : ask('name/' + who).then(function (n) { return n.set.site; }))
+    .then(function (root) { return ask('site/' + root + (pin ? (pin.charAt(0) === 'h' ? '?h=' + pin.slice(1) : '?v=' + pin) : '')); })
+    .then(function (s) {
+      document.getElementById('block').textContent = s.version.height.toLocaleString('en-US');
+      document.getElementById('updated').hidden = false;
+    }, function () {});
+})();
+</script>
+</body>
+</html>

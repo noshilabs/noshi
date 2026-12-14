@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 104"><title>Under construction</title>
+<!-- Under construction: a striped barrier whose stripes crawl, two amber lamps blinking in turn. -->
+<style>.ucs{animation:ucs 1s linear infinite}.ucl{animation:ucb 1s steps(1) infinite}.ucl+.ucl{animation-delay:-.5s}@keyframes ucs{to{transform:translateX(-20px)}}@keyframes ucb{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><pattern id="ucp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20 10 0h10L10 20z"/></pattern><clipPath id="ucc"><rect x="14" y="50" width="132" height="18"/></clipPath><radialGradient id="ucg"><stop offset=".3" stop-color="#ffb300"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient></defs>
+<rect x="9" y="3" width="142" height="23" rx="4" fill="#ffd200" stroke="#000" stroke-width="2"/>
+<text x="80" y="19.5" font-family="Arial,sans-serif" font-weight="bold" font-size="12" text-anchor="middle" textLength="128" lengthAdjust="spacingAndGlyphs">UNDER CONSTRUCTION</text>
+<path d="M30 68 20 100m10-32 10 32m90-32-10 32m10-32 10 32M30 43v7m100-7v7" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+<g clip-path="url(#ucc)"><rect x="14" y="50" width="132" height="18" fill="#ffd200"/><rect class="ucs" x="14" y="50" width="160" height="18" fill="url(#ucp)"/></g>
+<rect x="14" y="50" width="132" height="18" fill="none" stroke="#000" stroke-width="1.5"/>
+<g class="ucl"><circle cx="30" cy="38" r="11" fill="url(#ucg)"/><circle cx="30" cy="38" r="5" fill="#ffcc33" stroke="#7a4a00"/></g>
+<g class="ucl"><circle cx="130" cy="38" r="11" fill="url(#ucg)"/><circle cx="130" cy="38" r="5" fill="#ffcc33" stroke="#7a4a00"/></g>
+</svg>

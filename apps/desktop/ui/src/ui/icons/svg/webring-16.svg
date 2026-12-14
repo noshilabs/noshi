@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, webring, on a 16 px grid -->
+<circle cx="8" cy="8.5" r="5" stroke="#8E5BD9" stroke-width="1.8"/>
+<circle cx="8" cy="3.5" r="2.5" fill="#2B5FD9" stroke="#000"/>
+<circle cx="3.7" cy="11" r="2.5" fill="#3DBE5A" stroke="#000"/>
+<circle cx="12.3" cy="11" r="2.5" fill="#F28C28" stroke="#000"/>
+</svg>

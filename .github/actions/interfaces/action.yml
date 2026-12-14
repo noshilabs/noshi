@@ -1,0 +1,33 @@
+# Both interfaces, built: the Rust build embeds apps/crash/ui/dist (noshi) and apps/desktop/ui/dist (ni-desktop, the
+# Rust side noshi runs on). noshi's interface borrows the desktop interface's node_modules through a link, which a
+# fresh checkout doesn't have (README.md, Build): the packages come from the desktop interface's lockfile, then the
+# link (a directory junction on Windows).
+name: interfaces
+description: Installs the interfaces' packages from their lockfile and builds both interfaces
+inputs:
+  market-origin:
+    description: CRASH_MARKET_ORIGIN, the Market's https origin (empty builds no Market tab)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Install the interfaces' packages
+      shell: bash
+      working-directory: apps/desktop/ui
+      run: npm ci --no-audit --no-fund
+    - name: Link noshi's interface to them
+      if: runner.os != 'Windows'
+      shell: bash
+      run: ln -s ../../desktop/ui/node_modules apps/crash/ui/node_modules
+    - name: Link noshi's interface to them (a junction)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: New-Item -ItemType Junction -Path apps/crash/ui/node_modules -Target "$PWD/apps/desktop/ui/node_modules" | Out-Null
+    - name: Build the interfaces
+      shell: bash
+      env:
+        CRASH_MARKET_ORIGIN: ${{ inputs.market-origin }}
+      run: |
+        (cd apps/desktop/ui && npm run build)
+        (cd apps/crash/ui && npm run build)

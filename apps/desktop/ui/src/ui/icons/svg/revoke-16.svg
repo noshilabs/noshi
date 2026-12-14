@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, revoke an agent, on a 16 px grid -->
+<rect x="1.5" y="2.5" width="9" height="8" rx="1.5" fill="#C9D3E0" stroke="#000"/>
+<circle cx="4.5" cy="6" r="1.2" fill="#18C1B6" stroke="#000" stroke-width=".8"/>
+<circle cx="7.5" cy="6" r="1.2" fill="#18C1B6" stroke="#000" stroke-width=".8"/>
+<circle cx="11.5" cy="11.5" r="3.5" fill="#fff" stroke="#D2402F" stroke-width="1.6"/>
+<path d="M9.2 13.8 13.8 9.2" stroke="#D2402F" stroke-width="1.6"/>
+</svg>

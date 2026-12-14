@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#f3f0e6">
+<title>Block Zero</title>
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  /* a line printer's paper: three lines green, three lines plain */
+  body { background: repeating-linear-gradient(#f3f0e6 0 calc(var(--line) * 3), #dcecd9 calc(var(--line) * 3) calc(var(--line) * 6)); overflow: hidden; }
+  pre { margin: 0; padding: var(--line) 0; color: #1c1b18; font: 16px ui-monospace, Menlo, Consolas, monospace; line-height: var(--line); cursor: default; }
+  .version { background: #ffcf8f; } .previous { background: #d9d6cc; } .merkle { background: #a9d6ff; }
+  .time { background: #ffe26e; } .bits { background: #d2bcff; } .nonce { background: #ffa9a9; }
+  .same { color: #0b6b1d; font-weight: 700; } .other { color: #b3200f; font-weight: 700; }
+</style>
+</head>
+<body>
+<pre id="listing"></pre>
+<script src="noshi-hash.js"></script>
+<script>
+// BLOCK ZERO, by Header Only: the first block of Litecoin, printed out. Its header is eighty bytes in six fields,
+// each marked here in its own color. The page hashes those bytes itself (SHA-256 twice, noshi-hash.js) and sets the
+// answer beside the id every Litecoin node starts from: they're the same. Then try another nonce: one bit of
+// difference in, and nothing of the answer is left.
+//
+//   space: try the next nonce      R: put it back
+
+(function () {
+  var COLS = 110, LINES = 29;
+  var ID = '12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2';
+  var ROOT = '97ddfbbae6be97fd6cdf3e7ca13232a3afff2353e29badfab7f73011edd4ced9';
+  var TIME = 1317972665, BITS = 0x1e0ffff0, NONCE = 2084524493;
+  var FIELDS = [['version', 4], ['previous', 32], ['merkle', 32], ['time', 4], ['bits', 4], ['nonce', 4]];
+  var listing = document.getElementById('listing'), still = !!(window.ni && window.ni.still), nonce = NONCE, shown = still ? LINES : 0;
+
+  /** A number as four bytes, lowest first, as a header holds it. */
+  function four(n) { return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, n >>> 24]; }
+  function header() {
+    var root = NoshiHash.bytes(ROOT), bytes = four(1);
+    for (var i = 0; i < 32; i++) bytes.push(0);
+    for (i = 31; i >= 0; i--) bytes.push(root[i]);
+    return bytes.concat(four(TIME), four(BITS), four(nonce));
+  }
+  function mark(field, text) { return '<span class="' + field + '">' + text + '</span>'; }
+  function pad(s, n) { return s + new Array(Math.max(0, n - s.length) + 1).join(' '); }
+
+  function lines() {
+    var bytes = header(), id = NoshiHash.hex(NoshiHash.twice(bytes), true), out = [], at = 0, field = 0, left = FIELDS[0][1];
+    out.push(pad(' LITECOIN   BLOCK 0   ' + new Date(TIME * 1000).toUTCString().toUpperCase(), COLS - 8) + 'PAGE 1', '', ' THE HEADER: 80 BYTES, SIX FIELDS', '');
+    for (var row = 0; row < 5; row++) {
+      var line = '   ' + ('000' + (row * 16).toString(16)).slice(-4) + '  ';
+      for (var col = 0; col < 16; col++, at++) {
+        if (!left) left = FIELDS[++field][1];
+        left--;
+        // the space after a byte is marked with it, so a field reads as one band
+        line += mark(FIELDS[field][0], (bytes[at] < 16 ? '0' : '') + bytes[at].toString(16) + (left && col < 15 ? ' ' : '')) + (left && col < 15 ? '' : ' ');
+      }
+      out.push(line);
+    }
+    out.push('',
+      '   ' + mark('version', 'VERSION') + '          1',
+      '   ' + mark('previous', 'PREVIOUS BLOCK') + '   ' + new Array(65).join('0') + '   THERE IS NONE',
+      '   ' + mark('merkle', 'MERKLE ROOT') + '      ' + ROOT + '   ITS ONE TRANSACTION',
+      '   ' + mark('time', 'TIME') + '             ' + TIME + ' SECONDS AFTER 1 JANUARY 1970',
+      '   ' + mark('bits', 'TARGET') + '           ' + BITS.toString(16) + '   HOW SMALL THE MINER\'S HASH (SCRYPT, A SLOWER ONE) HAD TO BE',
+      '   ' + mark('nonce', 'NONCE') + '            ' + nonce + (nonce === NONCE ? '   THE NUMBER THE MINER FOUND' : '   NOT THE NUMBER THE MINER FOUND'),
+      '', ' SHA-256 OF THE SHA-256 OF THOSE 80 BYTES, LAST BYTE FIRST: WORKED OUT IN THIS PAGE, JUST NOW', '',
+      '   ' + id,
+      '   ' + ID + '   THE ID EVERY LITECOIN NODE STARTS FROM',
+      '   ' + (id === ID ? '<span class="same">THE SAME.</span>' : '<span class="other">NOT THE SAME: ' + differing(id) + ' OF 64 DIGITS DIFFER. THIS BLOCK NEVER EXISTED.</span>'),
+      '', ' ITS ONE TRANSACTION PAYS 50 LITECOIN AND CARRIES A LINE OF TEXT', '',
+      '   NY Times 05/Oct/2011 Steve Jobs, Apple’s Visionary, Dies at 56',
+      '', ' SPACE: TRY THE NEXT NONCE     R: PUT IT BACK');
+    return out;
+  }
+  function differing(id) {
+    var n = 0;
+    for (var i = 0; i < 64; i++) if (id[i] !== ID[i]) n++;
+    return n;
+  }
+  function fit() {
+    listing.style.fontSize = '100px';
+    var probe = document.createElement('span');
+    probe.textContent = 'MMMMMMMMMM';
+    listing.textContent = '';
+    listing.appendChild(probe);
+    var wide = probe.getBoundingClientRect().width / 1000;
+    var size = Math.min(innerWidth / (COLS * wide), innerHeight / ((LINES + 2) * 1.32));
+    listing.style.fontSize = size + 'px';
+    document.documentElement.style.setProperty('--line', Math.round(size * 1.32) + 'px');
+    print();
+  }
+  function print() { listing.innerHTML = lines().slice(0, shown).join('\n'); }
+  // the printer: a line at a time
+  function feed() {
+    if (shown >= LINES) return;
+    shown++;
+    print();
+    setTimeout(feed, 70);
+  }
+
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space') nonce = (nonce + 1) >>> 0;
+    else if (e.key.toLowerCase() === 'r') nonce = NONCE;
+    else return;
+    shown = LINES;
+    print();
+    e.preventDefault();
+  });
+  addEventListener('pointerdown', function () { window.focus(); });
+  addEventListener('resize', fit);
+  fit();
+  feed();
+})();
+</script>
+</body>
+</html>

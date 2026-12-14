@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-rune-etch"
+description = "Enables the plan_rune_etch command without any pre-configured scope."
+commands.allow = ["plan_rune_etch"]
+
+[[permission]]
+identifier = "deny-plan-rune-etch"
+description = "Denies the plan_rune_etch command without any pre-configured scope."
+commands.deny = ["plan_rune_etch"]

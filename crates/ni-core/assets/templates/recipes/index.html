@@ -1,0 +1,57 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+<title>My Recipe Box</title>
+<meta charset="utf-8">
+<meta name="description" content="Family recipes, typed up from the index cards: stains not included.">
+<meta name="keywords" content="recipes, recipe box, family recipes, cooking, baking">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1>My Recipe Box</h1>
+<table class="box" width="600" align="center"><tr><td>
+<p>Fifty years of index cards, typed up at last. Stains not included.</p>
+<ul>
+<li><a href="pie.html">Sour cream raisin pie</a></li>
+<li>Sunday chicken soup (coming soon)</li>
+<li>Write the next one here</li>
+</ul>
+<p>Made one? Tell me how it turned out in my <a href="guestbook.html">guestbook</a>.</p>
+</td></tr></table>
+<!-- A webring box of your own, if you'd like one. The New Internet draws a webring's bar under every page of its
+     members, so a site needs none. Put the ring's id for RING and your name for NAME.
+<table class="webring" border="2" cellpadding="4" cellspacing="0"><tr><td align="center">
+<small>This site is a member of the <b>RING</b> WebRing</small><br>
+[ <a href="/ni/ring/RING/prev?from=NAME">&lt;&lt; Prev</a> | <a href="/ni/ring/RING/random?from=NAME">Random</a> |
+<a href="/ni/ring/RING/list">List Sites</a> | <a href="/ni/ring/RING/next?from=NAME">Next &gt;&gt;</a> ]
+</td></tr></table>
+-->
+
+<p class="foot"><small>Made with love on The New Internet.<span id="updated" hidden> Last updated in block <span id="block"></span>.</span></small></p>
+<script>
+// The block this version was written in, from the mirror that serves the page. Where none answers (a preview, a
+// plain file, a gateway without The New Internet's index), it stays hidden.
+(function () {
+  var ni = window.ni || {};
+  var path = /^\/ni\/([^\/@]+)(?:@(h?\d+))?\//.exec(location.pathname);
+  var label = location.hostname.replace(/^nisite\./, '').split('.')[0];
+  var who = ni.name || (path && decodeURIComponent(path[1])) || (/^[a-z0-9]+-[a-z0-9]+$/.test(label) && label.replace('-', '.')) || ni.root;
+  if (!who) return;
+  var pin = ni.version != null ? String(ni.version) : (path && path[2]) || (/^\/@(h?\d+)\//.exec(location.pathname) || [])[1];
+  var get = function (url) {
+    return fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r); });
+  };
+  var ask = function (part) {
+    return get('/r/ni/' + part)['catch'](function () { return get('/ni/api/' + part); });
+  };
+  (/i\d+$/.test(who) ? Promise.resolve(who) : ask('name/' + who).then(function (n) { return n.set.site; }))
+    .then(function (root) { return ask('site/' + root + (pin ? (pin.charAt(0) === 'h' ? '?h=' + pin.slice(1) : '?v=' + pin) : '')); })
+    .then(function (s) {
+      document.getElementById('block').textContent = s.version.height.toLocaleString('en-US');
+      document.getElementById('updated').hidden = false;
+    }, function () {});
+})();
+</script>
+</body>
+</html>

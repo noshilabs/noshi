@@ -1,0 +1,99 @@
+{
+  "_": [
+    "noshi's hosts by role, for tools/set-domain.mjs (and the go-live runbook). Copy this file with the real apex in",
+    "place of noshi.example everywhere but in a was (sed '/\"was\"/!s/noshi\\.example/<apex>/g'), then:",
+    "node tools/set-domain.mjs --domains <copy> --dry-run <repo>...",
+    "Each role: host, its new name; was, the temporary names it replaces, rewritten wherever they appear; tests, true",
+    "when test files and fixtures follow it too (otherwise they keep the old name on purpose); inscriptions, true when",
+    "it serves inscribed pages, which then run scripts on its host. Keys starting with _ and what are for people."
+  ],
+  "apex": "noshi.example",
+  "server": { "ipv4": "203.0.113.10", "ipv6": "2001:db8::2" },
+  "roles": {
+    "landing": {
+      "host": "noshi.example",
+      "what": "web/ as one static tree: the landing page at /, the docs at /docs/ (they link each other by ../)"
+    },
+    "www": { "host": "www.noshi.example", "what": "301 to https://noshi.example/" },
+    "docs": { "host": "docs.noshi.example", "what": "301 to https://noshi.example/docs/" },
+    "download": {
+      "host": "get.noshi.example",
+      "was": ["noshi.example"],
+      "what": "the install line's host and the release's files: install.sh, install.ps1, SHA256SUMS, latest.json and each build (NOSHI_DOWNLOAD_URL; a redirect to the GitHub release's latest/download)"
+    },
+    "litecoin": {
+      "host": "litecoin.noshi.example",
+      "was": ["mainnet.203.0.113.10.nip.io"],
+      "tests": true,
+      "inscriptions": true,
+      "what": "the Litecoin mirror: ord with names, runes and LTC-20 (MAINNET_MIRROR, LITECOIN_MAINNET_MIRROR)"
+    },
+    "bitcoin": {
+      "host": "bitcoin.noshi.example",
+      "was": ["bitcoin.203.0.113.10.nip.io"],
+      "inscriptions": true,
+      "what": "the Bitcoin mirror: ord with --index-ni (MAINNET_BITCOIN)"
+    },
+    "coins": {
+      "host": "coins.noshi.example",
+      "was": ["coins.203.0.113.10.nip.io"],
+      "tests": true,
+      "what": "the coin server, electrs with esplora's API (MAINNET_ESPLORA, LITECOIN_MAINNET_COINS)"
+    },
+    "market-api": {
+      "host": "market-api.noshi.example",
+      "was": ["market.203.0.113.10.nip.io"],
+      "what": "the Market server's API and the app's Market tab (CRASH_MARKET_ORIGIN; the Market's deploy HOST)"
+    },
+    "market": {
+      "host": "market.noshi.example",
+      "was": ["market-web.203.0.113.10.nip.io"],
+      "what": "the Market website, the same server and book (SITE_HOST); the name link previews show"
+    },
+    "play": {
+      "host": "play.noshi.example",
+      "was": ["play.203.0.113.10.sslip.io"],
+      "tests": true,
+      "what": "the playground: builder, faucet, the agent kit and its install.sh (PLAYGROUND_API, PLAY_HOST)"
+    },
+    "play-explorer": {
+      "host": "play-explorer.noshi.example",
+      "was": ["explorer.203.0.113.10.nip.io"],
+      "tests": true,
+      "inscriptions": true,
+      "what": "the playground's ord explorer (PLAYGROUND_EXPLORER, EXPLORER_HOST)"
+    },
+    "play-market": {
+      "host": "play-market.noshi.example",
+      "was": ["play-market.203.0.113.10.sslip.io"],
+      "what": "the playground's Market (regtest, play money)"
+    },
+    "status": {
+      "host": "status.noshi.example",
+      "was": ["sync.203.0.113.10.sslip.io"],
+      "what": "the sync page and /api/health, for an uptime monitor"
+    }
+  },
+  "literals": [
+    {
+      "role": "firefox-addon-id",
+      "was": "noshi-wallet@placeholder.invalid",
+      "now": "wallet@noshi.example",
+      "what": "the extension's Firefox add-on id (gulpfile.js): permanent once the add-on is listed"
+    },
+    {
+      "role": "security-contact",
+      "was": "security@REPLACE-WITH-DOMAIN",
+      "now": "security@noshi.example",
+      "what": "SECURITY.md's address: needs a mailbox that works before it is published"
+    }
+  ],
+  "notes": [
+    "stands in for the download address",
+    "temporary (nip\\.io )?hosts?",
+    "until (it|the project('s domain)?) is (chosen|named)",
+    "no public release yet",
+    "will be filled in",
+    "\\b(nip|sslip)\\.io\\b"
+  ]
+}

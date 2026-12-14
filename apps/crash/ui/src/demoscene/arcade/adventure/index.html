@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- ADVENTURE, for the Arcade: Colossal Cave, the first of its kind (Will Crowther, 1976; Don Woods, 1977), in the 350-point form, as ported to Infocom's own language by Tara McGrew in 2015 from earlier work by Graham Nelson and Dave Baggett. The story file is the one kept at the IF Archive, run by the interpreter the Zork pages share. Its source (sample/advent/advent.zil) ships in the ZILF 0.7 distribution, under the GNU GPL, version 3, at https://ifarchive.org/if-archive/infocom/compilers/zilf/old/zilf-0.7.zip; the file itself carries no notice of its own (LICENSE, beside it, has the library's). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="Colossal Cave Adventure (Crowther 1976, Woods 1977), the 350-point game, playable.">
+<title>Adventure</title>
+<link rel="stylesheet" href="terminal.css">
+<link rel="x-story" id="story" href="advent.z3">
+</head>
+<body class="chalk">
+<header>
+<h1>Adventure<span>Colossal Cave</span></h1>
+<p class="by">Will Crowther, 1976; Don Woods, 1977.<br>This port: Tara McGrew, 2015.</p>
+</header>
+<div class="screen">
+<div class="bar"><span id="place"></span><span id="tally"></span></div>
+<pre id="out" aria-live="polite"></pre>
+<div id="line"><label for="say">&gt;</label><input id="say" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="What do you do?"></div>
+</div>
+<aside>
+<h2>What this is</h2>
+<p>The first adventure game, the one the kind is named for, in its 350-point form. This story file is release 1, serial 151001: 66,414 bytes, from the IF Archive.</p>
+<h2>To begin</h2>
+<p>It asks first whether you need instructions: answer <code>N</code>. Then type what you want to do and press Return. Try <code>ENTER BUILDING</code>, then <code>TAKE LAMP</code>. It will tell you when you are in a maze of twisty little passages, all alike.</p>
+<h2>Whose it is</h2>
+<p>Ported to Infocom's language, ZIL, by Tara McGrew in 2015, &ldquo;based on earlier work by Graham Nelson and Dave Baggett&rdquo;. Its source, <code>sample/advent/advent.zil</code>, ships in the ZILF 0.7 distribution, under the GNU General Public License, version 3: <a href="https://ifarchive.org/if-archive/infocom/compilers/zilf/old/zilf-0.7.zip">ifarchive.org/if-archive/infocom/compilers/zilf/old/zilf-0.7.zip</a>. The file carries no notice of its own. The file: <a href="https://ifarchive.org/if-archive/games/zcode/advent.z3">ifarchive.org/if-archive/games/zcode/advent.z3</a>.</p>
+<h2>On the chain</h2>
+<p>Five inscriptions make this page: the page, the story, and three that every story in this arcade shares, by name in its tree and not by copy: the interpreter (JSZM, by zzo38, in the public domain, 21,068 bytes) and the terminal it is typed into, a script and a style sheet.</p>
+<h2>Keeping your place</h2>
+<p>SAVE and RESTORE work, and keep one position until the page is closed.</p>
+</aside>
+<script src="jszm.js"></script>
+<script src="terminal.js"></script>
+</body>
+</html>

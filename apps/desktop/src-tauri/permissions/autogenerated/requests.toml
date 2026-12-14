@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-requests"
+description = "Enables the requests command without any pre-configured scope."
+commands.allow = ["requests"]
+
+[[permission]]
+identifier = "deny-requests"
+description = "Denies the requests command without any pre-configured scope."
+commands.deny = ["requests"]

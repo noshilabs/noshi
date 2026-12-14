@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-market-home"
+description = "Enables the plan_market_home command without any pre-configured scope."
+commands.allow = ["plan_market_home"]
+
+[[permission]]
+identifier = "deny-plan-market-home"
+description = "Denies the plan_market_home command without any pre-configured scope."
+commands.deny = ["plan_market_home"]

@@ -1,0 +1,18 @@
+{
+  "identifier": "main",
+  "description": "The app's windows (the main one, and a tool's own), on the app's own pages only: the app's commands and its events. No shell, no file system, no remote pages; the window may be dragged by the shell's bar and minimized, maximized and closed by its buttons there; the folder dialog and links in the browser are opened by the Rust side.",
+  "windows": [
+    "main",
+    "tool-*"
+  ],
+  "local": true,
+  "permissions": [
+    "app",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close"
+  ]
+}

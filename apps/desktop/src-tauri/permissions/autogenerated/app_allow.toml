@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-allow"
+description = "Enables the app_allow command without any pre-configured scope."
+commands.allow = ["app_allow"]
+
+[[permission]]
+identifier = "deny-app-allow"
+description = "Denies the app_allow command without any pre-configured scope."
+commands.deny = ["app_allow"]

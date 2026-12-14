@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ltc20-wallet"
+description = "Enables the ltc20_wallet command without any pre-configured scope."
+commands.allow = ["ltc20_wallet"]
+
+[[permission]]
+identifier = "deny-ltc20-wallet"
+description = "Denies the ltc20_wallet command without any pre-configured scope."
+commands.deny = ["ltc20_wallet"]

@@ -1,0 +1,19 @@
+{
+  "name": "ni-sites",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The New Internet's inscribed pages: the site router and starter templates.",
+  "type": "module",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test",
+    "build": "node tools/build.mjs"
+  },
+  "dependencies": {
+    "ni-protocol": "file:../protocol"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

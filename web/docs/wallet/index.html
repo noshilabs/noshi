@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create or restore a wallet · noshi docs</title>
+  <meta name="description" content="A wallet holds your coins, names and sites. Browsing needs none. You need one to claim a name, publish or inscribe, and noshi sets it up in a few steps." />
+  <meta property="og:site_name" content="noshi docs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://docs.noshi.cc/wallet/" />
+  <meta property="og:title" content="Create or restore a wallet · noshi docs" />
+  <meta property="og:description" content="A wallet holds your coins, names and sites. Browsing needs none. You need one to claim a name, publish or inscribe, and noshi sets it up in a few steps." />
+  <meta property="og:image" content="https://docs.noshi.cc/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Create or restore a wallet · noshi docs" />
+  <meta name="twitter:description" content="A wallet holds your coins, names and sites. Browsing needs none. You need one to claim a name, publish or inscribe, and noshi sets it up in a few steps." />
+  <meta name="twitter:image" content="https://docs.noshi.cc/og.png" />
+  <link rel="icon" href="../../brand/icon_n_black.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../fonts/fonts.css" />
+  <link rel="stylesheet" href="../docs.css" />
+</head>
+<body data-root="../">
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="bar">
+    <button class="bar__menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg></button>
+    <a class="bar__brand" href="https://noshi.cc/"><span class="tile" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>noshi</a>
+    <a class="bar__docs" href="../">Docs</a>
+    <button class="bar__search" type="button" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><span>Search the docs</span><kbd>⌘K</kbd></button>
+    <nav class="bar__links" aria-label="noshi">
+      <a href="https://noshi.cc/">Home</a>
+      <a href="https://app.noshi.cc/">Web App</a>
+      <a href="https://market.noshi.cc/">Market</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a class="bar__pill" href="https://wallet.noshi.cc/">Get Wallet</a>
+    </nav>
+  </header>
+  <div class="frame">
+    <aside class="side" id="side" aria-label="Pages"><nav><div class="side__group"><p class="side__head">Start here</p><ul><li><a href="../">Welcome</a></li><li><a href="../install/">Install</a></li><li><a href="../networks/">Networks</a></li><li><a href="../the-window/">The window</a></li></ul></div><div class="side__group"><p class="side__head">The basics</p><ul><li><a href="../litecoin/">Litecoin in plain words</a></li><li><a href="../inscriptions/">Ordinals and inscriptions</a></li><li><a href="../names/">How names work</a></li><li><a href="../sites/">How sites work</a></li><li><a href="../fees/">Fees and postage</a></li></ul></div><div class="side__group"><p class="side__head">Browsing</p><ul><li><a href="../find/">Find anything</a></li><li><a href="../webrings/">Webrings</a></li><li><a href="../files/">Files</a></li><li><a href="../page-info/">Page info</a></li></ul></div><div class="side__group"><p class="side__head">Your wallet</p><ul><li><a href="../wallet/" aria-current="page">Create or restore</a></li><li><a href="../send-receive/">Receive and send</a></li><li><a href="../coins/">Coins and inscriptions</a></li><li><a href="../tokens/">Tokens</a></li><li><a href="../activity/">Activity</a></li><li><a href="../safety/">Keep it safe</a></li></ul></div><div class="side__group"><p class="side__head">Making things</p><ul><li><a href="../claim-a-name/">Claim a name</a></li><li><a href="../new-site/">Make a site</a></li><li><a href="../publish/">Publish and versions</a></li><li><a href="../inscribe/">Inscribe a file</a></li><li><a href="../guestbooks/">Guestbooks</a></li></ul></div><div class="side__group"><p class="side__head">Agents and the terminal</p><ul><li><a href="../agents/">Connect an agent</a></li><li><a href="../approvals/">Approvals and allowances</a></li><li><a href="../terminal/">noshi in the terminal</a></li></ul></div><div class="side__group"><p class="side__head">Reference</p><ul><li><a href="../shortcuts/">Keyboard shortcuts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../privacy/">Privacy policy</a></li></ul></div></nav></aside>
+    <main class="page" id="content">
+      <article>
+        <p class="page__group">Your wallet</p>
+        <h1>Create or restore a wallet</h1>
+        <p class="page__lede">A wallet holds your coins, names and sites. Browsing needs none. You need one to claim a name, publish or inscribe, and noshi sets it up in a few steps.</p>
+<h2 id="set-up-a-wallet"><a class="anchor" href="#set-up-a-wallet" aria-hidden="true" tabindex="-1">#</a>Set up a wallet</h2>
+<p>Open <strong>noshi › Wallet</strong>. With no wallet yet, choose <strong>Create Wallet…</strong> to generate a new non-custodial Litecoin wallet, or <strong>I Have Recovery Words…</strong> to restore an existing BIP-39 wallet. The setup assistant walks through five steps:</p>
+<div class="steps">
+<ol><li><p><strong>Set up your wallet.</strong> Choose <strong>Make a new wallet</strong>, or <strong>I have recovery words</strong> to bring back one you already have.</p>
+<figure class="shot"><img src="../img/setup-how.webp" alt="Set up your wallet" loading="lazy" /><figcaption>The first step: a new wallet, or one you already have.</figcaption></figure></li><li><p><strong>Write the 12 words down.</strong> On paper, in order. They are the master key to your wallet, and this is the only time noshi shows them unasked. Tick <strong>I wrote them down, in order</strong>.</p>
+<figure class="shot"><img src="../img/setup-words.webp" alt="Twelve recovery words" loading="lazy" /><figcaption>The recovery words. Never show your own to anyone.</figcaption></figure></li><li><strong>Check your copy.</strong> noshi asks for a few of the words, to make sure you have them right.</li><li><strong>Pick a password.</strong> At least 8 characters, typed twice. It unlocks the wallet on this computer. Then <strong>Create Wallet</strong>.</li><li><strong>Your wallet is ready.</strong> Click <strong>Open</strong> and fund your Taproot (<code>ltc1p…</code>) coin address from <strong>Wallet › Receive</strong>.</li></ol>
+</div>
+<h2 id="restore-a-wallet-you-have"><a class="anchor" href="#restore-a-wallet-you-have" aria-hidden="true" tabindex="-1">#</a>Restore a wallet you have</h2>
+<p>Choose <strong>I have recovery words</strong> and type your 12 or 24 words, or choose <strong>Import encrypted vault…</strong> to restore from a <code>.noshi-vault.json</code> backup file with the password you encrypted it with. Recovery words can be from noshi (in the app, browser extension, or terminal), or from another wallet that uses standard BIP39 words. <strong>Account</strong> is 0 unless you used another one. Then pick a password and <strong>Import Wallet</strong>.</p>
+<p>Your names, sites and coins come back with it, because they are on Litecoin, not on your computer.</p>
+<h2 id="encrypted-vault-backup"><a class="anchor" href="#encrypted-vault-backup" aria-hidden="true" tabindex="-1">#</a>Encrypted vault backup</h2>
+<p>Alongside writing your 12 words on paper, noshi can export an encrypted <strong><code>.noshi-vault.json</code></strong> file from the backup sheet or <strong>Security</strong> tab. It encrypts your phrase locally with AES-256-GCM using a key derived from your backup password (600,000 rounds of PBKDF2-SHA256) so it can be stored safely offline and restored later.</p>
+<h2 id="in-a-regular-browser"><a class="anchor" href="#in-a-regular-browser" aria-hidden="true" tabindex="-1">#</a>In a regular browser</h2>
+<p>When you open the web version of noshi, there is no embedded wallet in the page. Click <strong>Connect wallet</strong> in the top bar to connect the <strong>noshi Chrome extension</strong> (<code>window.noshi</code>): your keys stay sealed inside the extension and every claim, inscription, send, or market trade asks for your approval there.</p>
+<h2 id="your-wallet-at-a-glance"><a class="anchor" href="#your-wallet-at-a-glance" aria-hidden="true" tabindex="-1">#</a>Your wallet at a glance</h2>
+<figure class="shot"><img src="../img/wallet.webp" alt="The wallet panel" loading="lazy" /><figcaption>The wallet: your balance, and its tabs.</figcaption></figure>
+<p>The top says what you can spend, and the money that is yours but not spendable right now:</p>
+<div class="table"><table><thead><tr><th>Line</th><th>What it is</th></tr></thead><tbody><tr><td><strong>Spendable</strong></td><td>What you can spend now</td></tr><tr><td><strong>Coming in</strong></td><td>Payments to you, waiting for a block</td></tr><tr><td><strong>With your names and sites</strong></td><td>The postage your inscriptions sit on. It stays with them.</td></tr><tr><td><strong>Frozen</strong></td><td>Coins you set aside in Coins, so nothing spends them</td></tr></tbody></table></div>
+<p>Below are its tabs: <strong>Activity</strong>, <strong>Receive</strong>, <strong>Send</strong>, <strong>Coins</strong>, <strong>Inscriptions</strong>, <strong>Tokens</strong> and <strong>Security</strong>.</p>
+<h2 id="locking"><a class="anchor" href="#locking" aria-hidden="true" tabindex="-1">#</a>Locking</h2>
+<p>Your wallet's keys stay in your computer's keychain, and nothing that spends goes out without your password or your click. Under <strong>Security</strong> you choose how soon it locks by itself, and whether this computer remembers the password. See <a href="../safety/">Keep it safe</a>.</p>
+      </article>
+      <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../page-info/"><span>Previous</span>Page info and versions</a><a class="pager__next" href="../send-receive/"><span>Next</span>Receive and send</a></nav>
+      <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
+    </main>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#set-up-a-wallet">Set up a wallet</a></li><li class="toc--2"><a href="#restore-a-wallet-you-have">Restore a wallet you have</a></li><li class="toc--2"><a href="#encrypted-vault-backup">Encrypted vault backup</a></li><li class="toc--2"><a href="#in-a-regular-browser">In a regular browser</a></li><li class="toc--2"><a href="#your-wallet-at-a-glance">Your wallet at a glance</a></li><li class="toc--2"><a href="#locking">Locking</a></li></ul></nav>
+  </div>
+  <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+    <div class="find__box">
+      <label class="find__field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="find-list" /><kbd>esc</kbd></label>
+      <ul class="find__list" id="find-list" role="listbox"></ul>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" /></defs>
+</svg>
+  <script src="../docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+<HTML>
+<HEAD>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=windows-1252">
+<META NAME="Generator" CONTENT="Microsoft Word 97">
+<TITLE>Information Management: A Proposal</TITLE>
+</HEAD>
+<BODY>
+<DIR>
+
+<B><FONT SIZE=5><P ALIGN="CENTER">Information Management: A Proposal</P>
+</B></FONT><P ALIGN="CENTER">Tim Berners-Lee, CERN</P>
+<P ALIGN="CENTER">March 1989, May 1990</P>
+<I><P ALIGN="JUSTIFY">This proposal concerns the management of general information about accelerators and experiments at CERN. It discusses the problems of loss of information about complex evolving systems and derives a solution based on a distributed hypertext system.</P></DIR>
+
+</I><FONT SIZE=2><P ALIGN="CENTER"><IMG SRC="Image1.gif" WIDTH=684 HEIGHT=612></P><DIR>
+<DIR>
+
+</FONT><B><FONT SIZE=4><P>Overview</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B></FONT><P ALIGN="JUSTIFY">Many of  the discussions of the future at CERN and the LHC era end with the question - &Ograve;Yes, but how will we ever keep track of such a large project?&Oacute; This proposal provides an answer to such questions. Firstly, it discusses the problem of information access at CERN.  Then, it introduces the idea of linked information systems, and compares them with less flexible ways of finding information.</P>
+<P ALIGN="JUSTIFY">It then summarises my short experience with non-linear text systems known as &Ograve;hypertext&Oacute;,  describes what CERN needs from such a system, and what industry may provide. Finally, it suggests steps we should take to involve ourselves with hypertext now, so that individually and collectively we may understand what we are creating.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>Losing Information at CERN</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B></FONT><P ALIGN="JUSTIFY">CERN is a wonderful organisation. It involves several thousand people, many of them very creative, all working toward common goals. Although they are nominally organised into a hierarchical management structure,this does not constrain the way people will communicate, and share information, equipment and software across groups. </P>
+<P ALIGN="JUSTIFY">The actual observed working structure of the organisation is a multiply connected &Ograve;web&Oacute; whose interconnections evolve with time. In this environment, a new person arriving, or someone taking on a new task, is normally given a few hints as to who would be useful people to talk to. Information about what facilities exist and how to find out about them travels in the corridor gossip and occasional newsletters, and the details about what is required to be done spread in a similar way. All things considered, the result is remarkably successful, despite occasional misunderstandings and duplicated effort.</P>
+<P ALIGN="JUSTIFY">A problem, however, is the high turnover of people. When two years is a typical length of stay, information is constantly being lost. The introduction of the new people demands a fair amount of their time and that of others before they have any idea of what goes on. The technical details of past projects are sometimes lost forever, or only recovered after a detective investigation in an emergency. Often, the information has been recorded, it just cannot be found. </P>
+<P ALIGN="JUSTIFY">If a CERN experiment were a static once-only development, all the information could be written in a big book. As it is, CERN is constantly changing as new ideas are produced, as new technology becomes available, and in order to get around unforeseen technical problems. When a change is necessary, it normally affects only a small part of the organisation. A local reason arises for changing a part of the experiment or detector. At this point, one has to dig around to find out what other parts and people will be affected. Keeping a book up to date becomes impractical, and the structure of the book needs to be constantly revised.</P>
+<P ALIGN="JUSTIFY">The sort of information we are discussing answers, for example, questions like</P><DIR>
+<DIR>
+
+<P> ¥&#9;Where is this module used?</P>
+<P> ¥&#9;Who wrote this code?  Where does he work?</P>
+<P> ¥&#9;What documents exist about that concept?</P>
+<P> ¥&#9;Which laboratories are included in that project?</P>
+<P> ¥&#9;Which systems depend on this device?</P>
+<P> ¥&#9;What documents refer to this one?</P></DIR>
+</DIR>
+
+<P ALIGN="JUSTIFY">The problems of information loss may be particularly acute at CERN, but in this case (as in certain others), CERN is a model in miniature of the rest of world in a few years time. CERN meets now some problems which the rest of the world will have to face soon. In 10 years, there may be many commercial solutions to the problems above, while today we need something to allow us to continue.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>Linked information systems</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B></FONT><P ALIGN="JUSTIFY"> In providing a system for manipulating this sort of information, the hope would be to allow a pool of information to develop which could grow and evolve with the organisation and the projects it describes. For this to be possible,</P>
+<B><P ALIGN="JUSTIFY">the method of storage must not place its own restraints on the information.</P>
+</B><P ALIGN="JUSTIFY">This is why a "web" of notes with links (like references) between them is far more useful than a fixed hierarchical system. When describing a complex system, many people resort to diagrams with circles and arrows. Circles and arrows leave one free to describe the interrelationships between things in a way that tables, for example, do not. The system we need is like a diagram of circles and arrows, where circles and arrows can stand for anything. </P>
+<P ALIGN="JUSTIFY">We can call the circles nodes, and the arrows links. Suppose each node is like a small note, summary article, or comment. I'm not over concerned here with whether it has text or graphics or both. Ideally, it represents or describes one particular person or object. Examples of nodes can be</P><DIR>
+<DIR>
+
+<P> ¥&#9;People</P>
+<P> ¥&#9;Software modules</P>
+<P> ¥&#9;Groups of people</P>
+<P> ¥&#9;Projects</P>
+<P> ¥&#9;Concepts</P>
+<P> ¥&#9;Documents</P>
+<P> ¥&#9;Types of hardware</P>
+<P> ¥&#9;Specific hardware objects</P></DIR>
+</DIR>
+
+<P ALIGN="JUSTIFY">The arrows which links circle A to circle B can mean, for example, that A...</P><DIR>
+<DIR>
+
+<P> ¥&#9;depends on B</P>
+<P> ¥&#9;is part of B</P>
+<P> ¥&#9;made B</P>
+<P> ¥&#9;refers to B</P>
+<P> ¥&#9;uses B</P>
+<P> ¥&#9;is an example of B</P></DIR>
+</DIR>
+
+<P ALIGN="JUSTIFY">These circles and arrows, nodes and links, have different significance in various sorts of conventional diagrams:</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<TABLE BORDER CELLSPACING=1 CELLPADDING=5 WIDTH=648>
+<TR><TD WIDTH="15%" VALIGN="TOP">&nbsp;</TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Diagram</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Nodes are</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Arrows mean</FONT></TD>
+</TR>
+<TR><TD WIDTH="15%" VALIGN="TOP">&nbsp;</TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Family tree</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">People</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">"Is parent of"</FONT></TD>
+</TR>
+<TR><TD WIDTH="15%" VALIGN="TOP">&nbsp;</TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Dataflow diagram</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Software modules</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">"Passes data to"</FONT></TD>
+</TR>
+<TR><TD WIDTH="15%" VALIGN="TOP">&nbsp;</TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Dependency</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Module</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">"Depends on"</FONT></TD>
+</TR>
+<TR><TD WIDTH="15%" VALIGN="TOP">&nbsp;</TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">PERT chart</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Tasks</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">"Must be done before"</FONT></TD>
+</TR>
+<TR><TD WIDTH="15%" VALIGN="TOP">&nbsp;</TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">Organisational chart</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">People</FONT></TD>
+<TD WIDTH="28%" VALIGN="TOP">
+<FONT SIZE=2><P ALIGN="JUSTIFY">"Reports to"</FONT></TD>
+</TR>
+</TABLE>
+
+<FONT SIZE=2><P ALIGN="JUSTIFY"></P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</FONT><P ALIGN="JUSTIFY">The system must allow any sort of information to be entered. Another person must be able to find the information, sometimes without knowing what he is looking for. </P>
+<P ALIGN="JUSTIFY">In practice, it is useful for the system to be aware of the generic types of the links between items (dependences, for example), and the types of nodes (people, things, documents..) without imposing any limitations.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">The problem with trees</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Many systems are organised hierarchically. The CERNDOC documentation system is an example, as is the Unix file system, and the VMS/HELP system. A tree has the practical advantage of giving every node a unique name. However, it does not allow the system to model the real world. For example, in a hierarchical HELP system such as VMS/HELP, one often gets to a leaf on a tree such as</P>
+<FONT FACE="Courier"><P ALIGN="JUSTIFY">HELP COMPILER SOURCE_FORMAT PRAGMAS DEFAULTS</P>
+</FONT><P ALIGN="JUSTIFY">only to find a reference to another leaf: "Please see</P>
+<FONT FACE="Courier"><P ALIGN="JUSTIFY">HELP COMPILER COMMAND OPTIONS DEFAULTS PRAGMAS"</P>
+</FONT><P ALIGN="JUSTIFY">and it is necessary to leave the system and re-enter it. What was needed was a link from one node to another, because in this case <I>the information was not naturally organised into a tree.</P>
+</I><P ALIGN="JUSTIFY">Another example of a tree-structured system is the uucp News system (try 'rn' under Unix). This is a hierarchical system of discussions ("newsgroups") each containing articles contributed by many people. It is a very useful method of pooling expertise, but suffers from the inflexibility of a tree. Typically, a discussion under one newsgroup will develop into a different topic, at which point it ought to be in a different part of the tree. (See Fig 1). </P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<FONT FACE="Courier" SIZE=2><P>From mcvax!uunet!pyrdc!pyrnj!rutgers!bellcore!geppetto!duncan Thu Mar...<BR>
+Article 93 of alt.hypertext:<BR>
+Path: cernvax!mcvax!uunet!pyrdc!pyrnj!rutgers!bellcore!geppetto!duncan<BR>
+&gt;From: duncan@geppetto.ctt.bellcore.com (Scott Duncan)<BR>
+Newsgroups: alt.hypertext<BR>
+Subject: Re: Threat to free information networks<BR>
+Message-ID: &lt;14646@bellcore.bellcore.com&gt;<BR>
+Date: 10 Mar 89 21:00:44 GMT<BR>
+References: &lt;1784.2416BB47@isishq.FIDONET.ORG&gt; &lt;3437@uhccux.uhcc...<BR>
+Sender: news@bellcore.bellcore.com<BR>
+Reply-To: duncan@ctt.bellcore.com (Scott Duncan)<BR>
+Organization: Computer Technology Transfer, Bellcore<BR>
+Lines: 18<BR>
+<BR>
+Doug Thompson has written what I felt was a thoughtful article on<BR>
+censorship -- my acceptance or rejection of its points is not<BR>
+particularly germane to this posting, however. <BR>
+<BR>
+In reply Greg Lee has somewhat tersely objected.<BR>
+<BR>
+My question (and reason for this posting) is to ask where we might<BR>
+logically take this subject for more discussion.  Somehow alt.hypertext<BR>
+does not seem to be the proper place. <BR>
+<BR>
+Would people feel it appropriate to move to alt.individualism or even<BR>
+one of the soc groups.  I am not so much concerned with the specific<BR>
+issue of censorship of rec.humor.funny, but the views presented in<BR>
+Greg's article. <BR>
+<BR>
+Speaking only for myself, of course, I am...<BR>
+Scott P. Duncan (duncan@ctt.bellcore.com OR ...!bellcore!ctt!duncan)<BR>
+                (Bellcore, 444 Hoes Lane  RRC 1H-210, Piscataway, NJ...)<BR>
+                (201-699-3910 (w)   201-463-3683 (h))<BR>
+</P><DIR>
+<DIR>
+<DIR>
+
+</FONT><I><FONT SIZE=2><P ALIGN="JUSTIFY">Fig 1.&#9;An article in the UUCP News scheme.</P>
+<P ALIGN="JUSTIFY">&#9;The Subject field allows notes on the same topic to be linked together within a "newsgroup". The name of the newsgroup (alt.hypertext) is a hierarchical name. This particular note is expresses a problem with the strict tree structure of the scheme: this discussion is related to several areas. Note that the "References", "From" and "Subject" fields can all be used to generate links.</P>
+</I></FONT><B><P ALIGN="JUSTIFY">The problem with keywords</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Keywords are a common method of accessing data for which one does not have the exact coordinates. The usual problem with keywords, however, is that two people never chose the same keywords. The keywords then become useful only to people who already know the application well.</P>
+<P ALIGN="JUSTIFY">Practical keyword systems (such as that of VAX/NOTES for example) require keywords to be registered. This is already a step in the right direction. </P>
+<P ALIGN="JUSTIFY">A linked system takes this to the next logical step. Keywords can be nodes which stand for a concept. A keyword node is then no different from any other node. One can link documents, etc., to keywords. One can then find keywords by finding any node to which they are related. In this way, documents on similar topics are indirectly linked, through their key concepts. </P>
+<P ALIGN="JUSTIFY">A keyword search then becomes a search starting from a small number of named nodes, and finding nodes which are close to all of them.</P>
+<P ALIGN="CENTER"></P>
+<P ALIGN="JUSTIFY">It was for these reasons that I first made a small linked information system, not realising that a term had already been coined for the idea: &Ograve;hypertext&Oacute;.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>A solution: Hypertext</P><DIR>
+
+</FONT><P ALIGN="JUSTIFY">Personal Experience with Hypertext</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">In 1980, I wrote a program for keeping track of software with which I was involved in the PS control system. Called <I>Enquire</I>, it allowed one to store snippets of information, and to link related pieces together in any way. To find information, one progressed via the links from one sheet to another, rather like in the old computer game "adventure". I used this for my personal record of people and modules. It was similar to the application <I>Hypercard</I> produced more recently by Apple for the Macintosh. A difference was that <I>Enquire</I>, although lacking the fancy graphics, ran on a multiuser system, and allowed many people to access the same data.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT FACE="Courier" SIZE=2><P>Documentation of the RPC project                       (concept)<BR>
+</B><BR>
+<BR>
+   Most of the documentation is available on VMS, with the two<BR>
+   principle manuals being stored in the CERNDOC system.<BR>
+<BR>
+    1) includes: The VAX/NOTES conference VXCERN::RPC                       <BR>
+    2) includes: Test and Example suite                                     <BR>
+    3) includes: RPC BUG LISTS                                              <BR>
+    4) includes: RPC System: Implementation Guide                           <BR>
+       Information for maintenance, porting, etc.<BR>
+    5) includes: Suggested Development Strategy for RPC Applications  <BR>
+    6) includes: "Notes on RPC", Draft 1, 20 feb 86                         <BR>
+    7) includes: "Notes on Proposed RPC Development" 18 Feb 86              <BR>
+    8) includes: RPC User Manual                                            <BR>
+       How to build and run a distributed system.                           <BR>
+    9) includes: Draft Specifications and Implementation Notes              <BR>
+   10) includes: The RPC HELP facility                                      <BR>
+   11) describes: THE REMOTE PROCEDURE CALL PROJECT in DD/OC                <BR>
+                                                                            <BR>
+                                                                            <BR>
+                                                                            <BR>
+                                                                            <BR>
+                                                                           <BR>
+ </FONT><FONT FACE="Chicago" SIZE=2>Help  Display  Select  Back  Quit Mark  Goto_mark  Link  Add  Edit</FONT><FONT FACE="Courier" SIZE=2><BR>
+</P><DIR>
+<DIR>
+<DIR>
+
+</FONT><I><FONT SIZE=2><P ALIGN="JUSTIFY">Fig 2.&#9;A screen in an  Enquire scheme.</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</I></FONT><P ALIGN="JUSTIFY">This example is basically a list, so the list of links is more important than the text on the node itself. Note that each link has a type ("includes" for example) and may also have comment associated with it. (The bottom line is a menu bar.)</P>
+<P ALIGN="JUSTIFY">Soon after my re-arrival at CERN in the DD division, I found that the environment was similar to that in PS, and I missed <I>Enquire</I>. I therefore produced a version for the VMS, and have used it to keep track of projects, people, groups, experiments, software modules and hardware devices with which I have worked. I have found it personally very useful. I have made no effort to make it suitable for general consumption, but have found that a few people have successfully used it to browse through the projects and find out all sorts of things of their own accord.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Hot spots</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY"> Meanwhile, several programs have been made exploring these ideas, both commercially and academically.  Most of them use "hot spots" in documents, like icons, or highlighted phrases, as sensitive areas. touching a hot spot with a mouse brings up the relevant information, or expands the text on the screen to include it. Imagine, then, the references in this document, all being associated with the network address of the thing to which they referred, so that while reading this document you could skip to them with a click of the mouse.</P>
+<P ALIGN="JUSTIFY">"Hypertext" is a term coined in the 1950s by Ted Nelson [...], which has become popular for these systems, although it is used to embrace two different ideas. One idea (which is relevant to this problem) is the concept:</P>
+<P ALIGN="JUSTIFY">&Ograve;Hypertext&Oacute;:   Human-readable information linked together in an unconstrained way.</P>
+<P ALIGN="JUSTIFY">The other idea, which is independent and largely a question of technology and time, is of multimedia documents which include graphics, speech and video. I will not discuss this latter aspect further here, although I will use the word "Hypermedia" to indicate that one is not bound to text. </P>
+<P ALIGN="JUSTIFY">It has been difficult to assess the effect of a large hypermedia system on an organisation, often because these systems never had seriously large-scale use. For this reason, we require large amounts of existing information should be accessible using any new information management system.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>CERN Requirements</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B></FONT><P ALIGN="JUSTIFY">To be a practical system in the CERN environment, there are a number of clear practical requirements.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Remote access across networks.</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P>&#9;CERN is distributed, and access from remote machines is essential.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Heterogeneity</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P>&#9;Access is required to the same data from different types of system (VM/CMS, Macintosh, VAX/VMS, Unix)</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Non-Centralisation</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P>&#9;Information systems start small and grow. They also start isolated and then merge. A new system must allow existing systems to be linked together without requiring any central control or coordination.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Access to existing data</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P>&#9;If we provide access to existing databases as though they were in hypertext form, the system will get off the ground quicker. This is discussed further below.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Private links</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P>&#9;One must be able to add one's own private links to and from public information. One must also be able to annotate links, as well as nodes, privately.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Bells and Whistles</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P>&#9;Storage of ASCII text, and display on 24x80 screens, is in the short term sufficient, and essential. Addition of graphics would be an optional extra with very much less penetration for the moment. </P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Data analysis</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">An intriguing possibility, given a large hypertext database with typed links, is that it allows some degree of automatic analysis. It is possible to search, for example, for anomalies such as undocumented software or divisions which contain no people. It is possible to generate lists of people or devices for other purposes, such as mailing lists of people to be informed of changes. </P>
+<P ALIGN="JUSTIFY">It is also possible to look at the topology of an organisation or a project, and draw conclusions about how it should be managed, and how it could evolve. This is particularly useful when the database becomes very large, and groups of projects, for example, so interwoven as to make it difficult to see the wood for the trees. </P>
+<P ALIGN="JUSTIFY">In a complex place like CERN, it's not always obvious how to divide people into groups. Imagine making a large three-dimensional model, with people represented by little spheres, and strings between people who have something in common at work.</P>
+<P ALIGN="JUSTIFY">Now imagine picking up the structure and shaking it, until you make some sense of the tangle: perhaps, you see tightly knit groups in some places, and in some places weak areas of communication spanned by only a few people. Perhaps a linked information system will allow us to see the real structure of the organisation in which we work.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Live links</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">The data to which a link (or a hot spot) refers may be very static, or it may be temporary.  In many cases at CERN information about the state of systems is changing all the time. Hypertext allows documents to be linked into "live" data so that every time the link is followed, the information is retrieved. If one sacrifices portability, it is possible so make following a link fire up a special application, so that diagnostic programs, for example, could be linked directly into the maintenance guide.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Non requirements</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Discussions on Hypertext have sometimes tackled the problem of copyright enforcement and data security. These are of secondary importance at CERN, where information exchange is still more important than secrecy. Authorisation and accounting systems for hypertext could conceivably be designed which are very sophisticated, but they are not proposed here.</P>
+<P ALIGN="JUSTIFY"> In cases where reference must be made to data which is in fact protected, existing file protection systems should be sufficient.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>Specific Applications</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B></FONT><P ALIGN="JUSTIFY">The following are three examples of specific places in which the proposed system would be immediately useful. There are many others. </P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Development Project Documentation.</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">The Remote procedure Call project has a skeleton description using <I>Enquire</I>. Although limited, it is very useful for recording who did what, where they are, what documents exist, etc. Also, one can keep track of users, and can easily append any extra little bits of information which come to hand and have nowhere else to be put. Cross-links to other projects, and to databases which contain information on people and documents would be very useful, and save duplication of information.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Document retrieval.</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">The CERNDOC system provides the mechanics of storing and printing documents. A linked system would allow one to browse through concepts, documents, systems and authors, also allowing references between documents to be stored. (Once a document had been found, the existing machinery could be invoked to print it or display it).</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">The "Personal Skills Inventory".</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Personal skills and experience are just the sort of thing which need hypertext flexibility. People can be linked to projects they have worked on, which in turn can be linked to particular machines, programming languages, etc.</P>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>The State of the Art in Hypermedia</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B></FONT><P ALIGN="JUSTIFY">An increasing amount of work is being done into hypermedia research at universities and commercial research labs, and some commercial systems have resulted. There have been two conferences, Hypertext&nbsp;'87 and '88, and in Washington DC, the National Institute of Standards and Technology (NST) hosted a workshop on standardisation in hypertext, a followup of which will occur during  1990.</P>
+<P ALIGN="JUSTIFY">The <I>Communications of the ACM</I> special issue on Hypertext contains many references to hypertext papers.  A bibliography on hypertext is given in [NIST90], and a uucp newsgroup <FONT FACE="Courier">alt.hypertext</FONT> exists.  I do not, therefore, give a list here.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Browsing techniques</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Much of the academic research is into the human interface side of browsing through a complex information space.  Problems addressed are those of making navigation easy, and avoiding a feeling of being "lost in hyperspace". Whilst the results of the research are interesting, many users at CERN will be accessing the system using primitive terminals, and so advanced window styles are not so important for us now.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Interconnection or publication?</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Most systems available today use a single database. This is accessed by many users by using a distributed file system. There are few products which take Ted Nelson's idea of a wide "docuverse" literally by allowing links between nodes in different databases. In order to do this, some standardisation would be necessary. However, at the standardisation workshop, the emphasis was on standardisation of the format for exchangeable media, nor for networking. This is prompted by the strong push toward publishing of hypermedia information, for example on optical disk.   There seems to be a general consensus about the abstract data model which a hypertext system should use.</P>
+<P ALIGN="JUSTIFY">Many systems have been put together with little or no regard for portability, unfortunately. Some others, although published, are proprietary software which is not for external release. However, there are several interesting projects and more are appearing all the time. Digital's "Compound Document Architecture" (CDA) , for example, is a data model which may be extendible into a hypermedia model, and there are rumours that this is a way Digital would like to go.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">Incentives and CALS</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">The US Department of Defence has given a big incentive to hypermedia research by, in effect,  specifying hypermedia documentation for future procurement.  This means that all manuals for parts for defence equipment must be provided in hypermedia form. The acronym CALS stands for &Ograve;Computer-aided Acquisition and Logistic Support).</P>
+<P ALIGN="JUSTIFY">There is also much support from the publishing industry,  and from librarians whose job it is to organise information.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">What will the system look like?</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Let us see what components a hypertext system at CERN must have.</P>
+<P ALIGN="JUSTIFY">The only way in which sufficient flexibility can be incorporated is to separate the information storage software from the information display software, with a well defined interface between them. Given the requirement for network access, it is natural to let this clean interface coincide with the physical division between the user and the remote database machine.</P>
+<P ALIGN="JUSTIFY"> This division also is important in order to allow the heterogeneity which is required at CERN (and would be a boon for the world in general).</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<FONT SIZE=2><P ALIGN="CENTER"><IMG SRC="Image2.gif" WIDTH=546 HEIGHT=436></P><DIR>
+<DIR>
+<DIR>
+
+<I><P ALIGN="JUSTIFY">Fig 2.&#9;A client/server model for a distributed hypertext system.</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</I></FONT><P ALIGN="JUSTIFY"> Therefore, <B>an important phase in the design of the system is to define this interface</B>. After that, the development of various forms of display program and of database server can proceed in parallel. This will have been done well if many different information sources, past, present and future, can be mapped onto the definition, and if many different human interface programs can be written over the years to take advantage of new technology and standards.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>Accessing Existing Data</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</FONT><P ALIGN="JUSTIFY">The system must achieve a critical usefulness early on. </B>Existing hypertext systems have had to justify themselves solely on new data. If, however, there was an existing base of data of personnel, for example, to which new data could be linked, the value of each new piece of data would be greater. </P>
+<P ALIGN="JUSTIFY">What is required is a gateway program which will map an existing structure onto the hypertext model, and allow limited (perhaps read-only) access to it. This takes the form of a hypertext server written to provide existing information in a form matching the standard interface. One would not imagine the server actually generating a hypertext database from and existing one: rather, it would generate a hypertext view of an existing database. </P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<FONT SIZE=2><P ALIGN="CENTER"><IMG SRC="Image3.gif" WIDTH=560 HEIGHT=388></P><DIR>
+<DIR>
+<DIR>
+
+<I><P ALIGN="JUSTIFY">Fig 3.&#9;A hypertext gateway allows existing data to be seen in hypertext form by a hypertext browser.</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</I></FONT><P ALIGN="JUSTIFY">Some examples of systems which could be connected in this way are</P><DIR>
+
+<B><P ALIGN="JUSTIFY">uucp News</B>&#9;This is a Unix electronic conferencing system. A server for uucp news could makes links between notes on the same subject, as well as showing the structure of the conferences.</P>
+<B><P ALIGN="JUSTIFY">VAX/Notes</B>&#9;This is Digital's electronic conferencing system. It has a fairly wide following in FermiLab, but much less in CERN. The topology of a conference is quite restricting.</P>
+<B><P ALIGN="JUSTIFY">CERNDOC</B>&#9;This is a document registration and distribution system running on CERN's VM machine. As well as documents, categories and projects, keywords and authors lend themselves to representation as hypertext nodes.</P>
+<B><P ALIGN="JUSTIFY">File systems</B>&#9;This would allow any file to be linked to from other hypertext documents.</P>
+<P ALIGN="JUSTIFY">T<B>he Telephone Book</B>&#9;Even this could even be viewed as hypertext, with links between people and sections, sections and groups, people and floors of buildings, etc.</P>
+<B><P ALIGN="JUSTIFY">The unix manual</B>&#9;This is a large body of computer-readable text, currently organised in a flat way, but which also contains link information in a standard format ("See also..").</P>
+<B><P ALIGN="JUSTIFY">Databases</B>&#9;A generic tool could perhaps be made to allow any database which uses a commercial DBMS to be displayed as a hypertext view.</P></DIR>
+
+<P ALIGN="JUSTIFY">In some cases, writing these servers would mean unscrambling or obtaining details of the existing protocols and/or file formats. It may not be practical to provide the full functionality of the original system through hypertext. In general, it will be more important to allow read access to the general public: it may be that there is a limited number of people who are providing the information, and that they are content to use the existing facilities. </P>
+<P ALIGN="JUSTIFY">It is sometimes possible to enhance an existing storage system by coding hypertext information in, if one knows that a server will be generating a hypertext representation. In 'news' articles, for example, one could use (in the text) a standard format for a reference to another article. This would be picked out by the hypertext gateway and used to generate a link to that note. This sort of enhancement will allow greater integration between old and new systems. </P>
+<P ALIGN="JUSTIFY">There will always be a large number of information management systems - we get a lot of added usefulness from being able to cross-link them. However, we will lose out if we try to constrain them, as we will exclude systems and hamper the evolution of hypertext in general.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>Conclusion</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B></FONT><P ALIGN="JUSTIFY">We should work toward  a universal linked information system, in which generality and portability are more important than fancy graphics techniques and complex extra facilities. </P>
+<P ALIGN="JUSTIFY">The aim would be to allow a place to be found for any information or reference which one felt was important, and a way of finding it afterwards. The result should be sufficiently attractive to use that it the information contained would grow past a critical threshold, so that the usefulness the scheme would in turn encourage its increased use.</P>
+<P ALIGN="JUSTIFY"> The passing of this threshold accelerated by allowing large existing databases to be linked together and with new ones.</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><P ALIGN="JUSTIFY">A Practical Project</P><DIR>
+<DIR>
+<DIR>
+<DIR>
+
+</B><P ALIGN="JUSTIFY">Here I suggest the practical steps to go to in order to find a real solution at CERN. After a preliminary discussion of the requirements listed above, a survey of what is available from industry is obviously required. At this stage, we will be looking for a systems which are future-proof:</P><DIR>
+<DIR>
+
+<P>¥&#9;portable,  or supported on many platforms,</P>
+<P>¥&#9;Extendible to new data formats.<BR>
+</P></DIR>
+</DIR>
+
+<P ALIGN="JUSTIFY">We may find that with a little adaptation, pars of the system we need can be combined from various sources: for example, a browser from one source with a database from another. </P>
+<P ALIGN="JUSTIFY">I imagine that two people for 6 to 12 months would be sufficient for this phase of the project. </P>
+<P ALIGN="JUSTIFY">A second phase would almost certainly involve some programming in order to set up a real system at CERN on many machines.  An important part of this, discussed below, is the integration of a hypertext system with existing data, so as to provide a universal system, and to achieve critical usefulness at an early stage. </P>
+<P ALIGN="JUSTIFY">(... and yes, this would provide an excellent project with which to try our new object oriented programming techniques!)</P>
+<P ALIGN="JUSTIFY"></P>
+<P ALIGN="JUSTIFY">TBL March 1989, May 1990</P>
+<P ALIGN="JUSTIFY"></P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+
+<B><FONT SIZE=4><P>References</P><DIR>
+<DIR>
+<DIR>
+
+</B></FONT><FONT SIZE=2><P ALIGN="JUSTIFY">[NEL67]&#9;Nelson, T.H. "Getting it out of our system" in <I>Information Retrieval: A Critical Review</I>", G. Schechter, ed. Thomson Books, Washington D.C., 1967, 191-210</P>
+<P ALIGN="JUSTIFY">[SMISH88]&#9;Smish, J.B and Weiss, S.F,"An Overview of Hypertext",in <I>Communications of the ACM, </I> July 1988 Vol 31, No. 7,and other articles in the same special "Hypertext" issue.</P>
+<P ALIGN="JUSTIFY">[CAMP88]&#9;Campbell, B and Goodman, J,"HAM: a general purpose Hypertext Abstract Machine",in <I>Communications of the ACM</I> July 1988 Vol 31, No. 7</P>
+<P ALIGN="JUSTIFY">[ASKCYN88]&#9;Akscyn, R.M, McCracken, D and Yoder E.A,"KMS: A distributed hypermedia system for managing knowledge in originations", in <I>Communications of the ACM ,  </I>July 1988 Vol 31, No. 7</P>
+<P ALIGN="JUSTIFY">[HYP88]&#9;<I>Hypertext on Hypertext, </I>a hypertext version of the special Comms of the ACM edition,  is avialble from the ACM for the Macintosh or PC.<I> </P>
+</I><P ALIGN="JUSTIFY">[RN]&#9;Under unix, type </FONT><FONT FACE="Courier" SIZE=2>man rn</FONT><FONT SIZE=2> to find out about the </FONT><FONT FACE="Courier" SIZE=2>rn</FONT><FONT SIZE=2> command which is used for reading uucp news.</P>
+<P ALIGN="JUSTIFY">[NOTES]&#9;Under VMS, type </FONT><FONT FACE="Courier" SIZE=2>HELP NOTES</FONT><FONT SIZE=2> to find out about the </FONT><FONT FACE="Courier" SIZE=2>VAX/NOTES</FONT><FONT SIZE=2> system</P>
+<P ALIGN="JUSTIFY">[CERNDOC]&#9;On CERNVM, type </FONT><FONT FACE="Courier" SIZE=2>FIND DOCFIND</FONT><FONT SIZE=2> for infrmation about how to access the </FONT><FONT FACE="Courier" SIZE=2>CERNDOC</FONT><FONT SIZE=2> programs.</P>
+<P ALIGN="JUSTIFY">[NIST90]&#9;J. Moline et. al. (ed.) <I>Proceedings of the Hypertext Standardisation Workshop January 16-18, 1990</I>, National Institute of Standards and Technology, pub. U.S. Dept. of Commerce</P>
+</FONT><P ALIGN="JUSTIFY"></P>
+<P ALIGN="JUSTIFY">&nbsp;</P></DIR>
+</DIR>
+</DIR>
+</DIR>
+</DIR>
+</BODY>
+</HTML>

@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "jsx-a11y", "unicorn", "oxc", "import"],
+  "env": { "browser": true, "es2024": true },
+  "categories": { "correctness": "error", "suspicious": "warn", "perf": "warn" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-key": "error",
+    "react/no-array-index-key": "off",
+    // React Compiler diagnostics: the app doesn't use the compiler
+    "react/incompatible-library": "off",
+    "react/preserve-manual-memoization": "off",
+    // TanStack Table's cell renderers are functions by design
+    "react/no-unstable-nested-components": "off",
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/click-events-have-key-events": "warn",
+    "jsx-a11y/no-static-element-interactions": "warn",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "import/no-unassigned-import": "off",
+    "oxc/no-map-spread": "off",
+    // The mock's console handle and the screenshot script's CSP log
+    "no-underscore-dangle": ["warn", { "allow": ["__niMock", "__csp"] }],
+    "no-shadow": "off",
+    "no-await-in-loop": "off"
+  },
+  "ignorePatterns": ["dist", "node_modules"]
+}

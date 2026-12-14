@@ -1,0 +1,25 @@
+{
+  "name": "ni-netview",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Litecoin, live: a mirror's own Litecoin node, mempool and index as a public page and a small JSON API with live updates.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "ni-netview": "./bin/ni-netview.js"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node bin/ni-netview.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ni-protocol": "file:../protocol"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

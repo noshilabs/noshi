@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#000000">
+<title>80 Columns</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  pre { display: inline-block; margin: 0; color: #dcd8c6; font: 16px/1.15 ui-monospace, Menlo, Consolas, monospace; cursor: default; user-select: none; }
+</style>
+</head>
+<body>
+<pre id="screen"></pre>
+<script>
+// 80 COLUMNS, by Carriage Return: a demo with no pixels of its own. Eighty characters across, ten kinds of
+// character from blank to @, and three effects worked out for every cell, every frame: a plasma, a torus turning
+// in the light, and a tunnel. This page doesn't use the graphics runtime, or the GPU, at all.
+
+(function () {
+  var COLS = 80, RAMP = ' .:-=+*#%@', EVERY = 10, NAMES = ['PLASMA', 'TORUS', 'TUNNEL'];
+  var screen = document.getElementById('screen'), still = !!(window.ni && window.ni.still);
+  var rows = 0, high = 0, light = null, deep = null, before = 0, fps = 60;
+
+  /** The size of character that puts eighty across the window, and how many rows that leaves. */
+  function fit() {
+    screen.style.fontSize = '100px';
+    screen.textContent = 'MMMMMMMMMM';
+    var wide = screen.getBoundingClientRect().width / 1000;
+    var size = Math.floor(innerWidth / (COLS * wide) * 50) / 50;
+    screen.style.fontSize = size + 'px';
+    rows = Math.max(8, Math.floor(innerHeight / (size * 1.15)));
+    high = rows - 1;
+    light = new Float32Array(COLS * high);
+    deep = new Float32Array(COLS * high);
+  }
+
+  function plasma(x, y, t) {
+    var v = Math.sin(x * 0.11 + t) + Math.sin(y * 0.21 - t * 1.3) + Math.sin((x + y * 2) * 0.07 + t * 0.7) +
+      Math.sin(Math.hypot(x - 40 - 22 * Math.sin(t * 0.5), (y - high / 2) * 2 - 8 * Math.cos(t * 0.8)) * 0.17 - t * 2);
+    return (v + 4) / 8;
+  }
+  function tunnel(x, y, t) {
+    // a character is twice as tall as it's wide
+    var dx = (x - COLS / 2 + 14 * Math.sin(t * 0.6)) / (COLS / 2), dy = (y - high / 2 + 4 * Math.cos(t * 0.45)) / (COLS / 4);
+    var r = Math.hypot(dx, dy) + 0.001;
+    var check = (Math.floor(0.7 / r + t * 2.2) + Math.floor(Math.atan2(dy, dx) / Math.PI * 6 + t * 0.7 + 100)) % 2;
+    return Math.min(1, r * 1.5) * (check ? 1 : 0.3);
+  }
+  /** The torus, into `light`: points all over it, the nearest one to the eye kept for each cell. */
+  function torus(t) {
+    light.fill(0);
+    deep.fill(0);
+    var cA = Math.cos(t * 0.9), sA = Math.sin(t * 0.9), cB = Math.cos(t * 0.5), sB = Math.sin(t * 0.5);
+    for (var th = 0; th < 6.2832; th += 0.07) {
+      var ct = Math.cos(th), st = Math.sin(th);
+      for (var ph = 0; ph < 6.2832; ph += 0.022) {
+        var cp = Math.cos(ph), sp = Math.sin(ph), ring = 2.2 + 0.8 * ct, up = 0.8 * st;
+        // turned about x, then about y; the same turns for the way the surface faces
+        var y1 = ring * sp * cA - up * sA, z1 = ring * sp * sA + up * cA, x2 = ring * cp * cB + z1 * sB, z2 = z1 * cB - ring * cp * sB;
+        var ny = ct * sp * cA - st * sA, nz1 = ct * sp * sA + st * cA, nz = nz1 * cB - ct * cp * sB;
+        var near = 1 / (z2 + 6.5);
+        var col = Math.round(COLS / 2 + 46 * near * x2), row = Math.round(high / 2 - 23 * near * y1);
+        if (col < 0 || col >= COLS || row < 0 || row >= high) continue;
+        var at = row * COLS + col;
+        if (near > deep[at]) { deep[at] = near; light[at] = Math.max(0.12, 0.72 * ny - 0.7 * nz); }
+      }
+    }
+  }
+  function value(effect, x, y, t) {
+    return effect === 0 ? plasma(x, y, t) : effect === 1 ? light[y * COLS + x] : tunnel(x, y, t);
+  }
+
+  function draw(now) {
+    var t = still ? 13 : now / 1000, effect = Math.floor(t / EVERY) % 3, into = t % EVERY;
+    if (now - before > 0) fps += (1000 / (now - before) - fps) * 0.05;
+    before = now;
+    // the last second of each effect, the next one comes up through it
+    var mix = Math.max(0, into - (EVERY - 1)), other = (effect + 1) % 3;
+    if (effect === 1 || (mix && other === 1)) torus(t);
+    var out = '';
+    for (var y = 0; y < high; y++) {
+      for (var x = 0; x < COLS; x++) {
+        var v = value(effect, x, y, t);
+        if (mix) v += (value(other, x, y, t) - v) * mix;
+        out += RAMP[Math.max(0, Math.min(9, Math.floor(v * 10)))];
+      }
+      out += '\n';
+    }
+    var left = ' 80 COLUMNS BY CARRIAGE RETURN', right = NAMES[effect] + '  ' + COLS + 'X' + rows + '  ' + Math.round(fps) + ' FRAMES A SECOND ';
+    screen.textContent = out + left + new Array(Math.max(1, COLS - left.length - right.length + 1)).join(' ') + right;
+    if (!still) requestAnimationFrame(draw);
+  }
+
+  fit();
+  addEventListener('resize', fit);
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# The ord fork's `ordinals` crate (a path dependency of ni-core) needs this compiler.
+[toolchain]
+channel = "1.95"
+components = ["clippy", "rustfmt"]

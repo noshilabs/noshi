@@ -1,0 +1,126 @@
+{
+  "n": 22,
+  "slug": "under-construction",
+  "title": "Under Construction",
+  "kind": "era",
+  "membership": "open",
+  "day1": true,
+  "description": "Sites built the 1996 way: tables, GIFs, MIDI, hit counters.",
+  "about": "Pages built the way they were in 1996, on purpose: tables, tiled backgrounds, animated GIFs, MIDI, a counter, and a sign that says it is never finished.",
+  "echo": "Today's old-web rings keep the style alive: The Old Net, for sites that work in old browsers, had 234 members in late 2026.",
+  "sources": [
+    {
+      "label": "Ray Thomas's webring list, 2026",
+      "url": "https://brisray.com/web/webring-list.htm"
+    }
+  ],
+  "keywords": "old web, 1996, tables, gifs, midi",
+  "inscriptions": [
+    {
+      "step": "open",
+      "what": "the ring: a ring op with no members, a child of the directory",
+      "file": "under-construction/ring.json",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "directory",
+      "bytes": 64,
+      "body": "{\"p\":\"ni\",\"op\":\"ring\",\"title\":\"Under Construction\",\"members\":[]}",
+      "command": "noshi ring create \"Under Construction\" --parent <directory> --dry-run"
+    },
+    {
+      "step": "root",
+      "what": "the home site's root: noshi's router page, with the site's Dublin Core metadata",
+      "file": "crates/ni-core/assets/router.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29306,
+      "metadata": {
+        "description": "Sites built the 1996 way: tables, GIFs, MIDI, hit counters.",
+        "title": "Under Construction webring",
+        "type": "site"
+      },
+      "metadataBytes": 118,
+      "command": "noshi site publish out/under-construction --ring <ring> -m \"Ring home\" --description \"Sites built the 1996 way: tables, GIFs, MIDI, hit counters.\" --dry-run"
+    },
+    {
+      "step": "commit",
+      "what": "the home's first version: a commit op, child of the root, listing the ring",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "root",
+      "bytes": 152,
+      "op": {
+        "p": "ni",
+        "op": "commit",
+        "tree": {
+          "index.html": "i1"
+        },
+        "message": "Ring home",
+        "rings": [
+          "<ring>"
+        ]
+      },
+      "command": "(the same publish)"
+    },
+    {
+      "step": "page",
+      "what": "the home page, inscription 1 of the version's reveal",
+      "file": "under-construction/index.html",
+      "filled": "out/under-construction/index.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5934,
+      "templateBytes": 5553,
+      "tokens": [
+        "ring",
+        "kit:under-construction.svg",
+        "kit:button-hand-coded.svg",
+        "kit:button-best-viewed.svg",
+        "kit:button-webring.svg"
+      ],
+      "command": "(the same publish)"
+    },
+    {
+      "step": "member",
+      "what": "the keeper's first update: a ring op, child of the ring, naming the home as its first member",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "ring",
+      "bytes": 132,
+      "op": {
+        "p": "ni",
+        "op": "ring",
+        "title": "Under Construction",
+        "members": [
+          "<home root>"
+        ]
+      },
+      "command": "noshi ring keep <ring> --dry-run"
+    }
+  ],
+  "plans": {
+    "open": {
+      "commit": 154,
+      "reveal": 270,
+      "vbytes": 424,
+      "outputs": 1
+    },
+    "root": {
+      "commit": 154,
+      "reveal": 7545,
+      "vbytes": 7699,
+      "outputs": 1
+    },
+    "version": {
+      "commit": 154,
+      "reveal": 1795,
+      "vbytes": 1949,
+      "outputs": 1
+    },
+    "member": {
+      "commit": 154,
+      "reveal": 287,
+      "vbytes": 441,
+      "outputs": 1
+    }
+  },
+  "bytes": 35706
+}

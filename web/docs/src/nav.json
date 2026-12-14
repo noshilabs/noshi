@@ -1,0 +1,9 @@
+[
+  { "group": "Start here", "pages": ["welcome", "install", "networks", "the-window"] },
+  { "group": "The basics", "pages": ["litecoin", "inscriptions", "names", "sites", "fees"] },
+  { "group": "Browsing", "pages": ["find", "webrings", "files", "page-info"] },
+  { "group": "Your wallet", "pages": ["wallet", "send-receive", "coins", "tokens", "activity", "safety"] },
+  { "group": "Making things", "pages": ["claim-a-name", "new-site", "publish", "inscribe", "guestbooks"] },
+  { "group": "Agents and the terminal", "pages": ["agents", "approvals", "terminal"] },
+  { "group": "Reference", "pages": ["shortcuts", "glossary", "faq", "privacy"] }
+]

@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Museum: the home page of noshi's Museum webring, a site that lists the ring and that the ring lists first. Its ring id and the launch kit's pictures are filled in as it is inscribed. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Museum webring</title><meta name="description" content="Old plates, scans, films and histories, with their sources."><meta name="keywords" content="museum, history, scans, plates, archives"><link rel="icon" href="data:,">
+<style>[hidden]{display:none!important}code{overflow-wrap:anywhere}kbd{font:.92em ui-monospace,Menlo,monospace;white-space:nowrap}img{max-width:100%;height:auto}
+html{background:#5d6b62;color:#2a2620;font:16px/1.6 Baskerville,"Baskerville Old Face","Hoefler Text",Georgia,serif}
+body{margin:0;padding:60px 4vw 64px}
+.wall{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:46px 54px;max-width:1100px;margin:0 auto;align-items:start}
+.placard{background:#f4efe2;padding:48px 50px;box-shadow:0 2px 0 #b7ae95,0 20px 40px #0005;border-top:10px solid #9a7b3c}
+.k{font-variant:small-caps;letter-spacing:.18em;color:#7a5f2a;margin:0}
+h1{margin:6px 0 18px;font-weight:400;font-size:clamp(44px,6vw,78px);line-height:1}
+.labels{display:grid;gap:22px;margin-top:40px}
+.lab{background:#efe9da;padding:18px 22px;font-size:14.5px;box-shadow:0 10px 20px #0004}
+.lab b{display:block;font:600 11px Helvetica,Arial,sans-serif;letter-spacing:.2em;color:#7a5f2a;margin-bottom:6px}
+.coll{grid-column:1/-1;background:#f4efe2;padding:30px 40px;border-left:10px solid #9a7b3c}
+.coll h2{margin:0 0 12px;font-weight:400;font-variant:small-caps;letter-spacing:.14em;font-size:20px;color:#7a5f2a}
+#members{list-style:none;counter-reset:acc;columns:2 280px;padding:0;margin:0}#members li{counter-increment:acc;padding:6px 0;break-inside:avoid}
+#members li::before{content:"Acc. " counter(acc,decimal-leading-zero) "  ";font:12px ui-monospace,Menlo,monospace;color:#7a5f2a}
+code{display:block;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#fff9;padding:7px;margin:6px 0}
+a{color:#6b3f12}#ringnav a{margin-right:14px}
+.foot{max-width:1100px;margin:18px auto 0;font-size:12px;color:#dfe5df;display:flex;gap:12px;align-items:center}
+@media(max-width:820px){.wall{grid-template-columns:1fr}.placard{padding:34px 24px}.labels{margin-top:0}.coll{padding:24px}}</style></head>
+<body>
+<div class="wall">
+<section class="placard"><p class="k">Gallery of The New Internet</p><h1>Museum</h1><p style="font-size:19px">Old plates, scans, films and histories, with their sources.</p><p>Old plates, scans, films and histories, each with its source: where it came from and where to see the whole of it.</p></section>
+<div class="labels">
+<div class="lab"><b>CAT. 1 &middot; ACQUISITIONS</b>In noshi, open the ring’s page and choose <b>Join…</b>: it opens Publish with the ring ticked. <code>noshi ring join {{ring}} --site mysite</code><small><i>mysite</i> is your site’s folder or name. Only a small version is inscribed, your files as they are, and your other rings stay.</small></div>
+<div class="lab"><b>CAT. 2 &middot; CURATION</b>The ring is open: its keeper adds every site that lists it.</div>
+<div class="lab"><b>CAT. 3 &middot; PROVENANCE</b>Chronos, a webring for history first listed in March 2026, had 42 members by the end of that year. <small><a href="https://brisray.com/web/webring-list.htm">Ray Thomas's webring list, 2026</a></small></div>
+</div>
+<section class="coll"><h2>The collection: the sites in the ring</h2><ol id="members" data-ring="{{ring}}"><li>The keeper’s list of sites shows here, read from the chain.</li></ol><p id="ringnav" hidden><a href="/ni/ring/{{ring}}/random">Random site</a> <a href="/ni/ring/{{ring}}/list">Every site</a></p><p style="margin:16px 0 0"><img src="/content/{{kit:button-webring.svg}}" width="88" height="31" alt="Webring member"></p></section>
+</div>
+<div class="foot">A tribute to GeoCities and today’s ringmasters. noshi is not affiliated with or endorsed by Yahoo, GeoCities, Neocities or any webring service.</div>
+<script>(async()=>{const l=document.getElementById('members'),r=l.dataset.ring;if(!/^[0-9a-f]{64}i\d+$/.test(r))return
+const g=async u=>{const x=await fetch(u);if(!x.ok)throw x.status;return x.json()};let s,m=0
+try{s=(await g('/ni/api/ring/'+r)).members.map(e=>[e.title||e.name||e.site,'/ni/'+(e.name||e.site)+'/',e.site]);m=1}catch{try{
+let i=[],p=0,c,k;do{c=await g('/r/children/'+r+'/'+p++);i=i.concat(c.ids)}while(c.more&&p<20)
+for(const d of[...i.reverse(),r]){const o=await g('/content/'+d).catch(()=>0);if(o&&o.p=='ni'&&o.op=='ring'&&Array.isArray(o.members)){k=o.members;break}}
+s=k.map(e=>/i\d+$/.test(e)?['site '+e.slice(0,8),'/content/'+e,e]:[e,0,e])}catch{return}}
+l.textContent='';for(const[t,h,id]of s){const li=document.createElement('li'),a=document.createElement(h?'a':'span');if(h)a.href=h
+a.textContent=t;li.append(a);if(location.href.includes(id))li.append(' (this page)');l.append(li)}
+if(!s.length)l.innerHTML='<li>No sites yet: yours can be the first.</li>';if(m)document.getElementById('ringnav').hidden=false})()</script>
+</body></html>

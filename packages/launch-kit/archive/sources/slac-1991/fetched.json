@@ -1,0 +1,62 @@
+{
+ "job": "slac-1991",
+ "fetched": "2026-12-09T06:38:14+00:00",
+ "files": [
+  {
+   "path": "FIND/default.html",
+   "url": "http://slacvm.slac.stanford.edu/FIND/default.html",
+   "bytes": 347,
+   "sha256": "79493cd85c5a1b8eec08b85ae2d13fd26561aa09becdff93387d3f213db20294",
+   "type": "text/html",
+   "memento": "Fri, 06 Dec 1991 00:00:00 GMT"
+  },
+  {
+   "path": "FIND/binlist.html",
+   "url": "http://slacvm.slac.stanford.edu/FIND/binlist.html",
+   "bytes": 319,
+   "sha256": "d8c4a6cc5c69d6a021849491f155d2f812b8979440d6c2fd6818dfd6c06126bb",
+   "type": "text/html",
+   "memento": "Fri, 06 Dec 1991 00:00:00 GMT"
+  },
+  {
+   "path": "FIND/hep.html",
+   "url": "http://slacvm.slac.stanford.edu/FIND/hep.html",
+   "bytes": 312,
+   "sha256": "cd6919f864ea87c299f2ac0b6312611b08fa920453be7ff9ed2b70ba53e41345",
+   "type": "text/html",
+   "memento": "Mon, 09 Mar 1992 00:00:00 GMT"
+  },
+  {
+   "path": "FIND/hep.help",
+   "url": "http://slacvm.slac.stanford.edu/FIND/hep.help",
+   "bytes": 1019,
+   "sha256": "749bcd49e42eef95a15fb40c907661594568d6ec67f7afcc9668b9d4eeb6f2cb",
+   "type": "text/plain",
+   "memento": "Fri, 06 Mar 1992 00:00:00 GMT"
+  },
+  {
+   "path": "FIND/spires.html",
+   "url": "http://slacvm.slac.stanford.edu/FIND/spires.html",
+   "bytes": 319,
+   "sha256": "826b447247370f5626a609ad8ed7bea21e56a76574d57143aafa2adeda4c7948",
+   "type": "text/html",
+   "memento": "Mon, 09 Dec 1991 00:00:00 GMT"
+  },
+  {
+   "path": "FIND/spires.index",
+   "url": "http://slacvm.slac.stanford.edu/FIND/spires.index",
+   "bytes": 199,
+   "sha256": "6c107db155bc47dd5fbb69183ee40204da54f3d10561c205eacdf090f362fe3a",
+   "type": "text/plain",
+   "memento": "Thu, 12 Dec 1991 00:00:00 GMT"
+  },
+  {
+   "path": "FIND/binlist.index",
+   "url": "http://slacvm.slac.stanford.edu/FIND/binlist.index",
+   "bytes": 648,
+   "sha256": "36d02c54020c08dfeda609ecfb9aad854736a11363b3489826493560c92e223d",
+   "type": "text/plain",
+   "memento": "Fri, 06 Dec 1991 00:00:00 GMT"
+  }
+ ]
+}

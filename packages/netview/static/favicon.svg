@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<!-- ni-netview: a Litecoin coin, on a 16 px grid -->
+<circle cx="8" cy="8" r="7.5" fill="#345D9D" stroke="#000"/>
+<path d="M6.5 3.5v7h5" fill="none" stroke="#fff" stroke-width="2"/>
+<path d="M4 8.5l5-2" stroke="#fff" stroke-width="1.5"/>
+</svg>

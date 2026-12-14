@@ -1,0 +1,20 @@
+/* Deep space and a silver box: a fan page from the turn of the millennium. */
+body {
+  margin: 20px;
+  background-color: #000022;
+  background-image: radial-gradient(#ffffff 1px, transparent 1px), radial-gradient(#9999ff 1px, transparent 1px);
+  background-position: 0 0, 13px 17px;
+  background-size: 31px 31px, 47px 47px;
+  color: #ffffcc;
+  font-family: "Times New Roman", Times, serif;
+}
+h1 { color: #cc99ff; text-align: center; letter-spacing: 2px; }
+h2 { color: #cc99ff; }
+a { color: #66ffff; }
+a:visited { color: #ff99ff; }
+.box { margin: 16px auto; padding: 12px 16px; background: #c0c0c0; color: #000000; border: 4px outset #ffffff; }
+.box h2 { color: #330066; }
+.box a { color: #0000ee; }
+.box a:visited { color: #551a8b; }
+.foot { text-align: center; }
+.webring { background: #000080; border: 2px outset #c0c0c0; }

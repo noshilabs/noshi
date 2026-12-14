@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 34"><title>Hit counter</title>
+<!-- Hit counter look-alike: seven odometer drums roll up to 0008128. For another number set each drum to the digit times -26px (a 0 is -260px). -->
+<style>.hcd{transform:translateY(var(--y));animation:hcd 2s cubic-bezier(.2,.7,.3,1) backwards}.hcd:nth-of-type(2n){animation-duration:2.7s}.hcd:nth-of-type(3n){animation-duration:3.3s}@keyframes hcd{from{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><text id="hcc" x="0 0 0 0 0 0 0 0 0 0 0" y="24 50 76 102 128 154 180 206 232 258 284" font-family="Courier New,monospace" font-weight="bold" font-size="21" fill="#f2f2f2" text-anchor="middle">01234567890</text>
+<linearGradient id="hcg" x2="0" y2="1"><stop offset="0" stop-opacity=".85"/><stop offset=".35" stop-opacity="0"/><stop offset=".65" stop-opacity="0"/><stop offset="1" stop-opacity=".85"/></linearGradient>
+<clipPath id="hck"><path d="M3 4h18v26H3zm19 0h18v26H22zm19 0h18v26H41zm19 0h18v26H60zm19 0h18v26H79zm19 0h18v26H98zm19 0h18v26h-18z"/></clipPath></defs>
+<rect x="1" y="1" width="134" height="32" rx="3" fill="#0a0a0a" stroke="#9aa0a6" stroke-width="2"/>
+<g clip-path="url(#hck)"><rect width="136" height="34" fill="#262626"/>
+<use class="hcd" href="#hcc" x="12" style="--y:-260px"/><use class="hcd" href="#hcc" x="31" style="--y:-260px"/><use class="hcd" href="#hcc" x="50" style="--y:-260px"/><use class="hcd" href="#hcc" x="69" style="--y:-208px"/><use class="hcd" href="#hcc" x="88" style="--y:-26px"/><use class="hcd" href="#hcc" x="107" style="--y:-52px"/><use class="hcd" href="#hcc" x="126" style="--y:-208px"/>
+<rect y="4" width="136" height="26" fill="url(#hcg)"/></g>
+</svg>

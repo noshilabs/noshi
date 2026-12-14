@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 14"><title>Divider: chrome bar</title>
+<!-- Divider bar: a riveted silver rod with a glint that runs along it now and then. -->
+<style>.dcs{animation:dcs 4s ease-in-out infinite}@keyframes dcs{0%{transform:translateX(-60px)}60%,to{transform:translateX(460px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="dcg" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".45" stop-color="#a6a9aa"/><stop offset=".55" stop-color="#787d84"/><stop offset="1" stop-color="#dadee3"/></linearGradient><linearGradient id="dch"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="dcc"><rect x="2" y="2" width="396" height="10" rx="5"/></clipPath></defs>
+<rect x="1.5" y="1.5" width="397" height="11" rx="5.5" fill="url(#dcg)" stroke="#565b62"/>
+<g clip-path="url(#dcc)"><path class="dcs" d="M0 0h30L18 14h-30z" fill="url(#dch)"/></g>
+<g fill="#565b62" stroke="#eef1f4" stroke-width=".8"><circle cx="11" cy="7" r="2.4"/><circle cx="389" cy="7" r="2.4"/></g>
+</svg>

@@ -1,0 +1,15 @@
+<!doctype html><!-- Webring bar: prev / random / next / list for any ring. Open it as webring.html?ring=ID&from=SITE, or copy the div into a page and set the links by hand. -->
+<meta charset="utf-8"><title>Webring</title><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html{height:100%}body{margin:0;min-height:100%;display:flex;align-items:center;justify-content:center;background:#000033;font:clamp(10px,3vw,22px)/1.5 Verdana,Arial,sans-serif}
+.wr{background:#000080;color:#fff;border:3px outset #c0c0c0;padding:.5em 1em;margin:8px;text-align:center}.wr b{color:#ff6}
+.wr a{color:#6ff;font-weight:bold;text-decoration:none;padding:0 .3em;white-space:nowrap}.wr a:hover{color:#fff;text-decoration:underline}
+.wr i{display:inline-block;width:.7em;height:.7em;border:.16em dotted #ff6;border-radius:50%;vertical-align:-.1em;animation:wr 3s linear infinite}
+@keyframes wr{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<div class="wr"><i></i> This site is a member of the <b id="ring">RING</b> webring <i></i><br>
+[ <a id="prev" href="#" target="_top">&lt;&lt; Prev</a> | <a id="random" href="#" target="_top">Random</a> | <a id="next" href="#" target="_top">Next &gt;&gt;</a> | <a id="list" href="#" target="_top">List</a> ]</div>
+<script>
+// Ring routes on The New Internet: /ni/ring/<ring>/<prev|random|next|list>?from=<site>
+(function(){var q=new URLSearchParams(location.search),r=q.get('ring')||'RING',f=q.get('from');
+document.getElementById('ring').textContent=r;
+['prev','random','next','list'].forEach(function(k){document.getElementById(k).href='/ni/ring/'+encodeURIComponent(r)+'/'+k+(f&&k!='list'?'?from='+encodeURIComponent(f):'')})})()
+</script>

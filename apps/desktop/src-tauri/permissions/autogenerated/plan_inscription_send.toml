@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-inscription-send"
+description = "Enables the plan_inscription_send command without any pre-configured scope."
+commands.allow = ["plan_inscription_send"]
+
+[[permission]]
+identifier = "deny-plan-inscription-send"
+description = "Denies the plan_inscription_send command without any pre-configured scope."
+commands.deny = ["plan_inscription_send"]

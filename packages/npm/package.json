@@ -1,0 +1,24 @@
+{
+  "name": "noshi-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Installs noshi, the browser for The New Internet: the app and the noshi command line (also called ni) on macOS, Linux and Windows. `npx noshi-app` runs the same checked installer as the curl and irm lines.",
+  "license": "MIT",
+  "bin": {
+    "noshi-app": "bin/install.js",
+    "noshi": "bin/noshi.js",
+    "ni": "bin/noshi.js"
+  },
+  "files": [
+    "bin/",
+    "install.sh",
+    "install.ps1"
+  ],
+  "scripts": {
+    "prepack": "cp ../skill/kit/install.sh ../skill/kit/install.ps1 ."
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "type": "module"
+}

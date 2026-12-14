@@ -1,0 +1,1063 @@
+/* crash-ui — noshi's look. There is no dark or light: the shell sets the page's palette on .cr (color.ts: --c-bg, the
+   page's own color; --c-fg and --c-dim, text that reads on it at AA; --c-line, 3:1 outlines; --c-menu and its own
+   text, for menus; --c-press, what is pointed at in one), and everything here is drawn in those. Nothing has a line
+   drawn round it: a surface is lifted by a shadow and a hairline of light along its top edge (--cr-lift), and what is
+   pointed at in a menu goes darker, never lighter. The focus ring is the text's color, never a hue that might vanish.
+   Names start with cr- so the desktop interface's stylesheets (loaded first, for the dialogs it lends) never meet
+   them. */
+
+:root {
+  --cr-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --cr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --cr-bar: 28px;
+  --cr-ring: 34px;
+  --cr-radius: 10px;
+}
+/* what lifts a surface off the page, and the faintest line that still divides two parts of one */
+.cr {
+  --cr-lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 32px var(--c-shadow), 0 1px 3px var(--c-shadow);
+  --cr-hair: color-mix(in srgb, var(--c-fg) 11%, transparent);
+}
+
+html, body, #root { height: 100%; margin: 0; background: #000; }
+body { overflow: hidden; }
+
+.cr {
+  position: fixed; inset: 0; background: var(--c-bg); color: var(--c-fg);
+  font: 13px/1.35 var(--cr-font); -webkit-font-smoothing: antialiased;
+  transition: background-color 300ms var(--cr-ease), color 300ms var(--cr-ease);
+}
+:root .cr :focus-visible { outline: 2px solid var(--c-fg); outline-offset: -2px; }
+/* a menu shows where it is by its highlight, as an OS's does: no ring around the list or the item as well */
+:root .cr :is(.cr-menu__list, .cr-menu__item, .cr-create__item):focus-visible { outline: 0; }
+.cr-dim { color: var(--c-dim); }
+.cr-splash { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+.cr-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; }
+.cr-kbd { font: 11px var(--cr-font); color: var(--c-dim); padding: 1px 5px; border-radius: 5px; background: var(--cr-hair); }
+
+/* ------------------------------------------------------------- the bar */
+
+.cr-bar {
+  position: absolute; z-index: 40; top: 0; left: 0; right: 0; height: var(--cr-bar);
+  /* where you are sits in the middle while the two sides fit either side of it, and moves over rather than write over
+     the menus when they don't (a 1280-pixel window with a site open) */
+  display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(200px, auto) minmax(max-content, 1fr);
+  align-items: center; gap: 8px; padding: 0 6px;
+  background: var(--c-bg); color: var(--c-fg); user-select: none; -webkit-user-select: none;
+  transition: transform 180ms var(--cr-ease), background-color 300ms var(--cr-ease), color 300ms var(--cr-ease);
+}
+.cr--full .cr-bar { transform: translateY(-100%); box-shadow: 0 1px 0 var(--c-line); }
+.cr--full .cr-bar.is-shown { transform: none; }
+.cr-bar--traffic { padding-left: 76px; }
+.cr-bar__left { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.cr-bar__nav { display: flex; margin-right: 4px; }
+.cr-bar__right { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+
+.cr-tool {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; min-width: 24px; padding: 0 5px; border: 0; border-radius: 5px;
+  background: transparent; color: inherit; font: inherit; cursor: default; justify-content: center;
+}
+.cr-tool:hover:not(:disabled), .cr-tool.is-on { background: var(--c-hover); }
+.cr-tool:disabled { opacity: 0.4; }
+/* the window's own buttons, at the bar's far right on every system: minimize, maximize, close (red under the pointer,
+   as the systems that put it there have it). The bar's height, and flush with the window's edge. */
+.cr-win { display: flex; align-self: stretch; margin: 0 -6px 0 8px; }
+.cr-win__b { display: grid; place-items: center; width: 38px; height: var(--cr-bar); padding: 0; border: 0; background: transparent; color: inherit; cursor: default; }
+.cr-win__b:hover { background: var(--c-hover); }
+.cr-win__b--close:hover { background: #e81123; color: #fff; }
+.cr-win__b:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+/* the bar's buttons: a picture each, and its name where the system's menu bar leaves the room (a Mac) */
+.cr-apps { display: flex; align-items: center; gap: 1px; margin-left: 6px; padding-left: 7px; box-shadow: inset 1px 0 0 var(--cr-hair); }
+.cr-app { height: 22px; padding: 0 6px; }
+.cr-app span { display: none; }
+.cr-apps--named .cr-app span { display: inline; }
+.cr-app[aria-current="page"] { background: var(--c-hover); }
+@media (max-width: 1180px) {
+  .cr-apps--named .cr-app span { display: none; }
+  /* a narrower window: where you are takes what the two sides leave it, and is never written over them */
+  .cr-bar { grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; }
+  .cr-menu__title { padding: 0 6px; }
+}
+@media (max-width: 1060px) {
+  /* tuck secondary text menus before they crowd Go anywhere or clip the brand on narrow web windows */
+  .cr-menu__title:not(.cr-menu__title--app) { display: none; }
+}
+/* the tools that open beside the page, in one menu after the places (create.tsx), and the balance that is the wallet */
+.cr-create { position: relative; }
+.cr-create__title { gap: 5px; }
+.cr-create__title span { display: inline; }
+.cr-create__chev { opacity: 0.5; }
+/* slim, as the bar is: one line a tool, in the menus' own look (below) */
+.cr-create__list { min-width: 150px; }
+.cr-create__item { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border-radius: 5px; outline: 0; white-space: nowrap; cursor: default; }
+.cr-create__item > svg { flex: none; opacity: 0.7; }
+.cr-create__item > span { flex: 1; }
+.cr-create__item.is-on { background: var(--c-press); }
+.cr-create__item.is-on > svg { opacity: 1; }
+.cr-balance { display: inline-flex; align-items: center; gap: 6px; }
+.cr-balance__account { opacity: .7; max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-status { padding: 0 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cr-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: cr-blink 1s ease-in-out infinite; }
+@keyframes cr-blink { 50% { opacity: 0.25; } }
+
+/* where you are, in the middle, as an OS puts a window's title */
+.cr-where { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; overflow: hidden; }
+.cr-where__field {
+  display: flex; align-items: center; gap: 8px; min-width: 0; max-width: min(560px, 100%); height: 22px; padding: 0 10px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; cursor: text; white-space: nowrap; overflow: hidden;
+}
+.cr-where__field:hover { background: var(--c-hover); }
+.cr-where__field b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-where__field > .cr-dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-where__mixed { flex: none; padding: 1px 6px; border-radius: 4px; background: var(--c-fg); color: var(--c-bg); font: 600 11px var(--cr-font); white-space: nowrap; }
+.cr-where__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* an inscription on Bitcoin, not this chain: said next to its id, quieter than a warning */
+.cr-where__chain { flex: none; padding: 1px 6px; border-radius: 4px; background: var(--c-hover); font: 600 11px var(--cr-font); white-space: nowrap; }
+
+/* ------------------------------------------------------------- menus
+
+   One family: the bar's menus, Create, Go Anywhere, the action center and its toasts. A surface a little apart from
+   the page's color, lifted (--cr-lift), with no line round it; the item pointed at, or held by the keys, is darker. */
+
+.cr-menubar { display: flex; align-items: center; }
+.cr-menu { position: relative; }
+.cr-menu__title { height: 22px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; cursor: default; }
+.cr-menu__title--app { font-weight: 700; }
+.cr-menu__title:hover, .cr-menu__title.is-open { background: var(--c-hover); }
+.cr-menu__list {
+  position: absolute; z-index: 80; top: 26px; left: 0; min-width: 210px; margin: 0; padding: 4px;
+  background: var(--c-menu); color: var(--c-menu-fg); border-radius: 8px; box-shadow: var(--cr-lift);
+  animation: cr-menu 90ms ease-out;
+}
+@keyframes cr-menu { from { opacity: 0; transform: translateY(-2px); } }
+.cr-menu__item { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 4px; border-radius: 5px; white-space: nowrap; outline: 0; }
+.cr-menu__item.is-on { background: var(--c-press); }
+.cr-menu__item[aria-disabled] { color: var(--c-menu-dim); }
+.cr-menu__check { width: 14px; text-align: center; }
+.cr-menu__label { flex: 1; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+.cr-menu__keys { margin-left: 24px; font: inherit; color: var(--c-menu-dim); }
+.cr-menu__sep { height: 1px; margin: 4px 8px; border: 0; background: var(--cr-hair); }
+.cr-menu__heading { padding: 6px 10px 2px 24px; font-size: 11px; font-weight: 600; color: var(--c-menu-dim); }
+
+/* ------------------------------------------------------------- the page */
+
+/* the stage is the page's color (the one before, while the next loads), so loading is never a white flash */
+.cr-stage { position: absolute; top: var(--cr-bar); left: 0; right: 0; bottom: 0; background: var(--c-bg); color: var(--c-fg); transition: right 220ms var(--cr-ease), top 180ms var(--cr-ease), background-color 300ms var(--cr-ease); }
+.cr--full .cr-stage { top: 0; }
+/* a page arrives out of the stage's color: its first, unpainted moment is not shown */
+/* the page area's layers (viewport.tsx): the page that goes (two frames, covered), over it the page on screen, and
+   over both the next one, unseen until it has drawn */
+.cr-layer { position: absolute; inset: 0; }
+.cr-layer--on { z-index: 1; background: var(--c-bg); }
+.cr-layer--next { z-index: 2; }
+/* something is coming, and is taking a while: a line along the top, and the page before dimmed under it, so it reads
+   as going, not as stuck. Both stay unseen for the first 400 ms, so a page that comes quickly (most do) shows neither. */
+.cr-progress { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; pointer-events: none; opacity: 0; animation: cr-late 240ms 400ms var(--cr-ease) forwards; }
+@keyframes cr-late { to { opacity: 1; } }
+.cr-progress::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: var(--c-fg); opacity: 0.85; animation: cr-seek 1100ms var(--cr-ease) infinite alternate; }
+.cr-layer--on[inert] { animation: cr-leaving 240ms 400ms var(--cr-ease) forwards; }
+@keyframes cr-leaving { to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .cr-layer--on[inert] { animation-duration: 1ms; } }
+/* what a page that couldn't load says, on the stage's color rather than over the page before */
+.cr-center--said { background: var(--c-bg); padding: 0 24px; text-align: center; }
+/* an app that isn't there (appframe.tsx): what happened, in noshi's words, and the way to try again */
+.cr-appoff__in { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 420px; }
+.cr-appoff h2 { margin: 0; font: 400 24px/1.15 var(--serif); color: var(--c-fg); }
+.cr-appoff p { margin: 0; font: 13px/1.5 var(--cr-font); }
+.cr-appoff .cr-btn { flex: none; height: 30px; margin-top: 4px; padding: 0 14px; border-radius: 0; }
+/* while it tries again, what noshi said stays over the frame that is still hidden under it */
+.cr-framebox > .cr-appoff { visibility: visible; z-index: 1; }
+/* a page is shown when it has drawn (arrive.ts): its frame is there but unseen until then, over the stage's color */
+/* hidden outright until then; when it has drawn it takes the place of the page before it, whole, in one frame */
+.cr-framebox { position: absolute; inset: 0; visibility: hidden; }
+.cr-framebox.is-in { visibility: visible; }
+.cr-frame, .cr-framebox > .browse__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.cr-loading { width: 200px; height: 2px; border-radius: 2px; background: var(--c-line); overflow: hidden; }
+.cr-loading span { display: block; height: 100%; background: var(--c-fg); transition: width 200ms; }
+.cr-loading__some { width: 30%; animation: cr-seek 900ms var(--cr-ease) infinite alternate; }
+@keyframes cr-seek { from { transform: translateX(0); } to { transform: translateX(233%); } }
+
+/* Pages that aren't noshi's yet: the desktop interface's, as they are */
+.cr-sheet { position: absolute; inset: 0; overflow: auto; background: var(--face); color: var(--text); }
+
+.cr-edge { position: absolute; z-index: 45; }
+.cr-edge--top { top: 0; left: 0; right: 0; height: 6px; }
+
+/* ------------------------------------------------------------- the webring dock */
+
+/* its own strip under the page, in the bar's color, the dock centered in it: nothing of it lies over the page */
+.cr--ringed .cr-stage { bottom: var(--cr-ring); }
+.cr-ringbar {
+  position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; height: var(--cr-ring);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--c-bg); color: var(--c-fg);
+  transition: right 220ms var(--cr-ease), background-color 300ms var(--cr-ease), color 300ms var(--cr-ease);
+}
+.cr-foot { height: 24px; padding: 0 10px; gap: 6px; border-radius: 999px; }
+.cr-dock {
+  display: flex; align-items: center; gap: 2px; padding: 1px; border-radius: 999px;
+  background: var(--c-menu); color: var(--c-menu-fg);
+}
+.cr-dock .cr-tool { height: 24px; border-radius: 999px; }
+.cr-dock__ring { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 10px; border-radius: 999px; color: inherit; text-decoration: none; }
+.cr-dock__ring:hover { background: var(--c-hover); }
+.cr-dock .cr-dim { color: var(--c-menu-dim); }
+
+/* ------------------------------------------------------------- page info, panels */
+
+.cr-pop {
+  position: absolute; z-index: 60; top: calc(var(--cr-bar) + 6px); left: 50%; width: 520px; max-height: calc(100% - 60px); overflow: auto;
+  transform: translateX(-50%); border-radius: var(--cr-radius); background: var(--face); color: var(--text);
+  box-shadow: var(--cr-lift); animation: cr-menu 120ms ease-out;
+}
+/* one of the app's own screens: a sheet that slides in from the right edge, light on the dark app as the dialogs are,
+   with no bar of its own. Its two buttons hang off its top left corner, outside it. */
+.cr-panel {
+  position: fixed; inset: calc(var(--cr-bar) + 8px) 8px 8px auto; width: max(60%, min(560px, calc(100% - 52px))); height: auto; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; overflow: visible; color: var(--text);
+  border-radius: 12px; background: var(--face); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 24px 70px rgb(0 0 0 / 0.55);
+  animation: cr-slide 220ms var(--cr-ease);
+}
+.cr-panel::backdrop { background: rgb(0 0 0 / 0.4); animation: cr-fade 220ms var(--cr-ease); }
+/* small and square, in the shell's own colors (the menus' surface), as the bar's buttons are */
+.cr-panel__tools { position: absolute; top: 4px; left: -32px; display: flex; flex-direction: column; gap: 4px; }
+.cr-panel__tool {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; cursor: default;
+  background: var(--c-menu); color: var(--c-menu-dim);
+  transition: color 120ms var(--cr-ease), background-color 120ms var(--cr-ease);
+}
+.cr-panel__tool:hover, .cr-panel__tool:focus-visible { color: var(--c-menu-fg); background: color-mix(in srgb, var(--c-menu-fg) 12%, var(--c-menu)); }
+/* the sheet opens with the focus on its close button: a fine line says so, not the heavy ring */
+:root .cr .cr-panel__tool:focus-visible { outline: 1px solid color-mix(in srgb, var(--c-menu-fg) 55%, transparent); outline-offset: 1px; }
+.cr-panel__body { border-radius: 12px; }
+/* in a window of its own the screen is the window's page: under the same slim bar (its name, the window's buttons),
+   edge to edge, with nothing behind it */
+.cr--tool .cr-toasts { display: none; }
+.cr-where__tool { font-weight: 600; }
+.cr-panel--own { position: absolute; inset: 0; width: auto; border-radius: 0; box-shadow: none; animation: none; }
+.cr-panel--own .cr-panel__body { border-radius: 0; }
+/* a screen as the page: it fills the page area under the bar (which stays, and works), square, with a strip at its
+   foot in the bar's own colors that goes between Names, Sites and Inscribe, and at its end the way back to the side
+   and the way out */
+.cr-panel--page { position: absolute; z-index: 3; inset: 0; width: auto; border-radius: 0; box-shadow: none; animation: cr-fade 160ms var(--cr-ease); }
+.cr-panel--page .cr-panel__body { border-radius: 0; }
+.cr-panel__foot {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: center; height: var(--cr-ring);
+  background: var(--c-bg); color: var(--c-fg);
+}
+.cr-panel__tab { height: 24px; padding: 0 10px; gap: 6px; border-radius: 999px; }
+.cr-panel__tab.is-on { background: color-mix(in srgb, var(--c-menu-fg) 14%, transparent); }
+.cr-panel__ends { position: absolute; right: 8px; display: flex; gap: 2px; }
+.cr-pop .pageinfo { width: 100%; }
+@keyframes cr-fade { from { opacity: 0; } }
+@keyframes cr-slide { from { transform: translateX(30px); opacity: 0; } }
+.cr-panel__body { flex: 1; overflow: auto; }
+
+/* ------------------------------------------------------------- go anywhere */
+
+.cr-omnibox {
+  width: min(640px, calc(100% - 32px)); max-width: none; margin: 16vh auto auto; padding: 0; border: 0; border-radius: 12px; overflow: hidden;
+  background: var(--c-menu); color: var(--c-menu-fg); box-shadow: var(--cr-lift), 0 30px 90px var(--c-shadow); font: 13px var(--cr-font);
+}
+.cr-omnibox::backdrop { background: rgb(0 0 0 / 0.25); }
+.cr-omnibox__field { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; box-shadow: 0 1px 0 var(--cr-hair); color: var(--c-menu-dim); }
+:root .cr .cr-omnibox__field input:focus-visible { outline: 0; }
+.cr-omnibox__field input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--c-menu-fg); font: 15px var(--cr-font); }
+.cr-omnibox__field input::placeholder { color: var(--c-menu-dim); }
+.cr-omnibox__rows { margin: 0; padding: 4px; max-height: 50vh; overflow: auto; }
+.cr-omnibox__rows [role='option'] { display: flex; align-items: center; gap: 10px; height: 28px; padding: 0 10px; border-radius: 5px; cursor: default; color: var(--c-menu-fg); }
+.cr-omnibox__rows [role='option'] > svg { flex: none; opacity: 0.7; }
+.cr-omnibox__rows .is-on { background: var(--c-press); }
+.cr-omnibox__rows .is-on > svg { opacity: 1; }
+.cr-omnibox__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-omnibox__detail { margin-left: auto; font-size: 12px; white-space: nowrap; color: var(--c-menu-dim); }
+
+/* ------------------------------------------------------------- buttons in the bar's colors (the app frame's) */
+
+.cr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; height: 28px; border: 0; border-radius: 7px; font: 500 13px var(--cr-font); color: inherit; background: color-mix(in srgb, currentColor 10%, transparent); cursor: default; }
+.cr-btn:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.cr-btn--primary { background: var(--c-menu-fg); color: var(--c-menu); }
+.cr-btn--primary:hover { background: var(--c-menu-fg); opacity: 0.9; }
+.cr-btn--danger { font-weight: 600; }
+
+
+/* ------------------------------------------------------------- the start page */
+
+/* The start page (home.tsx), in noshi's own look. Tarmac black and lamp white, and nothing else of its own: the mark is
+   the brand's n in a white tile, the wheel that turns while something is under way is white, the button that does a
+   thing is white, and what is under the pointer is tinted. The sites' pictures are the rest of the color.
+   Places and sites are named in a serif, as a gazetteer names them; the app speaks in the system's sans. Left-aligned
+   on one grid; surfaces are the text at a few percent, with no outlines; and every corner is square: a button's, a
+   field's, a picture's, a sheet's. (The bar and its menus, which are the window's, keep their small soft ones.) */
+/* the colors and type of noshi's own pages, and of the wallet's sheet that opens over any page */
+.cr-home, .cr-approve, .cr-appoff {
+  --tarmac: #0a0b0d;
+  --lamp: #f3efe6;
+  --fog: color-mix(in srgb, var(--lamp) 64%, transparent);
+  --kerb: color-mix(in srgb, var(--lamp) 7%, transparent);
+  --kerb-on: color-mix(in srgb, var(--lamp) 12%, transparent);
+  --hazard: var(--lamp);
+  --serif: ui-serif, 'New York', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+}
+.cr-home { position: absolute; inset: 0; overflow: auto; background: var(--tarmac); color: var(--lamp); }
+.cr-home .cr-dim { color: var(--fog); }
+.cr-home__inner { max-width: 1240px; margin: 0 auto; padding: 22px 28px 56px; display: flex; flex-direction: column; gap: 26px; }
+
+/* the top row: the mark, the box, and what you can make and hold */
+/* It stays at the top while the page is scrolled under it: the way to go anywhere is always in reach. */
+.cr-home__top {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; min-width: 0;
+  margin: -22px -28px -14px; padding: 22px 28px 14px; background: var(--tarmac);
+}
+.cr-home__mark { display: flex; align-items: center; gap: 9px; margin: 0; font: 700 21px/1 var(--cr-font); letter-spacing: -0.02em; }
+.cr-mark { flex: none; }
+.cr-home__box {
+  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; max-width: 460px; height: 34px; padding: 0 11px; border: 0; border-radius: 0;
+  background: var(--kerb); color: var(--fog); font: 13.5px var(--cr-font); text-align: left; cursor: text; transition: background-color 120ms var(--cr-ease), color 120ms;
+}
+.cr-home__box span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-home__box:hover, .cr-home__box:focus-visible { background: var(--kerb-on); color: var(--lamp); }
+.cr-home__box .cr-kbd { margin-left: auto; border-radius: 0; background: var(--kerb-on); color: var(--fog); }
+.cr-acts { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.cr-act { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px; border: 0; border-radius: 0; background: transparent; color: var(--lamp); font: 500 13.5px var(--cr-font); white-space: nowrap; cursor: default; transition: background-color 120ms var(--cr-ease); }
+.cr-act svg { color: var(--fog); }
+.cr-act:hover, .cr-act:focus-visible { background: var(--kerb); }
+.cr-act:hover svg { color: var(--lamp); }
+
+/* the site on now, and beside it the index of places */
+/* A tuner: the neighborhoods' dial on the left, and on the right the display, which goes over to whatever the dial
+   is left on. Two columns on the same three rows, so that their edges meet: the dial's heading and the dial beside
+   the picture (the dial ends where the picture ends), and under the picture the site's name. */
+.cr-home__main { display: grid; grid-template-columns: 276px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 40px; }
+.cr-now, .cr-hoods { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; min-width: 0; }
+.cr-now > :first-child { grid-row: 1 / span 2; }
+.cr-now__foot { grid-row: 3; }
+.cr-now__shot { display: block; position: relative; aspect-ratio: 16 / 9; border-radius: 0; overflow: hidden; background: var(--kerb); transition: box-shadow 160ms var(--cr-ease); }
+.cr-now__shot:focus-visible { box-shadow: 0 0 0 2px var(--lamp); outline: none; }
+.cr-now__shot--none { display: grid; place-items: center; color: var(--fog); font: 15px var(--cr-font); }
+/* a picture's frame is unseen until its page has drawn: the place it will fill shows, never a white box */
+.cr-pic { position: absolute; inset: 0; display: block; }
+.cr-pic iframe { visibility: hidden; opacity: 0; }
+.cr-pic.is-in iframe { visibility: visible; opacity: 1; transition: opacity 260ms var(--cr-ease); }
+/* the display, when the dial is turned to another site: the picture of the one before stays as it is until the new
+   one's has drawn, which takes its place at once (no fade from nothing, and nothing dimmed, between two) */
+.cr-now__shot .cr-pic.is-in iframe { transition: none; }
+/* the page is drawn at a desktop's width and brought down to fit: it reads as the whole page, not a corner of it */
+.cr-now__site { position: absolute; top: 0; left: 0; width: 166.667%; height: 166.667%; border: 0; transform: scale(0.6); transform-origin: 0 0; }
+.cr-now__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 54px; margin-top: 16px; }
+.cr-now__text { min-width: 0; }
+.cr-now__text h2 { margin: 0; font: 400 25px/1.12 var(--serif); letter-spacing: -0.005em; text-wrap: balance; }
+.cr-now__text .cr-dim { margin: 5px 0 0; font: 13px var(--cr-font); }
+.cr-now__about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.cr-now__id { padding: 0; border: 0; background: none; color: inherit; font: 12px ui-monospace, 'SF Mono', Menlo, monospace; cursor: default; }
+.cr-now__id:hover, .cr-now__id:focus-visible { color: var(--lamp); outline: none; }
+.cr-now__do { display: flex; align-items: center; gap: 8px; flex: none; }
+/* noshi's two buttons, wherever its own pages have something to do: the white one does it, the quiet one is the other
+   way. Slim and nearly square; under the pointer each goes a little darker */
+.cr-now__surf, .cr-now__visit { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border: 0; border-radius: 0; font: 600 13px var(--cr-font); text-decoration: none; cursor: default; transition: background-color 120ms var(--cr-ease); }
+.cr-now__surf { background: var(--kerb-on); color: var(--lamp); }
+.cr-now__surf:hover:not(:disabled) { background: color-mix(in srgb, var(--lamp) 8%, transparent); }
+.cr-now__visit { background: #fff; color: var(--tarmac); }
+.cr-now__visit:hover:not(:disabled) { background: color-mix(in srgb, #fff 84%, #000); }
+
+.cr-home__section h2, .cr-hoods h2 { margin: 0 0 10px; font: 600 13px var(--cr-font); color: var(--fog); }
+/* beside the site on now: its heading, the drum down to the picture's foot, and the line under it */
+.cr-hoods__head { grid-row: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; font: 12.5px var(--cr-font); color: var(--fog); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cr-hoods__head h2 { margin: 0; }
+/* the heading is a link, and looks like the heading it is until it is pointed at */
+.cr-hoods__head a { color: inherit; text-decoration: none; transition: color 120ms var(--cr-ease); }
+.cr-hoods__head a:is(:hover, :focus-visible) { color: var(--lamp); text-decoration: underline; text-underline-offset: 3px; outline: none; }
+.cr-hoods > :is(.cr-drum, .cr-hoods__list, .cr-hoods__none) { grid-row: 2; }
+.cr-hoods__none { display: grid; min-height: 0; }
+.cr-hoods__none > .cr-drum { height: 100%; }
+.cr-hoods__list { display: flex; flex-direction: column; margin: 0 -10px; }
+.cr-hood { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 10px 5px; border-radius: 0; color: var(--lamp); text-decoration: none; transition: background-color 120ms var(--cr-ease), color 120ms var(--cr-ease); }
+.cr-hood__name { font: 400 21px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-hood .cr-dim { font: 12.5px var(--cr-font); font-variant-numeric: tabular-nums; }
+.cr-hood:hover, .cr-hood:focus-visible { background: var(--kerb); }
+/* the neighborhoods on a drum (drum.tsx): rows round a wheel that turns, the one in the middle chosen in its band,
+   the rest smaller and fainter as they turn away, and gone at the top and the foot. No line round it, nor round the
+   band: when the keys are on it, the band is a touch lighter */
+.cr-drum {
+  position: relative; min-height: 240px; margin: 0 -10px; overflow: hidden; perspective: 1400px; touch-action: none; cursor: default;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+}
+:root .cr .cr-drum:focus-visible { outline: 0; }
+.cr-drum__band { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); border-radius: 0; background: var(--kerb); transition: background-color 120ms var(--cr-ease); }
+.cr-drum:focus-visible .cr-drum__band { background: var(--kerb-on); }
+.cr-drum__turn { position: absolute; inset: 0; transform-style: preserve-3d; }
+/* while its list is on its way, each row is the shape of a name, breathing; the names come in over them */
+.cr-drum__ghost { display: block; height: 12px; background: var(--kerb-on); animation: cr-breathe 1.4s ease-in-out infinite; }
+.cr-drum__label, .cr-drum__detail { animation: cr-fade 240ms var(--cr-ease); }
+@keyframes cr-breathe { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .cr-drum__ghost, .cr-drum__label, .cr-drum__detail { animation: none; } }
+.cr-drum__row {
+  position: absolute; left: 0; right: 0; top: 50%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px;
+  color: var(--fog); backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform, opacity;
+}
+.cr-drum__row.is-on { color: var(--lamp); }
+.cr-drum__label { font: 400 21px/1.1 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-drum__detail { flex: none; font: 12.5px var(--cr-font); font-variant-numeric: tabular-nums; }
+
+/* the others, small: the picture is the tile, its name sits under it on the page */
+.cr-home__section { width: 100%; }
+.cr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 22px 16px; }
+.cr-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; text-decoration: none; color: var(--lamp); outline: none; }
+.cr-tile__shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 0; background: var(--kerb); transition: box-shadow 160ms var(--cr-ease); }
+.cr-tile:focus-visible .cr-tile__shot { box-shadow: 0 0 0 2px var(--lamp); }
+.cr-home__section h2 a { color: var(--lamp); text-decoration: none; }
+.cr-home__section h2 a:hover { text-decoration: underline; }
+.cr-tile__said { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; overflow: hidden; text-align: center; font-size: 13px; line-height: 1.3; color: var(--lamp); opacity: 0.5; transition: opacity 260ms var(--cr-ease); }
+.cr-tile__shot:has(.cr-pic.is-in) .cr-tile__said { opacity: 0; }
+.cr-tile__frame { position: absolute; top: 0; left: 0; width: 400%; height: 400%; border: 0; transform: scale(0.25); transform-origin: 0 0; }
+/* a bright page doesn't glare out of a dark screen: a thin shade lies over each small picture until it is pointed
+   at. (A shade, not a filter on the picture: a filter has every picture drawn again as the page scrolls.) */
+.cr-tile__shot::after { content: ""; position: absolute; inset: 0; background: rgb(10 11 13 / 0.2); pointer-events: none; transition: opacity 160ms var(--cr-ease); }
+.cr-tile:hover .cr-tile__shot::after, .cr-tile:focus-visible .cr-tile__shot::after, .cr-tile.is-on .cr-tile__shot::after { opacity: 0; }
+.cr-tile.is-on .cr-tile__text b { text-decoration: underline; text-underline-offset: 3px; }
+.cr-tile__text { display: flex; flex-direction: column; gap: 1px; padding: 0 1px; min-width: 0; }
+.cr-tile__text b { font: 400 16px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-tile__text .cr-dim { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the webrings' own pages (ring.tsx): the trail back, the ring's name, and its sites in order across the page */
+.cr-trail { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; font: 13px var(--cr-font); color: var(--fog); }
+.cr-trail__step { display: inline-flex; align-items: center; gap: 2px; }
+.cr-trail__gap { margin: 0 3px; opacity: 0.6; }
+.cr-trail a { padding: 3px 7px; margin: 0 -3px; border-radius: 0; color: var(--lamp); text-decoration: none; }
+.cr-trail a:hover, .cr-trail a:focus-visible { background: var(--kerb); text-decoration: none; }
+.cr-trail [aria-current='page'] { padding: 3px 4px; }
+.cr-ring .cr-home__inner { gap: 22px; }
+.cr-ring__main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.cr-ring__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.cr-ring__head h1 { margin: 0; font: 400 28px/1.15 var(--serif); letter-spacing: -0.005em; }
+.cr-ring__head p { margin: 6px 0 0; max-width: 62ch; font: 13px/1.5 var(--cr-font); }
+.cr-ring__head p a { color: var(--lamp); }
+.cr-ring__do { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.cr-ring__do .cr-now__visit:disabled { opacity: 0.5; }
+.cr-ring__note { margin: 0; padding: 10px 12px; border-radius: 0; background: var(--kerb); font: 13.5px var(--cr-font); color: var(--lamp); }
+.cr-ring__keeper { padding: 4px 16px 12px; border-radius: 0; background: var(--face); color: var(--text); }
+/* the rows under the display are one row: what doesn't fit on it is left out, never wrapped onto another */
+.cr-tiles--row { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
+.cr-tiles--row > * { min-height: 0; }
+/* a row that scrolls along (home.tsx PageRow): six to a window, the next ones beyond its right edge */
+.cr-tiles--scroll { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 5 * 16px) / 6); overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 8px; }
+.cr-tiles--scroll > .cr-tile { scroll-snap-align: start; }
+.cr-tiles__end { display: grid; place-items: center; width: 40px; color: var(--fog); }
+@media (max-width: 900px) { .cr-tiles--scroll { grid-auto-columns: calc((100% - 2 * 16px) / 3); } }
+@media (max-width: 560px) { .cr-tiles--scroll { grid-auto-columns: 70%; } }
+/* the dial with no webrings yet: its shape, still and faint */
+.cr-hoods__none { opacity: 0.35; pointer-events: none; }
+.cr-tiles--ring { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 20px; }
+/* the network's files (files.tsx): the kinds and a kind's types as two rows of switches, then pictures or lines */
+.cr-files__kinds, .cr-files__types { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-files__kinds { margin-top: 22px; }
+.cr-files__types { margin-top: 10px; }
+/* Litecoin's files or Bitcoin's (files.tsx), under the page's sentence */
+.cr-files .cr-files__chains { margin: 12px 0 0 -9px; }
+.cr-files :is(.cr-files__kinds, .cr-files__types) button {
+  display: inline-flex; align-items: baseline; gap: 7px; padding: 6px 11px; border: 0; border-radius: 0; background: var(--kerb);
+  color: var(--lamp); font: 13.5px var(--cr-font); cursor: default;
+}
+.cr-files .cr-files__types button { padding: 4px 9px; background: transparent; font-size: 12.5px; }
+.cr-files :is(.cr-files__kinds, .cr-files__types) button:is(:hover, :focus-visible) { background: var(--kerb-on); outline: none; }
+.cr-files :is(.cr-files__kinds, .cr-files__types) button[aria-pressed='true'] { background: var(--kerb-on); }
+.cr-files :is(.cr-files__kinds, .cr-files__types) .cr-dim { font-size: 11.5px; }
+.cr-files__list { display: flex; flex-direction: column; margin: 20px 0 0; padding: 0; list-style: none; }
+.cr-files__list--pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+/* a line a file, with no rule between them: the one pointed at is tinted */
+.cr-file { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -10px; padding: 6px 10px; border-radius: 0; transition: background-color 120ms var(--cr-ease); }
+.cr-file:not(.cr-file--pic):hover { background: var(--kerb); }
+/* a name in Names: said as a place is, in the serif */
+.cr-file__name { font: 400 16px/1.2 var(--serif); color: var(--lamp); overflow-wrap: anywhere; }
+.cr-file--name .cr-file__open { text-decoration: none; cursor: pointer; }
+.cr-file--name .cr-file__open:hover .cr-file__name { text-decoration: underline; text-underline-offset: 3px; }
+/* Files › Tokens: a token's name (its symbol first), how much of it exists of the most there can be, its holders */
+.cr-token__name { flex: none; font-weight: 600; letter-spacing: .01em; }
+.cr-token__symbol { margin-right: 6px; color: var(--fog); font-weight: 400; }
+.cr-token__nums { display: flex; gap: 14px; min-width: 0; overflow: hidden; color: var(--lamp); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
+.cr-token .cr-file__open:hover .cr-token__name { text-decoration: underline; text-underline-offset: 3px; }
+.cr-token div.cr-file__open { cursor: default; }
+.cr-token__id { flex: none; font: 12px ui-monospace, monospace; }
+.cr-token__mint {
+  flex: none; padding: 3px 10px; border-radius: 6px; color: var(--lamp); font-size: 12px; text-decoration: none;
+  background: rgb(255 255 255 / 0.06); transition: background 140ms var(--cr-ease);
+}
+.cr-token__mint:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
+@media (max-width: 640px) { .cr-token .cr-file__open { flex-wrap: wrap; row-gap: 2px; } }
+.cr-file__open { display: flex; align-items: baseline; gap: 14px; min-width: 0; padding: 0; border: 0; background: none; color: var(--lamp); font: 13.5px var(--cr-font); text-align: left; cursor: default; outline: none; }
+.cr-file__open:focus-visible .cr-file__type { text-decoration: underline; }
+.cr-file__id { flex: none; padding: 3px 7px; border: 0; border-radius: 0; background: transparent; color: var(--fog); font: 12px ui-monospace, monospace; cursor: default; }
+.cr-file__id:is(:hover, :focus-visible) { background: var(--kerb-on); color: var(--lamp); outline: none; }
+.cr-file__by { color: var(--fog); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-file:not(.cr-file--pic) .cr-file__by:empty { display: none; }
+.cr-file--pic .cr-file__by { min-height: 1.35em; color: var(--lamp); font-size: 13px; }
+.cr-file--pic .cr-dim { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-file--pic { flex-direction: column; align-items: stretch; gap: 4px; margin: 0; padding: 0; }
+.cr-file--pic .cr-file__open { flex-direction: column; align-items: stretch; gap: 3px; }
+.cr-file__pic { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 0; background: var(--kerb); overflow: hidden; color: var(--fog); font-size: 12px; }
+/* the whole picture, whatever its shape */
+.cr-file__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+/* a picture comes in once it has decoded; until then its place sweeps slowly, saying what it is */
+.cr-file__pic.is-in img { opacity: 1; transition: opacity 180ms var(--cr-ease), transform 220ms var(--cr-ease); }
+/* an inscription of code opened as a place (files.tsx CodePlace): the window its code */
+.cr-code { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--page, #111); }
+.cr-code__bar { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; font: 13px var(--cr-font); color: var(--text, #eee); }
+.cr-code__bar b { font-weight: 600; }
+.cr-code__gist { font-weight: 600; }
+.cr-code__fill { flex: 1; }
+.cr-code .editor { flex: 1; min-height: 0; }
+.cr-code__said { padding: 24px 16px; }
+/* a PDF's tile: its first page on a sheet; a page's tile: the page, still; a script's: its first lines */
+.cr-file__pic--doc { background: var(--kerb); }
+.cr-file__sheet { position: absolute; top: 10px; left: 50%; max-width: calc(100% - 20px); height: auto !important; transform: translateX(-50%); background: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45); opacity: 0; }
+.cr-file__pic--doc.is-in .cr-file__sheet { opacity: 1; transition: opacity 180ms var(--cr-ease); }
+.cr-file__pic--page, .cr-file__pic--code { aspect-ratio: 16 / 10; }
+.cr-file__pic--page .cr-pic { position: absolute; inset: 0; }
+.cr-file__pic--code pre { position: absolute; inset: 0; margin: 0; padding: 10px 12px; overflow: hidden; font: 10px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--fog);
+  white-space: pre; text-align: left; -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); }
+/* a video's tile: a frame of it, cover; under the pointer it plays (files.tsx VideoTile) */
+.cr-file__pic--video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; background: #000; }
+.cr-file__pic--video.is-in video { opacity: 1; transition: opacity 180ms var(--cr-ease); }
+.cr-file__len { position: absolute; right: 6px; bottom: 6px; z-index: 1; padding: 2px 6px; font: 600 11px var(--cr-font); font-variant-numeric: tabular-nums; color: var(--lamp);
+  background: rgb(10 11 13 / 0.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cr-file__mark { position: absolute; left: 6px; bottom: 6px; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; color: var(--lamp);
+  background: rgb(10 11 13 / 0.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 140ms var(--cr-ease); }
+.cr-file__mark svg { fill: currentColor; }
+.cr-file__open:hover .cr-file__mark { opacity: 0; }
+/* a sound's row: play it there; a line along the row fills as it plays */
+.cr-file--sound { position: relative; justify-content: flex-start; }
+.cr-file--sound .cr-file__open { flex: 1; }
+.cr-file__play { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 0; background: var(--kerb); color: var(--lamp); cursor: default; }
+.cr-file__play svg { fill: currentColor; }
+.cr-file__play:hover:not(:disabled), .cr-file__play.is-on { background: var(--lamp); color: var(--tarmac, #0a0b0d); }
+.cr-file__play:disabled { opacity: 0.35; }
+.cr-file__play[aria-busy='true'] { animation: cr-breathe 1s ease-in-out infinite alternate; }
+@keyframes cr-breathe { to { opacity: 0.45; } }
+.cr-file__len--row { position: static; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--fog); font-weight: 400; }
+.cr-file__heard { position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--lamp); transform-origin: left center; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cr-file__play[aria-busy='true'] { animation: none; } }
+.cr-file__what { position: relative; z-index: 1; font: 600 10.5px var(--cr-font); letter-spacing: 0.06em; color: var(--fog); opacity: 0.7; }
+.cr-file__pic.is-coming::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.05) 50%, transparent 70%) 0 0 / 250% 100%; animation: cr-sweep 1.6s linear infinite; }
+@keyframes cr-sweep { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+@media (prefers-reduced-motion: reduce) { .cr-file__pic.is-coming::before { animation: none; } }
+/* a picture under the pointer comes forward a little; the keys' place has the page's own ring */
+.cr-file__pic img { transition: transform 220ms var(--cr-ease); }
+.cr-file--pic .cr-file__open:hover .cr-file__pic img { transform: scale(1.04); }
+.cr-file--pic .cr-file__open:focus-visible .cr-file__pic { box-shadow: 0 0 0 2px var(--lamp); }
+.cr-files__more { margin: 22px auto 0; }
+/* the list and, beside it, the scrubber (scrub.tsx), which stays in view as the list goes by */
+.cr-files__body { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 0 18px; align-items: start; }
+.cr-files__month { grid-column: 1 / -1; margin: 22px 0 2px; }
+.cr-files__month:first-child { margin-top: 0; }
+.cr-files__month h2 { margin: 0; font: 600 13px var(--cr-font); color: var(--lamp); }
+.cr-files__end { display: grid; place-items: center; min-height: 64px; font-size: 12px; }
+.cr-files__newest { margin-left: 6px; padding: 0; border: 0; background: none; color: var(--lamp); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cr-scrub { position: sticky; top: 16px; height: calc(100vh - 180px); min-height: 240px; margin-top: 12px; cursor: ns-resize; touch-action: none; user-select: none; outline: none; }
+/* a tick a month, longer for a year; they swell near the pointer while it is pressed (scrub.tsx) */
+.cr-scrub__ticks { position: absolute; inset: 0; }
+.cr-scrub__tick { position: absolute; right: 4px; width: 6px; height: 1px; background: var(--fog); transform-origin: right center; transition: transform 90ms ease-out, opacity 90ms ease-out; }
+.cr-scrub__tick.is-year { width: 12px; background: var(--lamp); }
+.cr-scrub:is(:hover, :focus-visible) .cr-scrub__tick { opacity: 0.6; }
+.cr-scrub__year { position: absolute; right: 22px; transform: translateY(-50%); font: 600 10.5px var(--cr-font); color: var(--fog); font-variant-numeric: tabular-nums; transition: color 120ms; }
+.cr-scrub:is(:hover, .is-aiming) .cr-scrub__year { color: var(--lamp); }
+.cr-scrub__at { position: absolute; right: 0; width: 18px; height: 3px; border-radius: 2px; background: var(--lamp); transform: translateY(-50%); transition: top 160ms cubic-bezier(.2, .8, .2, 1); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.5); }
+.cr-scrub.is-aiming .cr-scrub__at { opacity: 0.3; }
+/* what is said beside the rail: glass, the page showing through */
+.cr-scrub__say, .cr-scrub__note { position: absolute; right: 30px; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+  background: rgb(22 23 26 / 0.72); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); color: var(--lamp); box-shadow: 0 8px 28px rgb(0 0 0 / 0.45); }
+.cr-scrub__say { display: grid; gap: 1px; padding: 9px 14px 10px; text-align: right; }
+.cr-scrub__say b { font: 400 20px/1.1 var(--serif); letter-spacing: -0.01em; }
+.cr-scrub__say span { font: 12px var(--cr-font); color: var(--fog); font-variant-numeric: tabular-nums; }
+.cr-scrub__note { padding: 4px 8px; font: 600 11.5px var(--cr-font); }
+.cr-scrub__at .cr-scrub__note { top: 50%; right: 26px; }
+.cr-scrub__note--hover { color: var(--fog); }
+@media (prefers-reduced-motion: reduce) { .cr-scrub__at, .cr-scrub__tick { transition: none; } }
+@media (max-width: 640px) { .cr-files__body { grid-template-columns: minmax(0, 1fr) 40px; gap: 0 8px; } .cr-scrub__year { display: none; } }
+.cr-help__asks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px 28px; }
+.cr-help h2 { margin: 0 0 6px; font: 600 13px var(--cr-font); color: var(--lamp); }
+.cr-help__asks p { margin: 0; font: 13px/1.5 var(--cr-font); color: var(--fog); }
+.cr-help__asks a, .cr-help__link { color: var(--lamp); }
+.cr-help__link { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; cursor: default; }
+.cr-help__words { scroll-margin-top: 16px; }
+.cr-help__words dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px 28px; }
+.cr-help__words dt { font: 400 16px/1.3 var(--serif); color: var(--lamp); }
+.cr-help__words dd { margin: 2px 0 0; max-width: 60ch; font: 13px/1.5 var(--cr-font); color: var(--fog); }
+.cr-files__sum { margin: 18px 0 0; font: 12.5px var(--cr-font); }
+.cr-files__sum + .cr-files__list { margin-top: 12px; }
+
+/* a file opened over the list (files.tsx, Viewer): itself in the middle, what is known of it under it, centered as
+   ord's own page for an inscription is */
+.cr-view {
+  width: min(880px, calc(100% - 48px)); max-width: none; max-height: calc(100% - 64px); margin: auto; padding: 22px 22px 20px; border: 0;
+  border-radius: 0; overflow: auto; color: var(--lamp); font: 13.5px var(--cr-font); animation: cr-rise 220ms var(--cr-ease);
+}
+/* the sheets that open over a page (a file, a thing for sale, the wallet's own): frosted glass with no line round it,
+   the page dimmed and blurred behind */
+.cr-view, .cr-approve {
+  background: color-mix(in srgb, var(--lamp) 7%, rgb(14 15 18 / 0.8)); backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 30px 80px rgb(0 0 0 / 0.55);
+}
+.cr-view::backdrop, .cr-approve::backdrop { background: rgb(0 0 0 / 0.5); animation: cr-fade 220ms var(--cr-ease); }
+/* a sheet holds the keys when it opens (modal.ts): it is plainly the thing in front, and has no ring round it */
+:root .cr :is(.cr-view, .cr-approve):focus-visible { outline: 0; }
+.cr-view__stage { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
+.cr-view__step { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--lamp); cursor: default; }
+.cr-view__step:is(:hover, :focus-visible):not(:disabled) { background: var(--kerb); outline: none; }
+.cr-view__step:disabled { opacity: 0.25; cursor: default; }
+.cr-view__show { display: grid; place-items: center; min-height: 240px; max-height: 52vh; border-radius: 0; background: var(--kerb); overflow: hidden; }
+.cr-view__show img { max-width: 100%; max-height: 52vh; object-fit: contain; }
+/* a small picture is enlarged pixel for pixel, not smoothed */
+.cr-view__show img.is-small { width: min(100%, 320px); image-rendering: pixelated; }
+.cr-view__show pre { align-self: stretch; justify-self: stretch; max-height: 52vh; margin: 0; padding: 14px 16px; overflow: auto; font: 12px/1.5 ui-monospace, monospace; color: var(--lamp); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cr-view__show p { margin: 0; padding: 0 24px; text-align: center; }
+/* sound and video play where a picture would sit; a page and its code fill the stage */
+.cr-view__show .cr-view__audio { width: min(100% - 48px, 520px); }
+.cr-view__show .cr-view__video { max-width: 100%; max-height: 52vh; background: #000; }
+.cr-view__show .cr-view__page,
+.cr-view__show .cr-view__code { align-self: stretch; justify-self: stretch; width: 100%; height: 52vh; border: 0; background: #fff; }
+.cr-view__show .cr-view__code { display: flex; flex-direction: column; background: var(--kerb); text-align: left; }
+.cr-view__code .editor { flex: 1; min-height: 0; }
+.cr-view__gist { margin: 0; padding: 10px 14px; font: 13px var(--cr-font); color: var(--lamp); text-align: left; }
+.cr-view__gist b { font-weight: 600; }
+/* a PDF in the viewer: its pages one under another, scrolled through */
+.cr-view__show .cr-view__doc { align-self: stretch; justify-self: stretch; width: 100%; height: 52vh; overflow: hidden; }
+.cr-pdf { height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0 24px; }
+.cr-pdf__count { margin: 0; font-size: 12px; }
+.cr-pdf__page { flex: none; background: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / 0.45); }
+.cr-view__as { display: flex; gap: 2px; margin-right: 6px; }
+.cr-view__as button { padding: 6px 12px; border: 0; border-radius: 0; background: transparent; color: var(--fog); font: inherit; font-size: 12px; cursor: pointer; }
+.cr-view__as button:hover { background: var(--kerb); color: var(--lamp); }
+.cr-view__as button[aria-pressed='true'] { background: var(--kerb); color: var(--lamp); }
+.cr-view__facts { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 7px 16px; width: min(100%, 640px); margin: 20px auto 0; }
+.cr-view__facts code { font: 12px ui-monospace, monospace; }
+.cr-view__facts dt { text-align: right; color: var(--fog); }
+.cr-view__facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cr-view__facts dd a { margin-right: 10px; color: var(--lamp); }
+.cr-view__facts .cr-file__id { margin: -3px -7px; text-align: left; overflow-wrap: anywhere; color: var(--lamp); }
+.cr-view__do { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+
+/* ------------------------------------------------------------- the wallet's sheet (approve.tsx) */
+
+.cr-approve {
+  width: min(440px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 48px); margin: auto; padding: 0; border: 0;
+  border-radius: 0; overflow: auto; color: var(--lamp); font: 13.5px/1.45 var(--cr-font);
+  animation: cr-rise 220ms var(--cr-ease);
+}
+@keyframes cr-rise { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+.cr-approve__body { padding: 22px 24px 20px; }
+/* what the sheet says changes in place: each state comes in, it does not jump */
+.cr-approve__state { animation: cr-fade 200ms var(--cr-ease); }
+.cr-approve__from { margin: 0; font-size: 12.5px; color: var(--fog); }
+.cr-approve__where { margin: 2px 0 0; font-size: 11.5px; color: var(--fog); opacity: .75; }
+.cr-approve h2 { margin: 6px 0 0; font: 400 22px/1.2 var(--serif); letter-spacing: -0.005em; overflow-wrap: anywhere; }
+.cr-approve__sum { margin: 18px 0 0; padding: 12px 16px 14px; border-radius: 0; background: rgb(0 0 0 / 0.28); }
+.cr-approve__sum dt { font-size: 12.5px; color: var(--fog); }
+.cr-approve__sum dd { margin: 2px 0 0; font: 600 22px/1.2 var(--cr-font); font-variant-numeric: tabular-nums; }
+.cr-approve__rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 16px 0 0; }
+.cr-approve__rows dt { color: var(--fog); }
+.cr-approve__rows dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cr-approve__said { margin: 16px 0 0; font-size: 13px; color: var(--fog); }
+.cr-approve__real { margin: 16px 0 0; padding: 10px 14px; background: rgb(255 255 255 / 0.08); font-size: 13px; color: var(--lamp); }
+.cr-approve__real b { font-weight: 600; }
+.cr-approve__pass { display: grid; gap: 8px; margin: 18px 0 0; font-size: 13px; color: var(--fog); }
+.cr-approve__pass input { padding: 9px 12px; border: 0; border-radius: 0; background: rgb(0 0 0 / 0.28); color: var(--lamp); font: 14px var(--cr-font); }
+.cr-approve__no { margin: 18px 0 0; padding: 12px 14px; border-radius: 0; background: color-mix(in srgb, #ff8f7a 14%, transparent); color: #ffc2b6; }
+.cr-approve__do { display: flex; gap: 8px; margin-top: 22px; }
+.cr-approve__do > * { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+.cr-approve__do button:disabled { opacity: 0.5; }
+.cr-approve details { margin-top: 18px; font-size: 13px; color: var(--fog); }
+.cr-approve summary { cursor: pointer; }
+.cr-approve details p { margin: 12px 0 0; }
+.cr-approve__steps { display: grid; gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; }
+.cr-approve__steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; color: var(--fog); }
+.cr-approve__steps li:is(.is-done, .is-now) { color: var(--lamp); }
+.cr-approve__steps .cr-wheel { width: 20px; height: 20px; }
+.cr-approve__steps time { color: var(--fog); font-variant-numeric: tabular-nums; }
+.cr-approve__steps small { grid-column: 2 / -1; margin-top: 2px; font-size: 13px; color: var(--fog); }
+@media (prefers-reduced-motion: reduce) {
+  .cr-approve, .cr-approve::backdrop, .cr-approve__state, .cr-view, .cr-view::backdrop { animation: none; }
+}
+
+/* ------------------------------------------------------------- the wheel (wheel.tsx)
+
+   Something is under way: a rim, and on it a lit arc that turns. Done, the rim fills and a tick is drawn in. It
+   is lit in --hazard where a page has one, and in the color of the text where none does (as on a yellow button). */
+.cr-wheel { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.28em; }
+.cr-wheel__rim { stroke: color-mix(in srgb, currentColor 22%, transparent); }
+.cr-wheel.is-todo .cr-wheel__rim { stroke: color-mix(in srgb, currentColor 60%, transparent); stroke-width: 1.6; }
+.cr-wheel__arc {
+  stroke: var(--hazard, currentColor); transform-box: fill-box; transform-origin: center;
+  animation: cr-turn 1s linear infinite; transition: stroke-dasharray 1s linear;
+}
+.cr-wheel.is-done .cr-wheel__rim { fill: var(--hazard, currentColor); stroke: var(--hazard, currentColor); }
+.cr-wheel__tick { stroke: var(--tarmac, #0a0b0d); stroke-dasharray: 12; animation: cr-tick 320ms var(--cr-ease) 80ms backwards; }
+:is(.cr-now__visit, .cr-now__surf) .cr-wheel { width: 16px; height: 16px; }
+.cr-now__visit .cr-wheel__arc { stroke: currentColor; }
+@keyframes cr-turn { to { transform: rotate(360deg); } }
+@keyframes cr-tick { from { stroke-dashoffset: 12; } }
+/* a wheel that stood still would say nothing: it turns slowly instead, and its tick is simply there */
+@media (prefers-reduced-motion: reduce) {
+  .cr-wheel__arc { animation-duration: 4s; transition: none; }
+  .cr-wheel__tick { animation: none; }
+}
+
+.cr-rings { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cr-rings__row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; padding: 16px 0; }
+/* a row that is off the screen isn't drawn at all, pictures and all: a long list scrolls like a short one */
+.cr-rings__row { content-visibility: auto; contain-intrinsic-size: auto 210px; }
+.cr-rings__text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.cr-rings__name { font: 400 20px/1.2 var(--serif); color: var(--lamp); text-decoration: none; }
+.cr-rings__name:hover, .cr-rings__name:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.cr-rings__text .cr-dim { font: 12.5px var(--cr-font); }
+.cr-rings__surf { height: 28px; margin-top: 8px; padding: 0 11px; font-size: 13px; }
+.cr-rings__sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cr-rings__sites .cr-tile__text b { font-size: 14px; }
+
+@media (max-width: 980px) {
+  .cr-rings__row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  /* one column: each part is its own again, one under the other, and the drum has a height of its own */
+  .cr-home__main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 28px; }
+  .cr-now, .cr-hoods { display: block; grid-row: auto; }
+  .cr-drum { height: 320px; }
+  .cr-hoods__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 18px; }
+  .cr-act span { display: none; }
+}
+@media (max-width: 620px) {
+  .cr-home__top { flex-wrap: wrap; }
+  .cr-home__box { order: 3; flex-basis: 100%; max-width: none; }
+  .cr-now__foot { flex-direction: column; align-items: stretch; }
+  .cr-now__text h2 { font-size: 22px; }
+}
+/* a tile, a place and Visit show they are under the pointer by color, not by an underline as well */
+.cr-home :is(.cr-tile, .cr-hood, .cr-now__visit, .cr-now__shot):is(:hover, :focus-visible) { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .cr-home * { transition: none; } }
+
+@media (max-width: 720px) {
+  .cr-bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; }
+  .cr-menu__title:not(.cr-menu__title--app) { display: none; }
+  .cr-create__title span { display: none; }
+  .cr-status span { display: none; }
+  .cr-balance span { display: inline; }
+}
+@media (max-width: 560px) {
+  .cr-bar__nav { display: none; }
+  .cr-balance span { display: none; }
+}
+
+/* ------------------------------------------------------------- web-only welcome modal (webwelcome.tsx) */
+.cr-welcome__backdrop {
+  position: fixed; inset: 0; z-index: 95;
+  display: grid; place-items: center; padding: 20px;
+  background: rgba(6, 7, 10, 0.72);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.cr-welcome {
+  position: relative; margin: 0; border: 0;
+  width: min(490px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+  padding: 24px 26px 22px; border-radius: 16px;
+  background: #141518; color: #f3f3f2;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 32px 72px -18px rgba(0, 0, 0, 0.75);
+  display: flex; flex-direction: column; gap: 16px;
+  font-family: var(--cr-font);
+}
+.cr-welcome__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cr-welcome__badge {
+  font: 500 11px/1 ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.62); letter-spacing: 0.01em;
+  padding: 5px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.07);
+}
+.cr-welcome__close {
+  width: 28px; height: 28px; border: 0; border-radius: 8px;
+  background: transparent; color: rgba(255, 255, 255, 0.6); font-size: 20px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center;
+}
+.cr-welcome__close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.cr-welcome__title { margin: 0; font: 600 24px/1.15 var(--cr-font); letter-spacing: -0.03em; color: #fff; }
+.cr-welcome__lede { margin: -6px 0 0; font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.68); }
+.cr-welcome__list {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.cr-welcome__list li {
+  padding: 11px 13px; border-radius: 10px; background: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.cr-welcome__list strong { font-size: 13px; font-weight: 600; color: #f3f3f2; }
+.cr-welcome__list span { font-size: 12.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.6); }
+.cr-welcome__list code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11.5px; color: rgba(255, 255, 255, 0.85); }
+.cr-welcome__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.cr-welcome__btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 36px; padding: 0 14px; border: 0; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1); color: #f3f3f2;
+  font: 500 13px/1 var(--cr-font); text-decoration: none; cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.cr-welcome__btn:hover { background: rgba(255, 255, 255, 0.16); text-decoration: none; }
+.cr-welcome__btn--primary { background: #fff; color: #111113; font-weight: 600; }
+.cr-welcome__btn--primary:hover { background: #e6e6e4; }
+.cr-welcome__btn--ghost { background: transparent; color: rgba(255, 255, 255, 0.72); margin-left: auto; }
+.cr-welcome__btn--ghost:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.cr-welcome__foot { margin: 0; font-size: 11.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr, .cr-bar, .cr-stage, .cr-menu__list { transition: none; animation: none; }
+}
+
+/* ------------------------------------------------------------- an app, not a document
+
+   noshi's own surfaces are not a page of text: their words aren't swept up by a drag across them, and their links
+   and pictures aren't carried off under the pointer. What is there to be copied says so (an id, an address, the
+   letters of a file); the lent screens and a site's own page are as they were. */
+.cr-home, .cr-ringbar, .cr-ac, .cr-toasts, .cr-omnibox__rows, .cr-appoff { user-select: none; -webkit-user-select: none; }
+.cr-bar :is(a, img), .cr-home :is(a, img), .cr-ringbar a { -webkit-user-drag: none; }
+.cr-view pre, .cr-view__facts dd, .cr-approve__rows dd, .cr-approve__no, .cr-approve__sum dd { user-select: text; -webkit-user-select: text; }
+
+/* ------------------------------------------------------------- scrollbars
+
+   Clear glass in the page's own colors, as the bar is: no track, a slightly rounded thumb in the text's color, faint
+   until it is used. (A site's own scrollbar, inside its frame, is the site's.) */
+.cr, .cr * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-fg) 34%, transparent) transparent; }
+@supports not (scrollbar-color: auto) {
+  .cr ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  .cr ::-webkit-scrollbar-track, .cr ::-webkit-scrollbar-corner { background: transparent; }
+  .cr ::-webkit-scrollbar-thumb { border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; background-color: color-mix(in srgb, var(--c-fg) 34%, transparent); }
+  .cr ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--c-fg) 60%, transparent); }
+}
+
+/* ------------------------------------------------------------- the action center (actions.tsx)
+
+   Quiet and small, as an OS's own list of notifications: rows, not cards. The menus' surface (checked against the
+   page's color); what waits for you has a dot before its name, and nothing else is louder than the text. */
+.cr-ac__button { position: relative; }
+.cr-ac__count { min-width: 14px; height: 14px; padding: 0 4px; border-radius: 999px; background: var(--c-fg); color: var(--c-bg); font: 700 10px/14px var(--cr-font); text-align: center; }
+.cr-ac__away { position: absolute; z-index: 58; inset: 0; padding: 0; border: 0; background: transparent; cursor: default; }
+.cr-ac {
+  position: absolute; z-index: 59; top: calc(var(--cr-bar) + 4px); right: 6px; width: min(320px, calc(100% - 12px)); max-height: calc(100% - var(--cr-bar) - 16px);
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; background: var(--c-menu); color: var(--c-menu-fg);
+  box-shadow: var(--cr-lift); animation: cr-menu 120ms ease-out;
+}
+.cr-ac__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 12px 6px; font: 12px var(--cr-font); }
+.cr-ac__head b { font-weight: 600; font-size: 12px; }
+.cr-ac__head span { color: var(--c-menu-dim); font-size: 11.5px; }
+.cr-ac__head span { margin-right: auto; }
+.cr-ac__clear { padding: 2px 6px; margin: -2px -4px -2px 0; border: 0; border-radius: 5px; background: transparent; color: var(--c-menu-dim); font: 600 11.5px var(--cr-font); cursor: default; }
+.cr-ac__clear:hover { background: var(--c-press); color: var(--c-menu-fg); }
+/* in the list a row's cross shows when the row is pointed at or holds the focus */
+.cr-ac__list .cr-action__x { opacity: 0; }
+.cr-ac__list .cr-action:hover .cr-action__x, .cr-ac__list .cr-action__x:focus-visible { opacity: 1; }
+.cr-ac__none { margin: 0; padding: 2px 12px 12px; font: 12px/1.4 var(--cr-font); color: var(--c-menu-dim); }
+.cr-ac__list { display: flex; flex-direction: column; gap: 1px; padding: 0 4px 4px; overflow: auto; }
+.cr-toasts { position: absolute; z-index: 57; top: calc(var(--cr-bar) + 8px); right: 8px; width: min(310px, calc(100% - 16px)); display: flex; flex-direction: column; gap: 6px; }
+.cr-toasts .cr-action { background: var(--c-menu); box-shadow: var(--cr-lift); animation: cr-toast 200ms var(--cr-ease); }
+@keyframes cr-toast { from { opacity: 0; transform: translateY(-6px); } }
+.cr-action { display: flex; align-items: stretch; border-radius: 6px; color: var(--c-menu-fg); font: 12px/1.35 var(--cr-font); }
+.cr-action__row { display: flex; align-items: flex-start; gap: 9px; flex: 1; min-width: 0; padding: 7px 4px 7px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: default; }
+/* the whole row is one tinted rectangle under the pointer, its cross included: not a pill that stops short of it */
+.cr-action { transition: background-color 120ms var(--cr-ease); }
+.cr-ac__list .cr-action:hover, .cr-ac__list .cr-action:has(:focus-visible) { background: var(--c-press); }
+/* a row shows it holds the focus by its tint, as the menus do: no ring round it, nor round its cross or Clear all */
+:root .cr :is(.cr-action__row, .cr-action__x, .cr-ac__clear, .cr-ac__button):focus-visible { outline: none; }
+.cr-action__icon { flex: none; margin-top: 1px; color: var(--c-menu-dim); }
+.cr-action__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cr-action__text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-action--you .cr-action__text b::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--c-menu-fg); }
+.cr-action__text span { color: var(--c-menu-dim); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.cr-action__go { flex: none; align-self: center; font-weight: 600; font-size: 11.5px; color: var(--c-menu-dim); }
+.cr-action__go { transition: color 120ms var(--cr-ease); }
+.cr-action:hover .cr-action__go, .cr-action--you .cr-action__go { color: var(--c-menu-fg); }
+.cr-action__x { flex: none; align-self: center; display: grid; place-items: center; width: 20px; height: 20px; margin: 0 4px 0 2px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--c-menu-dim); cursor: default; }
+.cr-action__x { transition: opacity 120ms var(--cr-ease), color 120ms var(--cr-ease); }
+.cr-action__x:hover, .cr-action__x:focus-visible { color: var(--c-menu-fg); }
+
+/* ------------------------------------------------------------- the lent dialogs
+
+   Light, on the dark app, and of today: the close is a cross at the right of the title, not a round box at its left. */
+:root[data-finish='graphite'] .dialog__close {
+  top: 5px; left: auto; right: 8px; width: 22px; height: 22px; display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: transparent; color: var(--muted);
+}
+:root[data-finish='graphite'] .dialog__close:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+
+/* ------------------------------------------------------------- the lent screens, refined
+
+   The desktop interface's screens, shown here as pages (.cr-panel, .cr-sheet), drawn finer than its looks draw
+   them: a table's heading is quiet text on the page, not a raised bar; lines are hairlines, not dots; a state is a
+   soft pill with a round dot; a choice of several is one rounded track; the chosen row is tinted, not flooded. */
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .table th {
+  height: 28px; background: var(--face); box-shadow: inset 0 -1px 0 var(--rule); color: var(--muted); font-size: 12px;
+}
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) :is(.table td, .props__row, .feed__row, .corner__row, .marks__row, .hits__row, .pageinfo__row, .hood-pick .option) {
+  border-bottom: 1px solid var(--rule);
+}
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) :is(.option + .option, .allowance + .allowance, .coin-pick li + li, .decided li + li, .list li + li, .walk__step + .walk__step, .inspector__section + .inspector__section, .panel__footer, .corner__book, .nobody__nearby, .pageinfo__phone) {
+  border-top: 1px solid var(--rule);
+}
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .table tbody tr[aria-current='true'] td {
+  background: color-mix(in srgb, var(--hl) 24%, transparent); color: var(--text);
+}
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .table tbody tr[data-interactive='true']:hover:not([aria-current='true']) td {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .badge { height: 20px; padding: 0 9px; border: 0; border-radius: 999px; font-size: 11.5px; }
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .badge__dot { width: 6px; height: 6px; border: 0; border-radius: 50%; }
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .seg { gap: 2px; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .seg__item {
+  height: 28px; margin: 0; border: 0; border-radius: 7px; background: transparent; box-shadow: none; color: var(--muted);
+}
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .seg--sm .seg__item { height: 24px; }
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .seg__item:hover { color: var(--text); }
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .seg__item[data-state='on'] { background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--text); box-shadow: none; }
+/* a close button's cross is two fine strokes, not the older looks' block of pixels */
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet, dialog) button[aria-label='Close'] .glyph { display: none; }
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet, dialog) button[aria-label='Close']:has(.glyph)::before {
+  content: ""; display: block; width: 11px; height: 11px; margin: auto;
+  background: linear-gradient(45deg, transparent calc(50% - 0.7px), currentColor calc(50% - 0.7px), currentColor calc(50% + 0.7px), transparent calc(50% + 0.7px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.7px), currentColor calc(50% - 0.7px), currentColor calc(50% + 0.7px), transparent calc(50% + 0.7px));
+}
+/* the details pane beside a list slides away to the right: its button says so (two chevrons), where the sheet's own
+   close is the cross. Two crosses on one screen read as two ways to lose the same thing. */
+:root[data-finish='graphite'] :is(.cr-panel, .cr-sheet) .inspector__header button[aria-label='Close']:has(.glyph)::before {
+  width: 13px; height: 13px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5l7 7-7 7M13 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5l7 7-7 7M13 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- tokens (tokenwallet.tsx)
+
+   Runes and LTC-20 in the Wallet's boxes: a list of what is held with a Send on each row, a looked-up token as a
+   small card of facts, a rune send's recipients a row each, and an LTC-20 transfer as its two numbered steps. */
+.tokens > .callout { grid-column: 1 / -1; }
+.tokens__col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.token-list { display: grid; margin: 0 0 10px; padding: 0; list-style: none; }
+.token-list li { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.token-list li + li { border-top: 1px solid var(--rule); }
+.token-list__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-sm); }
+.token-list__symbol { display: inline-block; min-width: 1.4em; margin-right: 4px; color: var(--muted); text-align: center; }
+.token-list__amount { font-size: var(--text-sm); }
+.token-card { margin-top: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--text) 4%, transparent); border-radius: 8px; }
+.token-card__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--font-mono); }
+.token-card__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.token-card__facts dt { color: var(--muted); font-size: var(--text-xs); }
+.token-card__facts dd { margin: 2px 0 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.token-table { width: 100%; }
+.token-step { padding-top: 12px; border-top: 1px solid var(--rule); }
+.token-step__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.token-step__n {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 12%, transparent); font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.token-waiting { display: grid; margin: 0; padding: 0; list-style: none; }
+.token-waiting li { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: var(--text-sm); }
+.token-waiting li + li { border-top: 1px solid var(--rule); }
+.token-waiting label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+.token-waiting a { font-size: var(--text-xs); text-decoration: none; }
+.token-etch__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.token-batch__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.token-recipient { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.token-recipient > :last-child { margin-bottom: 3px; }
+dl.token-card { margin: 0; }
+
+/* ---------------------------------------------------------------- a person (person.tsx), and 3D models (model.tsx)
+   Black and white: the people's own work is the only colour. The top of the page is glass over their newest work,
+   large and out of focus; everything under it is flat, square, and without a line round it. */
+.cr-person {
+  --p-ink: #fff; --p-dim: rgb(255 255 255 / 0.64); --p-faint: rgb(255 255 255 / 0.5);
+  --p-glass: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02)), rgb(0 0 0 / 0.42);
+  --p-plate: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.03));
+  --p-edge: inset 0 1px 0 rgb(255 255 255 / 0.16);
+  background: #000; color: var(--p-ink); isolation: isolate;
+}
+.cr-person .cr-dim, .cr-person .cr-trail { color: var(--p-dim); }
+.cr-person .cr-home__inner { position: relative; z-index: 1; }
+.cr-person a { color: var(--p-ink); text-decoration: none; }
+.cr-person a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cr-person .cr-tile a:hover, .cr-person a.cr-tile:hover { text-decoration: none; }
+.cr-person .cr-tile { color: var(--p-ink); }
+.cr-person .cr-tile__text b { font: 500 14px/1.3 var(--cr-font); }
+.cr-person .cr-tile__text .cr-dim { color: var(--p-faint); }
+
+/* their newest work, behind the glass: one still picture, blurred, fading into the black */
+.cr-person__behind {
+  position: absolute; top: 0; left: 0; right: 0; height: 560px; z-index: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent 92%); mask-image: linear-gradient(#000 30%, transparent 92%);
+}
+.cr-person__behind .cr-tile { position: absolute; inset: -60px; filter: blur(56px) saturate(140%); opacity: 0.7; }
+.cr-person__behind .cr-tile__shot { aspect-ratio: auto; height: 100%; background: transparent; }
+.cr-person__behind .cr-tile__shot::after, .cr-person__behind .cr-tile__text { display: none; }
+
+.cr-person__card {
+  display: flex; align-items: center; gap: 22px; margin-top: 40px; padding: 24px 26px;
+  background: var(--p-glass); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: var(--p-edge), 0 30px 80px rgb(0 0 0 / 0.45);
+}
+.cr-person__mark {
+  flex: none; display: grid; place-items: center; width: 76px; height: 76px;
+  background: rgb(255 255 255 / 0.1); box-shadow: var(--p-edge); font: 600 26px/1 var(--cr-font); letter-spacing: -0.02em;
+}
+.cr-person__who { flex: 1; min-width: 0; }
+.cr-person__who h1 { margin: 0; font: 600 28px/1.1 var(--cr-font); letter-spacing: -0.02em; }
+.cr-person__ghost { display: inline-block; width: 220px; height: 26px; vertical-align: middle; background: rgb(255 255 255 / 0.08); }
+.cr-person__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 7px 0 0; font-size: 13px; color: var(--p-dim); }
+.cr-person__address { appearance: none; border: 0; padding: 0; background: none; color: var(--p-faint); font: 12px ui-monospace, Menlo, monospace; cursor: pointer; }
+.cr-person__address:hover { color: var(--p-dim); }
+.cr-person__about { margin: 10px 0 0; max-width: 62ch; font-size: 14px; line-height: 1.55; color: rgb(255 255 255 / 0.8); }
+.cr-person__facts { margin: 8px 0 0; font-size: 12px; color: var(--p-faint); }
+.cr-person__visit {
+  flex: none; align-self: center; display: inline-flex; align-items: center; height: 30px; padding: 0 16px; border: 0;
+  background: #fff; color: #000 !important; font: 600 13px var(--cr-font); text-decoration: none !important; cursor: pointer;
+}
+.cr-person__visit:hover { background: #e4e4e4; }
+
+.cr-person__section h2 { margin: 0 0 12px; font: 500 13px var(--cr-font); color: var(--p-dim); }
+/* a pack: its cover, large, and its models in two rows of three beside it */
+.cr-person__pack { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 760px; }
+.cr-person__pack .cr-person__plates { display: contents; }
+.cr-person__cover { grid-column: span 2; grid-row: span 2; position: relative; aspect-ratio: 1; background: var(--p-plate); }
+.cr-person__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cr-person__plates--wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-width: 760px; }
+.cr-person__plate {
+  appearance: none; border: 0; padding: 0; position: relative; aspect-ratio: 1; background: var(--p-plate);
+  box-shadow: var(--p-edge); cursor: pointer; transition: background 140ms var(--cr-ease);
+}
+.cr-person__plate:hover { background: rgb(255 255 255 / 0.12); }
+.cr-person__plate:focus-visible { outline: 0; background: rgb(255 255 255 / 0.14); }
+@media (max-width: 760px) {
+  .cr-person__card { flex-wrap: wrap; }
+  .cr-person__pack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cr-person__cover { grid-column: span 3; grid-row: auto; }
+}
+
+.cr-person__said { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.cr-person__sign { margin: 0; padding: 16px 18px; background: var(--p-plate); box-shadow: var(--p-edge); }
+.cr-person__sign blockquote { margin: 0; font-size: 14px; line-height: 1.5; }
+.cr-person__sign figcaption { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--p-faint); }
+
+/* a model, opened over the page: large, turning, on glass */
+.cr-person__sheet {
+  width: min(760px, calc(100vw - 48px)); padding: 0; border: 0; color: #fff; overflow: hidden;
+  background: rgb(18 18 18 / 0.62); -webkit-backdrop-filter: blur(44px) saturate(170%); backdrop-filter: blur(44px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 40px 120px rgb(0 0 0 / 0.6);
+}
+.cr-person__sheet::backdrop { background: rgb(0 0 0 / 0.45); }
+.cr-person__sheet a { color: #fff; }
+.cr-person__turn { position: relative; aspect-ratio: 4 / 3; }
+.cr-person__sheetfoot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px 16px; }
+.cr-person__sheetfoot > div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.cr-person__sheetfoot .cr-dim { color: rgb(255 255 255 / 0.6); }
+
+.cr-model { position: absolute; inset: 0; display: block; }
+.cr-model img { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: contain; }
+.cr-model__none { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: rgb(255 255 255 / 0.55); }
+.cr-model__stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.cr-model__stage:active { cursor: grabbing; }
+.cr-view__show .cr-view__model { position: relative; width: min(52vh, 100%); height: auto; aspect-ratio: 1; }
+.cr-now__by { color: inherit; text-decoration: none; }
+.cr-now__by:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.cr-pop:focus { outline: none; }

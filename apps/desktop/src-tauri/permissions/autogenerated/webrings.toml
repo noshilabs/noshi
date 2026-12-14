@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-webrings"
+description = "Enables the webrings command without any pre-configured scope."
+commands.allow = ["webrings"]
+
+[[permission]]
+identifier = "deny-webrings"
+description = "Denies the webrings command without any pre-configured scope."
+commands.deny = ["webrings"]

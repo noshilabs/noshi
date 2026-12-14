@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, find, on a 32 px grid -->
+<circle cx="13" cy="13" r="9" fill="#DDF2FF" stroke="#000" stroke-width="2"/>
+<path d="M8.5 10.5a5 5 0 0 1 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<path d="M20 20l8 8" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

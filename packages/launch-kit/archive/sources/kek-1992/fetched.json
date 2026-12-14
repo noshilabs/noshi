@@ -1,0 +1,29 @@
+{
+ "job": "kek-1992",
+ "fetched": "2026-12-09T06:37:56+00:00",
+ "files": [
+  {
+   "path": "kek.html",
+   "url": "https://ibarakiken.gr.jp/www/first/kek.html",
+   "bytes": 919,
+   "sha256": "a604ba2c88905022a012748555ad8e38baefff974a9f3de01762e702dc3409e9",
+   "type": "text/html",
+   "memento": ""
+  },
+  {
+   "path": "LineMode/QuickGuide.html",
+   "url": "https://ibarakiken.gr.jp/www/first/LineMode/QuickGuide.html",
+   "error": "HTTP Error 404: Not Found"
+  },
+  {
+   "path": "kiwi.html",
+   "url": "https://ibarakiken.gr.jp/www/first/kiwi.html",
+   "error": "HTTP Error 404: Not Found"
+  },
+  {
+   "path": "Root.html",
+   "url": "https://ibarakiken.gr.jp/www/first/Root.html",
+   "error": "HTTP Error 404: Not Found"
+  }
+ ]
+}

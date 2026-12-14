@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 6" preserveAspectRatio="none"><title>Rainbow rule</title>
+<!-- Rainbow rule: a horizontal rule whose colours scroll; it stretches to any width and height. -->
+<style>.rra{animation:rra 3s linear infinite}@keyframes rra{to{transform:translateX(-200px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="rrg" x1="0" x2="200" gradientUnits="userSpaceOnUse" spreadMethod="repeat"><stop offset="0" stop-color="#f22"/><stop offset=".17" stop-color="#f92"/><stop offset=".33" stop-color="#fe2"/><stop offset=".5" stop-color="#2c4"/><stop offset=".67" stop-color="#29f"/><stop offset=".83" stop-color="#93f"/><stop offset="1" stop-color="#f22"/></linearGradient></defs>
+<rect class="rra" width="600" height="6" fill="url(#rrg)"/><rect width="400" height="1.5" fill="#fff" opacity=".45"/>
+</svg>

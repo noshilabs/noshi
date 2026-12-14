@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- THE ANNOUNCEMENT, for the Litecoin ring: Litecoin's founding document is a forum post of October 2011, and this
+     page reads it against the chain: what the post said on the left, what the code and the blocks say on the
+     right. Every quotation is from the post as it stands today or from its copy of 28 November 2011 at the Internet
+     Archive; every figure on the right was read from Litecoin Core's source or from a block explorer on 11 and 12
+     November 2026. Where the post and the chain disagree, the page says so. The post is its author's and is quoted
+     briefly; the code is under the MIT license. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#f3eee1">
+<meta name="description" content="Litecoin's founding forum post of October 2011, read line by line against the code and the chain.">
+<title>The Announcement</title>
+<style>
+  html { background: #f3eee1; color: #1c1a17; font: 18px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  body { margin: 0 auto; max-width: 1120px; padding: 56px 28px 80px; }
+  h1 { margin: 0; font-size: clamp(40px, 7vw, 84px); font-weight: 400; line-height: 1; letter-spacing: -.01em; }
+  .sub { margin: 14px 0 0; max-width: 34em; font-size: 21px; font-style: italic; color: #5b5346; }
+  .facts { margin: 40px 0 0; padding: 18px 0; border-top: 3px double #1c1a17; border-bottom: 1px solid #1c1a17; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 32px; font-size: 15px; line-height: 1.45; }
+  .facts b { display: block; font: 600 11px/1.4 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a5a17; }
+  blockquote { margin: 44px 0; padding: 0 0 0 26px; border-left: 3px solid #8a5a17; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.35; max-width: 26em; }
+  h2 { margin: 56px 0 6px; font-size: 30px; font-weight: 400; }
+  .lead { margin: 0 0 20px; max-width: 40em; color: #5b5346; }
+  .rows { border-top: 1px solid #1c1a17; }
+  .row { display: grid; grid-template-columns: 9em minmax(0, 1fr) minmax(0, 1fr); gap: 28px; padding: 20px 0; border-bottom: 1px solid #c9bfa8; }
+  .row > b { font: 600 11px/1.5 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a5a17; padding-top: 5px; }
+  .row p { margin: 0 0 .6em; }
+  .said { font-style: italic; }
+  .head { font: 600 11px/1.4 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 10px 0; border-bottom: 1px solid #1c1a17; }
+  code { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #e7dfcc; padding: 1px 5px; overflow-wrap: anywhere; }
+  .odd { margin: 0; padding: 10px 14px; background: #e7dfcc; font-size: 15.5px; }
+  .odd b { font: 600 11px/1.4 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a5a17; }
+  .block { margin: 22px 0 0; padding: 22px 24px; border: 1px solid #1c1a17; background: #fbf8ef; }
+  .block dl { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 8px 20px; margin: 0; font-size: 16px; }
+  .block dt { font: 600 11px/1.9 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a5a17; }
+  .block dd { margin: 0; }
+  .line { font-size: clamp(20px, 2.4vw, 28px); line-height: 1.3; }
+  a { color: #7a2e12; }
+  a:focus-visible { outline: 2px solid #1c1a17; outline-offset: 3px; }
+  footer { margin-top: 64px; padding-top: 18px; border-top: 3px double #1c1a17; font-size: 15px; color: #5b5346; }
+  footer p { margin: 0 0 .6em; max-width: 46em; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: 6px; } .head { display: none; } }
+</style>
+</head>
+<body>
+
+<h1>The Announcement</h1>
+<p class="sub">Litecoin has no white paper. Its founding document is a forum post, and this page reads it against the chain.</p>
+
+<div class="facts">
+<div><b>Posted</b>9 October 2011, 06:14:28 AM by the forum's clock, on Bitcointalk, by <i>coblee</i> (Charlie Lee). Last edited 25 June 2014.</div>
+<div><b>Its first title</b>&ldquo;[ANN] Litecoin - a lite version of Bitcoin. Be ready when is launches!&rdquo; The slip is the original's, and every reply still carries it.</div>
+<div><b>Its title now</b>&ldquo;[ANN] Litecoin - a lite version of Bitcoin. Launched!&rdquo;</div>
+</div>
+
+<blockquote>&ldquo;Litecoin is the result of some of us who joined together on IRC in an effort to create a real alternative currency similar to Bitcoin. We wanted to make a coin that is silver to Bitcoin's gold.&rdquo;</blockquote>
+
+<h2>What it said, and what was built</h2>
+<p class="lead">On the left, the post's own words. On the right, the same thing as it stands in Litecoin Core's source and in the blocks.</p>
+<div class="rows">
+<div class="row head"><span></span><span>The post</span><span>The chain</span></div>
+<div class="row"><b>Blocks</b>
+<div class="said"><p>&ldquo;The average Litecoin block takes 2.5 minutes, one quarter of Bitcoin's 10 minutes.&rdquo;</p></div>
+<div><p><code>nPowTargetSpacing = 2.5 * 60</code></p><p>Since block 2,520,000 the average has been 149.6 seconds.</p></div></div>
+<div class="row"><b>Difficulty</b>
+<div class="said"><p>&ldquo;We will keep the retarget block the same as Bitcoin's 2016, but because blocks are found 4 times faster, difficulty will retarget about every 3.5 days.&rdquo;</p></div>
+<div><p><code>nPowTargetTimespan = 3.5 * 24 * 60 * 60</code></p></div></div>
+<div class="row"><b>New coins</b>
+<div class="said"><p>&ldquo;Miners will generate 50 coins per block.&rdquo;</p><p>&ldquo;Litecoin generation will be halved every 840,000 blocks.&rdquo;</p></div>
+<div><p><code>nSubsidyHalvingInterval = 840000</code></p><p>Halved three times so far, in August of 2015, 2019 and 2023. A block now pays 6.25.</p></div></div>
+<div class="row"><b>How many</b>
+<div class="said"><p>&ldquo;&hellip;roughly 4 times as many coins as Bitcoin, about 84 million litecoins.&rdquo;</p></div>
+<div><p><code>MAX_MONEY = 84000000 * COIN</code></p><p>The schedule itself adds up to 83,999,999.9076, because every amount is a whole number of the smallest unit.</p>
+<p class="odd"><b>The record differs.</b> The copy of this post archived on 28 November 2011 says &ldquo;about 82 million&rdquo;. Why it was changed isn't recorded.</p></div></div>
+<div class="row"><b>The work</b>
+<div class="said"><p>&ldquo;We really liked Tenebrix's Scrypt proof of work. Using Scrypt allows one to mine Litecoin while also mining Bitcoin. We humbly offer a big thanks to ArtForz for the implementation.&rdquo;</p></div>
+<div><p><code>scrypt_1024_1_1_256</code></p><p>That is scrypt with N = 1024, r = 1, p = 1: 128 kibibytes of memory for every try. The function is Colin Percival's, from a paper of May 2009.</p></div></div>
+<div class="row"><b>A head start</b>
+<div class="said"><p>&ldquo;Litecoin will come with 150 premined coins: just the genesis block and the first 2 blocks to confirm the genesis is valid.&rdquo;</p></div>
+<div><p>Blocks 0, 1 and 2 are stamped 7, 8 and 12 October 2011. Block 3, the first that anyone could mine, is stamped 13 October, 02:59:41.</p></div></div>
+<div class="row"><b>The launch</b>
+<div class="said"><p>&ldquo;At the time of the launch (Oct 12 03:00 GMT), we released the genesis hash and everyone started mining at the same time.&rdquo;</p><p>And in the next post: &ldquo;Litecoin was launched on Thursday Oct 13, 03:00 GMT&rdquo;.</p></div>
+<div><p class="odd"><b>The post gives two dates.</b> The chain agrees with the second: 13 October 2011 was a Thursday, and block 3 was found nineteen seconds before three.</p></div></div>
+</div>
+
+<h2>Block zero</h2>
+<p class="lead">Made six days before the launch, with a headline in it, as Bitcoin's first block has.</p>
+<div class="block">
+<p class="line">&ldquo;NY Times 05/Oct/2011 Steve Jobs, Apple&rsquo;s Visionary, Dies at 56&rdquo;</p>
+<dl>
+<dt>In bytes</dt><dd>64. The apostrophe is a curled one and takes three of them (E2 80 99).</dd>
+<dt>Stamped</dt><dd>7 October 2011, 07:31:05 UTC</dd>
+<dt>Hash</dt><dd><code>12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2</code></dd>
+<dt>Nonce</dt><dd>2,084,524,493</dd>
+<dt>Pays</dt><dd>50 litecoins</dd>
+</dl>
+</div>
+
+<h2>Read it yourself</h2>
+<p class="lead">The post, as it is today: <a href="https://bitcointalk.org/index.php?topic=47417.0">bitcointalk.org/index.php?topic=47417.0</a>.<br>
+As it was on 28 November 2011, the earliest copy kept: <a href="https://web.archive.org/web/20111128060833/https://bitcointalk.org/index.php?topic=47417.0">web.archive.org</a>.<br>
+The code: <a href="https://github.com/litecoin-project/litecoin/blob/master/src/chainparams.cpp">github.com/litecoin-project/litecoin</a>, <code>src/chainparams.cpp</code>.</p>
+
+<footer>
+<p>What isn't known: how the post read before the launch. No copy earlier than 28 November 2011 has been found.</p>
+<p>&ldquo;No white paper&rdquo; rests on this: the addresses where one would be answer &ldquo;not found&rdquo;, and Fidelity's report on Litecoin (2025) says, &ldquo;There is no white paper for Litecoin.&rdquo; No statement from the project itself was found either way.</p>
+<p>The post belongs to its author and is quoted here in part. Litecoin Core is under the MIT license. Checked on 11 and 12 November 2026.</p>
+</footer>
+
+</body>
+</html>

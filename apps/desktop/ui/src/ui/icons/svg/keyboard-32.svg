@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, keyboard shortcuts, on a 32 px grid -->
+<rect x="1.5" y="8.5" width="29" height="17" rx="2" fill="#E4E4E4" stroke="#000"/>
+<path d="M4.5 11.5h3v3h-3zM9.5 11.5h3v3h-3zM14.5 11.5h3v3h-3zM19.5 11.5h3v3h-3zM24.5 11.5h3v3h-3zM6.5 16.5h3v3h-3zM11.5 16.5h3v3h-3zM16.5 16.5h3v3h-3zM21.5 16.5h3v3h-3zM9.5 21.5h13v2h-13z" fill="#fff" stroke="#000"/>
+</svg>

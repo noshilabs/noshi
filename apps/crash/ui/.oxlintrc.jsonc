@@ -1,0 +1,4 @@
+{
+  "extends": ["../../desktop/ui/.oxlintrc.jsonc"],
+  "ignorePatterns": ["src/demoscene/**"]
+}

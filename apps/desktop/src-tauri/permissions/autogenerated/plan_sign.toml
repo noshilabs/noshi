@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-sign"
+description = "Enables the plan_sign command without any pre-configured scope."
+commands.allow = ["plan_sign"]
+
+[[permission]]
+identifier = "deny-plan-sign"
+description = "Denies the plan_sign command without any pre-configured scope."
+commands.deny = ["plan_sign"]

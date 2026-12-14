@@ -1,0 +1,61 @@
+# The npm package (packages/npm, `npx noshi-app`), published once its release is: the draft release.yml makes holds
+# it, with the installers' download address written in, and its installers install that release's files, which are
+# downloadable only from then on. It runs when the repository has the secret NPM_TOKEN and packages/npm/package.json
+# no longer says "private": true (the owner's go); otherwise it says why it didn't, and does nothing.
+name: npm
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    name: Publish noshi-app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # npm's provenance: the package says which workflow run published it
+      id-token: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      PRERELEASE: ${{ github.event.release.prerelease }}
+      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: The package from the release
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'noshi-app-*.tgz' --pattern SHA256SUMS
+          file=$(ls noshi-app-*.tgz)
+          sha256sum --ignore-missing -c SHA256SUMS
+          private=$(tar -xzOf "$file" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).private === true')
+          if [ "$HAS_NPM_TOKEN" != true ]; then
+            echo "::notice::no NPM_TOKEN secret: $file not published to npm"
+          elif [ "$private" = true ]; then
+            echo "::notice::packages/npm/package.json says \"private\": true: $file not published to npm"
+          else
+            echo "file=$file" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish
+        if: steps.package.outputs.file != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          FILE: ${{ steps.package.outputs.file }}
+        run: |
+          # a pre-release goes under the next tag, so `npx noshi-app` stays on the newest full release
+          tag=latest
+          [ "$PRERELEASE" != true ] || tag=next
+          npm publish "$FILE" --provenance --access public --tag "$tag"

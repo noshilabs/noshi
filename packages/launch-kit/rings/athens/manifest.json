@@ -1,0 +1,124 @@
+{
+  "n": 2,
+  "slug": "athens",
+  "title": "Athens",
+  "kind": "neighborhood",
+  "membership": "open",
+  "day1": true,
+  "description": "Reading, writing, poetry, philosophy, and how-to pages that teach.",
+  "about": "The page you keep about books you have read, poems you have written, an idea you can't put down, or something you know how to do and want to teach.",
+  "echo": "GeoCities' directory, December 1996: Athens was \"based on education, teaching, reading, writing and philosophy.\"",
+  "sources": [
+    {
+      "label": "GeoCities directory, Dec 1996",
+      "url": "https://web.archive.org/web/19961219233921/http://www.geocities.com/homestead/homedir.html"
+    }
+  ],
+  "keywords": "reading, writing, poetry, philosophy, teaching",
+  "inscriptions": [
+    {
+      "step": "open",
+      "what": "the ring: a ring op with no members, a child of the directory",
+      "file": "athens/ring.json",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "directory",
+      "bytes": 52,
+      "body": "{\"p\":\"ni\",\"op\":\"ring\",\"title\":\"Athens\",\"members\":[]}",
+      "command": "noshi ring create \"Athens\" --parent <directory> --dry-run"
+    },
+    {
+      "step": "root",
+      "what": "the home site's root: noshi's router page, with the site's Dublin Core metadata",
+      "file": "crates/ni-core/assets/router.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29306,
+      "metadata": {
+        "description": "Reading, writing, poetry, philosophy, and how-to pages that teach.",
+        "title": "Athens webring",
+        "type": "site"
+      },
+      "metadataBytes": 112,
+      "command": "noshi site publish out/athens --ring <ring> -m \"Ring home\" --description \"Reading, writing, poetry, philosophy, and how-to pages that teach.\" --dry-run"
+    },
+    {
+      "step": "commit",
+      "what": "the home's first version: a commit op, child of the root, listing the ring",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "root",
+      "bytes": 152,
+      "op": {
+        "p": "ni",
+        "op": "commit",
+        "tree": {
+          "index.html": "i1"
+        },
+        "message": "Ring home",
+        "rings": [
+          "<ring>"
+        ]
+      },
+      "command": "(the same publish)"
+    },
+    {
+      "step": "page",
+      "what": "the home page, inscription 1 of the version's reveal",
+      "file": "athens/index.html",
+      "filled": "out/athens/index.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5980,
+      "templateBytes": 5671,
+      "tokens": [
+        "kit:button-hand-coded.svg",
+        "kit:button-webring.svg",
+        "ring"
+      ],
+      "command": "(the same publish)"
+    },
+    {
+      "step": "member",
+      "what": "the keeper's first update: a ring op, child of the ring, naming the home as its first member",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "ring",
+      "bytes": 120,
+      "op": {
+        "p": "ni",
+        "op": "ring",
+        "title": "Athens",
+        "members": [
+          "<home root>"
+        ]
+      },
+      "command": "noshi ring keep <ring> --dry-run"
+    }
+  ],
+  "plans": {
+    "open": {
+      "commit": 154,
+      "reveal": 267,
+      "vbytes": 421,
+      "outputs": 1
+    },
+    "root": {
+      "commit": 154,
+      "reveal": 7544,
+      "vbytes": 7698,
+      "outputs": 1
+    },
+    "version": {
+      "commit": 154,
+      "reveal": 1807,
+      "vbytes": 1961,
+      "outputs": 1
+    },
+    "member": {
+      "commit": 154,
+      "reveal": 284,
+      "vbytes": 438,
+      "outputs": 1
+    }
+  },
+  "bytes": 35722
+}

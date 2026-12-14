@@ -1,0 +1,124 @@
+{
+  "n": 28,
+  "slug": "chainworks",
+  "title": "Chainworks",
+  "kind": "ours",
+  "membership": "open",
+  "day1": true,
+  "description": "How block chains work: hashes, supply, forks, explained by hand.",
+  "about": "How a block chain works, explained by hand: hashes, Merkle trees, supply schedules, forks and the longest chain.",
+  "echo": "GeoCities' ResearchTriangle, added in 1997, was the neighborhood for the future of technology.",
+  "sources": [
+    {
+      "label": "GeoCities neighborhoods, Feb 1999",
+      "url": "https://web.archive.org/web/19990209135604/http://geocities.com/neighborhoods/"
+    }
+  ],
+  "keywords": "block chain, hashes, merkle, forks, supply",
+  "inscriptions": [
+    {
+      "step": "open",
+      "what": "the ring: a ring op with no members, a child of the directory",
+      "file": "chainworks/ring.json",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "directory",
+      "bytes": 56,
+      "body": "{\"p\":\"ni\",\"op\":\"ring\",\"title\":\"Chainworks\",\"members\":[]}",
+      "command": "noshi ring create \"Chainworks\" --parent <directory> --dry-run"
+    },
+    {
+      "step": "root",
+      "what": "the home site's root: noshi's router page, with the site's Dublin Core metadata",
+      "file": "crates/ni-core/assets/router.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29306,
+      "metadata": {
+        "description": "How block chains work: hashes, supply, forks, explained by hand.",
+        "title": "Chainworks webring",
+        "type": "site"
+      },
+      "metadataBytes": 114,
+      "command": "noshi site publish out/chainworks --ring <ring> -m \"Ring home\" --description \"How block chains work: hashes, supply, forks, explained by hand.\" --dry-run"
+    },
+    {
+      "step": "commit",
+      "what": "the home's first version: a commit op, child of the root, listing the ring",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "root",
+      "bytes": 152,
+      "op": {
+        "p": "ni",
+        "op": "commit",
+        "tree": {
+          "index.html": "i1"
+        },
+        "message": "Ring home",
+        "rings": [
+          "<ring>"
+        ]
+      },
+      "command": "(the same publish)"
+    },
+    {
+      "step": "page",
+      "what": "the home page, inscription 1 of the version's reveal",
+      "file": "chainworks/index.html",
+      "filled": "out/chainworks/index.html",
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5841,
+      "templateBytes": 5530,
+      "tokens": [
+        "ring",
+        "kit:button-on-chain.svg",
+        "kit:button-webring.svg"
+      ],
+      "command": "(the same publish)"
+    },
+    {
+      "step": "member",
+      "what": "the keeper's first update: a ring op, child of the ring, naming the home as its first member",
+      "contentType": "application/json",
+      "metaprotocol": "ni",
+      "parent": "ring",
+      "bytes": 124,
+      "op": {
+        "p": "ni",
+        "op": "ring",
+        "title": "Chainworks",
+        "members": [
+          "<home root>"
+        ]
+      },
+      "command": "noshi ring keep <ring> --dry-run"
+    }
+  ],
+  "plans": {
+    "open": {
+      "commit": 154,
+      "reveal": 268,
+      "vbytes": 422,
+      "outputs": 1
+    },
+    "root": {
+      "commit": 154,
+      "reveal": 7544,
+      "vbytes": 7698,
+      "outputs": 1
+    },
+    "version": {
+      "commit": 154,
+      "reveal": 1772,
+      "vbytes": 1926,
+      "outputs": 1
+    },
+    "member": {
+      "commit": 154,
+      "reveal": 285,
+      "vbytes": 439,
+      "outputs": 1
+    }
+  },
+  "bytes": 35593
+}

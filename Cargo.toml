@@ -1,0 +1,20 @@
+# The Rust crates of The New Internet (docs/APP.md): ni-core, the wallet under the app, the CLI and the agents. Build and
+# test here (README.md, Build), or on a remote Linux machine with tools/box.sh.
+#
+# packages/ord/ord is a workspace of its own (our ord fork). The protocol's rules, ni-protocol, live in its crates/
+# so the fork builds alone; the crates here depend on it there by path, as ni-core does on its ordinals crate.
+
+[workspace]
+# apps/*/src-tauri: the desktop app (apps/desktop), built with tools/box-app.sh (it needs WebKitGTK)
+members = ["crates/*", "apps/*/src-tauri"]
+# ni-core depends on the fork's ordinals and ni-protocol crates by path: they stay in the fork's workspace, not this
+# one
+exclude = ["packages"]
+resolver = "3"
+
+# scrypt at N=2^17 takes seconds unoptimized; the keystore tests open several
+[profile.dev.package]
+scrypt.opt-level = 3
+salsa20.opt-level = 3
+pbkdf2.opt-level = 3
+sha2.opt-level = 3

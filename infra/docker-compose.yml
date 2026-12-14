@@ -1,0 +1,255 @@
+# The New Internet: one mirror.
+#   docker compose up -d --build litecoind    step 1: the Litecoin node
+#   docker compose --profile ni up -d         + ord-ltc (our fork, with --index-ni --index-runes --index-addresses)
+#   docker compose --profile btc up -d        + Bitcoin Core and ord-btc, for browsing Bitcoin files
+#   docker compose --profile legacy up -d     (optional) older standalone JS indexer + Caddy gateway
+name: ni
+
+x-daemon: &daemon
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 50m, max-file: "3" }
+
+x-node: &node
+  <<: *daemon
+  stop_grace_period: 10m # give the node time to flush its cache
+  ulimits:
+    nofile: { soft: 65536, hard: 65536 }
+  healthcheck:
+    test: ["CMD", "coin-cli", "getblockcount"]
+    interval: 60s
+    timeout: 10s
+    start_period: 10m
+
+services:
+  litecoind:
+    <<: *node
+    image: ni/litecoind:0.21.5.8
+    build:
+      context: ./node
+      args:
+        COIN: litecoin
+        VERSION: 0.21.5.8
+        URL: https://github.com/litecoin-project/litecoin/releases/download/v0.21.5.8/litecoin-0.21.5.8-{arch}-linux-gnu.tar.gz
+        SHA256_X86_64: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+        SHA256_AARCH64: 129f55defb9045d5635566382c7b9f6fd227d4106a6fc07847a38b25ff9b29a1
+        UID: ${NI_UID:-1000}
+    volumes:
+      - ${LITECOIN_DATA:-/var/lib/litecoind}:/data
+    # ports: ["9333:9333"] # uncomment to accept inbound peers
+
+  # The live sync page, published through Coolify's Traefik at STATUS_HOST.
+  status:
+    <<: *daemon
+    profiles: [status]
+    image: ni/status
+    build: ./status
+    user: "${NI_UID:-1000}"
+    depends_on: [litecoind]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      start_period: 30s
+    environment:
+      ZCASH_RPC: ${ZCASH_RPC:-}
+      # the services checked beside the node (status/server.py): each only if set
+      MIRROR_URL: ${STATUS_MIRROR_URL:-}
+      COINS_URL: ${STATUS_COINS_URL:-}
+      MARKET_URL: ${STATUS_MARKET_URL:-}
+      BTC_MIRROR_URL: ${STATUS_BTC_MIRROR_URL:-}
+    volumes:
+      - ${LITECOIN_DATA:-/var/lib/litecoind}:/coin:ro
+    networks: [default, coolify]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.middlewares.ni-status-gzip.compress=true
+      - traefik.http.middlewares.ni-status-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.ni-status-redirect.redirectscheme.permanent=true
+      - traefik.http.routers.ni-status-http.entrypoints=http
+      - traefik.http.routers.ni-status-http.rule=Host(`${STATUS_HOST:-status.localhost}`)
+      - traefik.http.routers.ni-status-http.middlewares=ni-status-redirect
+      - traefik.http.routers.ni-status-http.service=ni-status
+      - traefik.http.routers.ni-status-https.entrypoints=https
+      - traefik.http.routers.ni-status-https.rule=Host(`${STATUS_HOST:-status.localhost}`)
+      - traefik.http.routers.ni-status-https.tls=true
+      - traefik.http.routers.ni-status-https.tls.certresolver=letsencrypt
+      - traefik.http.routers.ni-status-https.middlewares=ni-status-gzip
+      - traefik.http.routers.ni-status-https.service=ni-status
+      - traefik.http.services.ni-status.loadbalancer.server.port=8080
+
+  # "Litecoin, live" (packages/netview): the node, its mempool and the indexes as a public page with live updates,
+  # through Coolify's Traefik at NETVIEW_HOST, limited per visitor like the playground. Plain Node like the indexer:
+  # the code and its built page (npm run build) are mounted read-only; no build and no npm install here. It reads the
+  # node's cookie, as status does, until the node's next restart gives it a user of its own (README, Litecoin, live).
+  netview:
+    <<: *daemon
+    profiles: [netview]
+    image: node:22.17.0-alpine
+    user: "${NI_UID:-1000}"
+    depends_on: [litecoind]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 1
+    working_dir: /app/packages/netview
+    volumes:
+      - ../packages/netview:/app/packages/netview:ro
+      - ../packages/protocol:/app/packages/protocol:ro
+      - ../packages/protocol:/app/node_modules/ni-protocol:ro
+      - ${LITECOIN_DATA:-/var/lib/litecoind}:/coin:ro
+    environment:
+      NI_RPC_COOKIE: /coin/.cookie
+    # the heap well under mem_limit, so Node collects garbage before Docker kills it
+    command: >-
+      node --max-old-space-size=160 --no-warnings bin/ni-netview.js --rpc http://litecoind:9332 --ord http://ord-ltc:8080
+      --indexer ${NETVIEW_INDEXER:-http://ord-ltc:8080} --host 0.0.0.0 --port 8096 --trust-proxy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8096/"]
+      interval: 60s
+      timeout: 10s
+      start_period: 30s
+    networks: [default, coolify]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      # The event stream must reach the page as it is written: never compressed (buffered)
+      - traefik.http.middlewares.ni-netview-gzip.compress=true
+      - traefik.http.middlewares.ni-netview-gzip.compress.excludedcontenttypes=text/event-stream
+      - traefik.http.middlewares.ni-netview-limit.ratelimit.average=30
+      - traefik.http.middlewares.ni-netview-limit.ratelimit.burst=100
+      # one block's page can cost the node a getblock with every transaction: a few a second per visitor
+      - traefik.http.middlewares.ni-netview-block-limit.ratelimit.average=2
+      - traefik.http.middlewares.ni-netview-block-limit.ratelimit.burst=10
+      - traefik.http.middlewares.ni-netview-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.ni-netview-redirect.redirectscheme.permanent=true
+      - traefik.http.routers.ni-netview-http.entrypoints=http
+      - traefik.http.routers.ni-netview-http.rule=Host(`${NETVIEW_HOST:-live.localhost}`)
+      - traefik.http.routers.ni-netview-http.middlewares=ni-netview-redirect
+      - traefik.http.routers.ni-netview-http.service=ni-netview
+      - traefik.http.routers.ni-netview-https.entrypoints=https
+      - traefik.http.routers.ni-netview-https.rule=Host(`${NETVIEW_HOST:-live.localhost}`)
+      - traefik.http.routers.ni-netview-https.tls=true
+      - traefik.http.routers.ni-netview-https.tls.certresolver=letsencrypt
+      - traefik.http.routers.ni-netview-https.middlewares=ni-netview-limit,ni-netview-gzip
+      - traefik.http.routers.ni-netview-https.service=ni-netview
+      - traefik.http.routers.ni-netview-block.entrypoints=https
+      - traefik.http.routers.ni-netview-block.rule=Host(`${NETVIEW_HOST:-live.localhost}`) && PathPrefix(`/api/block/`)
+      - traefik.http.routers.ni-netview-block.priority=100
+      - traefik.http.routers.ni-netview-block.tls=true
+      - traefik.http.routers.ni-netview-block.tls.certresolver=letsencrypt
+      - traefik.http.routers.ni-netview-block.middlewares=ni-netview-block-limit,ni-netview-gzip
+      - traefik.http.routers.ni-netview-block.service=ni-netview
+      - traefik.http.services.ni-netview.loadbalancer.server.port=8096
+
+  ord-ltc:
+    <<: *daemon
+    profiles: [ni]
+    image: ni/ord-ltc
+    build:
+      context: ../packages/ord
+      # ord's NI code, by path from the fork (packages/ord/Dockerfile)
+      additional_contexts:
+        crates: ../crates
+    user: "${NI_UID:-1000}"
+    depends_on: [litecoind]
+    volumes:
+      - ${ORD_LTC_DATA:-/opt/ni-data/ord-ltc}:/index
+      - ${LITECOIN_DATA:-/var/lib/litecoind}:/coin:ro
+    ports:
+      - "127.0.0.1:${MIRROR_PORT:-8080}:8080" # local checks; put a reverse proxy (Caddy/Traefik) in front for public HTTPS
+    command: >-
+      --chain mainnet --data-dir /index
+      --bitcoin-rpc-url http://litecoind:9332 --cookie-file /coin/.cookie
+      --index-ni --index-runes --index-addresses
+      server --http-port 8080 ${ORD_LTC_PROXY:-}
+
+  # Legacy standalone JS indexer (packages/indexer) and Caddy gateway: superseded by ord-ltc --index-ni above, kept
+  # under the `legacy` profile as a reference.
+  indexer:
+    <<: *daemon
+    profiles: [legacy]
+    image: node:22.17.0-alpine
+    user: "${NI_UID:-1000}"
+    depends_on: [ord-ltc]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /app/packages/indexer
+    volumes:
+      - ../packages/indexer:/app/packages/indexer:ro
+      - ../packages/protocol:/app/packages/protocol:ro
+      - ../packages/protocol:/app/node_modules/ni-protocol:ro
+      - ${INDEXER_DATA:-/opt/ni-data/indexer}:/data
+    command: >-
+      node --no-warnings bin/ni-indexer.js --ord http://ord-ltc:8080 --db /data/index.db
+      --chain mainnet --start ${NI_START_HEIGHT} --host 0.0.0.0 --port 8090
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/ni/api/status"]
+      interval: 60s
+      timeout: 10s
+      start_period: 30s
+
+  gateway:
+    <<: *daemon
+    profiles: [legacy]
+    image: caddy:2.10
+    depends_on: [ord-ltc, indexer]
+    volumes:
+      - ./gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8420}:80" # local checks; the public URL goes through Traefik
+    # Public URL through Coolify's Traefik: set the domain and uncomment (plus `networks` at the bottom).
+    # networks: [default, coolify]
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.http.routers.ni.rule=Host(`ni.example.com`)
+    #   - traefik.http.routers.ni.entrypoints=https
+    #   - traefik.http.routers.ni.tls.certresolver=letsencrypt
+    #   - traefik.http.services.ni.loadbalancer.server.port=80
+
+  bitcoind:
+    <<: *node
+    profiles: [btc]
+    image: ni/bitcoind:31.1
+    build:
+      context: ./node
+      args:
+        COIN: bitcoin
+        VERSION: "31.1"
+        URL: https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-{arch}-linux-gnu.tar.gz
+        SHA256_X86_64: b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e
+        SHA256_AARCH64: dcf1873f2208ba4f962f3398d47e154c39c0084be8f4553e05c940d0ace3d004
+        UID: ${NI_UID:-1000}
+    command: ["-blocksdir=/blocks"]
+    volumes:
+      - ${BITCOIN_DATA:-/var/lib/bitcoind}:/data
+      - ${BITCOIN_BLOCKS:-/var/lib/bitcoind-blocks}:/blocks
+
+  ord-btc:
+    <<: *daemon
+    profiles: [btc]
+    image: ni/ord-btc:0.29.1
+    build: ./ord-btc
+    user: "${NI_UID:-1000}"
+    depends_on: [bitcoind]
+    volumes:
+      - ${ORD_BTC_DATA:-/opt/ni-data/ord-btc}:/index
+      - ${BITCOIN_DATA:-/var/lib/bitcoind}:/coin:ro
+    command: >-
+      --chain mainnet --data-dir /index
+      --bitcoin-rpc-url http://bitcoind:8332 --cookie-file /coin/.cookie
+      server --http-port 8080
+
+networks:
+  # Coolify's network: its Traefik routes the status page and netview, and Zebra's RPC is reachable from it (ZCASH_RPC).
+  coolify: { external: true }

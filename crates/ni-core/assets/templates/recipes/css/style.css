@@ -1,0 +1,17 @@
+/* A red gingham tablecloth and an index card. */
+body {
+  margin: 20px;
+  color: #3b2412;
+  font-family: "Times New Roman", Times, serif;
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(0deg, rgba(190, 40, 40, 0.13) 0 12px, transparent 12px 24px),
+    repeating-linear-gradient(90deg, rgba(190, 40, 40, 0.13) 0 12px, transparent 12px 24px);
+}
+h1 { color: #a0302a; text-align: center; font-family: Georgia, serif; }
+h2 { color: #a0302a; }
+.box { margin: 14px auto; padding: 14px 18px; background: #fffbe8; border: 3px ridge #8b5a2b; }
+a { color: #0000cc; }
+a:visited { color: #663399; }
+.foot { text-align: center; }
+.webring { background: #8b5a2b; color: #ffffff; border: 2px outset #c0c0c0; }
+.webring a { color: #ffff99; }

@@ -1,0 +1,67 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+<head>
+<title>My Home Page</title>
+<meta charset="utf-8">
+<meta name="description" content="My little corner of The New Internet: about me, my favorite links and my guestbook.">
+<meta name="keywords" content="homepage, about me, guestbook, links, The New Internet">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<center>
+<h1>~*~ Welcome to My Home Page! ~*~</h1>
+<marquee width="70%" scrollamount="4">Thanks for stopping by! Don't forget to sign my guestbook!</marquee>
+<p><img src="img/bg.gif" width="16" height="16" alt="*"> <b>Under Construction</b>
+<img src="img/bg.gif" width="16" height="16" alt="*"></p>
+
+<table class="bevel" border="4" cellpadding="10" cellspacing="2" width="520">
+<tr><td>
+<p>Hi! This is my little corner of <b>The New Internet</b>. Every page here is written on Litecoin, a block at a
+time, so pull up a chair and stay a while!</p>
+<p>Every version I publish is kept on Litecoin, so this page always remembers what it used to say.</p>
+<ul>
+<li><a href="about.html">About Me</a></li>
+<li><a href="about.html#links">My Favorite Links</a></li>
+<li><a href="guestbook.html">Sign My Guestbook</a></li>
+</ul>
+</td></tr>
+</table>
+
+<!-- A webring box of your own, if you'd like one. The New Internet draws a webring's bar under every page of its
+     members, so a site needs none. Put the ring's id for RING and your name for NAME.
+<table class="webring" border="2" cellpadding="4" cellspacing="0"><tr><td align="center">
+<small>This site is a member of the <b>RING</b> WebRing</small><br>
+[ <a href="/ni/ring/RING/prev?from=NAME">&lt;&lt; Prev</a> | <a href="/ni/ring/RING/random?from=NAME">Random</a> |
+<a href="/ni/ring/RING/list">List Sites</a> | <a href="/ni/ring/RING/next?from=NAME">Next &gt;&gt;</a> ]
+</td></tr></table>
+-->
+
+<p><small>Best viewed with any browser at 800x600.<span id="updated" hidden> Last updated in block <span id="block"></span>.</span></small></p>
+</center>
+<script>
+// The block this version was written in, from the mirror that serves the page. Where none answers (a preview, a
+// plain file, a gateway without The New Internet's index), it stays hidden.
+(function () {
+  var ni = window.ni || {};
+  var path = /^\/ni\/([^\/@]+)(?:@(h?\d+))?\//.exec(location.pathname);
+  var label = location.hostname.replace(/^nisite\./, '').split('.')[0];
+  var who = ni.name || (path && decodeURIComponent(path[1])) || (/^[a-z0-9]+-[a-z0-9]+$/.test(label) && label.replace('-', '.')) || ni.root;
+  if (!who) return;
+  var pin = ni.version != null ? String(ni.version) : (path && path[2]) || (/^\/@(h?\d+)\//.exec(location.pathname) || [])[1];
+  var get = function (url) {
+    return fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r); });
+  };
+  var ask = function (part) {
+    return get('/r/ni/' + part)['catch'](function () { return get('/ni/api/' + part); });
+  };
+  (/i\d+$/.test(who) ? Promise.resolve(who) : ask('name/' + who).then(function (n) { return n.set.site; }))
+    .then(function (root) { return ask('site/' + root + (pin ? (pin.charAt(0) === 'h' ? '?h=' + pin.slice(1) : '?v=' + pin) : '')); })
+    .then(function (s) {
+      document.getElementById('block').textContent = s.version.height.toLocaleString('en-US');
+      document.getElementById('updated').hidden = false;
+    }, function () {});
+})();
+</script>
+</body>
+</html>

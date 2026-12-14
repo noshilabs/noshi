@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Breachline</title>
+<!-- breachline/index.html — the page Breachline is played on: the canvas, and over it the head-up lines, the title
+     that sits over the attract mode, and the summary at the end of a run. The game is in the scripts below. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  #hud { position: fixed; inset: 0; pointer-events: none; color: #fff; user-select: none; -webkit-user-select: none;
+    font: 500 12px/1.35 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; letter-spacing: 0.02em;
+    -webkit-font-smoothing: antialiased; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); font-variant-numeric: tabular-nums; }
+  #hud .k { opacity: 0.5; }
+  /* a dark edge to the frame at all times, and a red one when hit or nearly dead */
+  #shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,0.42) 100%); }
+  #vig { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(120,0,0,0) 50%, rgba(170,12,8,0.6) 100%); }
+  .p, .a, #sum { display: none; }
+  #hud.play .p, #hud.over .p { display: block; }
+  #hud.attract .a { display: block; }
+  #hud.over.done #sum { display: flex; }
+  #hud.over .live { opacity: 0; transition: opacity 0.6s; }
+  /* the crosshair, four hairlines that open with the spread */
+  #xh { position: absolute; left: 50%; top: 50%; }
+  #xh i { position: absolute; left: 0; top: 0; background: rgba(255,255,255,0.9); box-shadow: 0 0 1px rgba(0,0,0,0.6); }
+  #xh i:nth-child(-n+2) { width: 1px; height: 7px; }
+  #xh i:nth-child(n+3) { width: 7px; height: 1px; }
+  #xh b { position: absolute; left: -1px; top: -1px; width: 2px; height: 2px; border-radius: 1px; background: rgba(255,255,255,0.6); }
+  #hit { position: absolute; left: 50%; top: 50%; opacity: 0; transition: transform 0.12s; }
+  #hit i { position: absolute; left: 0; top: 0; width: 1px; height: 7px; background: #fff; }
+  #hit i:nth-child(1) { transform: translate(7.5px, -11.5px) rotate(45deg); }
+  #hit i:nth-child(2) { transform: translate(-8.5px, 4.5px) rotate(45deg); }
+  #hit i:nth-child(3) { transform: translate(-8.5px, -11.5px) rotate(-45deg); }
+  #hit i:nth-child(4) { transform: translate(7.5px, 4.5px) rotate(-45deg); }
+  #hit.kill { transform: scale(1.4); }
+  #hit.kill i { background: #ff5a48; }
+  #conf { position: absolute; left: 50%; top: 50%; transform: translate(18px, 14px); font-size: 11px; opacity: 0; color: rgba(255,255,255,0.9); }
+  #arc { position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%;
+    border: 2px solid transparent; border-top-color: rgba(255,70,55,0.85); opacity: 0; }
+  /* health and armour, lower left */
+  #vitals { position: absolute; left: 34px; bottom: 30px; }
+  .row { display: flex; align-items: center; gap: 10px; height: 18px; }
+  .n { width: 26px; text-align: right; font-weight: 600; }
+  .bar { position: relative; width: 132px; height: 1px; background: rgba(255,255,255,0.16); }
+  .bar b { position: absolute; inset: 0; background: rgba(255,255,255,0.85); transform-origin: 0 50%; }
+  #arb { background: rgba(255,255,255,0.5); }
+  /* rounds, lower right */
+  #ammo { position: absolute; right: 34px; bottom: 30px; text-align: right; }
+  #mag { font-size: 13px; font-weight: 600; }
+  #pips { margin-top: 6px; height: 7px; }
+  #pips i { display: inline-block; width: 2px; height: 7px; margin-left: 2px; background: rgba(255,255,255,0.8); vertical-align: top; }
+  #pips i.e { background: rgba(255,255,255,0.14); }
+  #st { height: 15px; margin-top: 4px; }
+  /* the wave, upper left; the score, upper right */
+  #wave { position: absolute; left: 34px; top: 26px; }
+  #score { position: absolute; right: 34px; top: 26px; text-align: right; }
+  #mute { position: absolute; right: 34px; top: 46px; opacity: 0; }
+  #banner { position: absolute; left: 0; right: 0; top: 29%; text-align: center; opacity: 0; transition: opacity 0.5s; }
+  #banner b { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+  #banner span { display: block; margin-top: 5px; font-size: 11px; opacity: 0.55; }
+  /* the title over the attract mode */
+  #title { position: absolute; left: 44px; bottom: 42px; }
+  #title .name { font-size: 13px; font-weight: 600; letter-spacing: 0.46em; }
+  #title .by { display: block; margin-top: 3px; font-size: 11px; opacity: 0.55; letter-spacing: 0.04em; color: inherit; text-decoration: none; pointer-events: auto; }
+  #title .by:hover { opacity: 0.9; }
+  #title .go { margin-top: 16px; font-size: 11px; opacity: 0.85; animation: breathe 2.6s ease-in-out infinite; }
+  #title .best { margin-top: 4px; font-size: 11px; opacity: 0.4; }
+  #keys { position: absolute; right: 44px; bottom: 42px; text-align: right; font-size: 11px; line-height: 1.65; opacity: 0.42; }
+  @keyframes breathe { 50% { opacity: 0.35; } }
+  #sum, #pause { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.25), rgba(0,0,0,0.7)); }
+  #sum .h { font-size: 13px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; margin-bottom: 18px; }
+  #sum .row { height: auto; gap: 34px; margin-top: 10px; }
+  #sum span { min-width: 74px; text-align: center; font-size: 13px; }
+  #sum i { display: block; font-style: normal; font-size: 11px; opacity: 0.5; margin-bottom: 2px; }
+  #sum .go, #pause .go { margin-top: 26px; font-size: 11px; opacity: 0.7; }
+  #pause { display: none; }
+  #pause b { font-size: 13px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" class="attract">
+  <div id="shade"></div>
+  <div id="vig"></div>
+  <div class="p live">
+    <div id="arc"></div>
+    <div id="xh"><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="hit"><i></i><i></i><i></i><i></i></div>
+    <div id="conf"></div>
+    <div id="vitals">
+      <div class="row"><span class="n" id="hp">100</span><span class="bar"><b id="hpb"></b></span><span class="k">Health</span></div>
+      <div class="row"><span class="n" id="ar">50</span><span class="bar"><b id="arb"></b></span><span class="k">Armor</span></div>
+    </div>
+    <div id="ammo"><div><span id="mag">30</span> <span class="k">/ 30</span></div><div id="pips"></div><div id="st" class="k"></div></div>
+    <div id="wave"><span class="k">Wave</span> <span id="wv">0</span><div><span id="left">0</span> <span class="k">sentinels</span></div></div>
+    <div id="score"><span id="sc">0</span> <span class="k">score</span></div>
+  </div>
+  <div id="mute" class="k">Sound off</div>
+  <div id="banner"></div>
+  <div class="a">
+    <div id="title">
+      <div class="name">BREACHLINE</div>
+      <a class="by" href="/ni/vale.ltc/">Dmitri Vale</a>
+      <div class="go">Click to start</div>
+      <div class="best" id="bestA"></div>
+    </div>
+    <div id="keys">WASD move &middot; Shift sprint &middot; Space jump &middot; C crouch<br>Mouse aim &middot; Click fire &middot; Right button aim<br>R reload &middot; M sound &middot; Esc pause</div>
+  </div>
+  <div id="sum"></div>
+  <div id="pause"><b>Paused</b><div class="go">Click to resume</div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="tex.js"></script>
+<script src="arena.js"></script>
+<script src="fx.js"></script>
+<script src="drones.js"></script>
+<script src="rifle.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

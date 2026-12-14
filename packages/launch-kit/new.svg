@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>NEW!</title>
+<!-- NEW! starburst: a turning yellow star with its word flashing red and blue. -->
+<style>.nws{transform-box:fill-box;transform-origin:center;animation:nws 8s linear infinite}.nwt{animation:nwt 1s steps(1) infinite}@keyframes nws{to{transform:rotate(1turn)}}@keyframes nwt{50%{fill:#1a3fd6}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<path class="nws" d="M50 2 57.2 13.7 68.4 5.7 70.6 19.2 83.9 16.1 80.8 29.4 94.3 31.6 86.3 42.8 98 50 86.3 57.2 94.3 68.4 80.8 70.6 83.9 83.9 70.6 80.8 68.4 94.3 57.2 86.3 50 98 42.8 86.3 31.6 94.3 29.4 80.8 16.1 83.9 19.2 70.6 5.7 68.4 13.7 57.2 2 50 13.7 42.8 5.7 31.6 19.2 29.4 16.1 16.1 29.4 19.2 31.6 5.7 42.8 13.7z" fill="#ffe226" stroke="#d01010" stroke-width="2.5" stroke-linejoin="round"/>
+<text class="nwt" x="50" y="59" font-family="Arial,sans-serif" font-weight="bold" font-style="italic" font-size="25" fill="#d01010" text-anchor="middle" transform="rotate(-12 50 50)">NEW!</text>
+</svg>

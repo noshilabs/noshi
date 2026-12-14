@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ni-protocol:v0:guestbook",
+  "title": "NI guestbook op",
+  "description": "A child of a site root: its owner's rules for the site's guestbook. The newest valid one wins and states all of them; they apply to every sign, earlier ones included. Documentation only: src/ops.js is the reference. Parsers ignore unknown fields, and names are normalized (trimmed, lowercased) before this schema applies.",
+  "type": "object",
+  "required": [
+    "p",
+    "op"
+  ],
+  "properties": {
+    "p": {
+      "const": "ni"
+    },
+    "op": {
+      "const": "guestbook"
+    },
+    "hide": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}i(0|[1-9][0-9]*)$",
+            "description": "A sign's inscription id: that entry is hidden."
+          },
+          {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+            "description": "A name: every sign that proves it is hidden."
+          }
+        ]
+      }
+    },
+    "signers": {
+      "enum": [
+        "anyone",
+        "names",
+        "nobody"
+      ],
+      "description": "Who may sign: anyone (the default), names (only signs that prove a name), nobody (closed)."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The main window, on the app's own pages only: the app's commands and its events. No shell, no file system, no remote pages; the window may be dragged by the menu bar; the folder dialog and links in the browser are opened by the Rust side.",
+  "windows": ["main"],
+  "local": true,
+  "permissions": ["app", "core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-start-dragging"]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-site"
+description = "Enables the site command without any pre-configured scope."
+commands.allow = ["site"]
+
+[[permission]]
+identifier = "deny-site"
+description = "Denies the site command without any pre-configured scope."
+commands.deny = ["site"]

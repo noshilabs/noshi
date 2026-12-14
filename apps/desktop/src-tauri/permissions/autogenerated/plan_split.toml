@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plan-split"
+description = "Enables the plan_split command without any pre-configured scope."
+commands.allow = ["plan_split"]
+
+[[permission]]
+identifier = "deny-plan-split"
+description = "Denies the plan_split command without any pre-configured scope."
+commands.deny = ["plan_split"]

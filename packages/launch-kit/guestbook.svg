@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 34"><title>Sign my guestbook</title>
+<!-- Guestbook button: a raised grey button with an open book and a quill that writes. -->
+<style>.gbq{transform-box:fill-box;transform-origin:0 100%;animation:gbq .9s ease-in-out infinite alternate}@keyframes gbq{to{transform:translate(4px,1px) rotate(10deg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<path d="M0 0h132v34H0z"/><path d="M0 0h131v33H0z" fill="#fff"/><path d="M1 1h130v32H1z" fill="#808080"/><path d="M1 1h129v31H1z" fill="#dfdfdf"/><path d="M2 2h128v30H2z" fill="#c0c0c0"/>
+<path d="M8 11q6-3 11 0v15q-5-3-11 0zm11 0q5-3 11 0v15q-6-3-11 0z" fill="#fff" stroke="#000080"/><path d="M11 15h5m-5 3h5m5-3h5m-5 3h4" stroke="#000080" stroke-width=".8"/>
+<path class="gbq" d="M24 22l9-14 1.6 1-9 14-2 1z" fill="#8b0000"/>
+<text x="38" y="21.5" font-family="Arial,sans-serif" font-size="10.5" font-weight="bold" textLength="87" lengthAdjust="spacingAndGlyphs">Sign my Guestbook</text>
+</svg>

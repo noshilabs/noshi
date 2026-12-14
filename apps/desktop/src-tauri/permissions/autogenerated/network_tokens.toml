@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-network-tokens"
+description = "Enables the network_tokens command without any pre-configured scope."
+commands.allow = ["network_tokens"]
+
+[[permission]]
+identifier = "deny-network-tokens"
+description = "Denies the network_tokens command without any pre-configured scope."
+commands.deny = ["network_tokens"]

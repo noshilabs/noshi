@@ -1,0 +1,20 @@
+WWW - World Wide Web at NIKHEF
+
+   Help [1]     About this program, and the World-Wide Web
+
+   NIKHEF [2]   NIKHEF information
+
+   CERN [3]     CERN Information, ftp access to file server asis01.cern.ch [4]
+
+   HEP [5]      High Energy Physics
+
+   WWW [6]      The home page of WWW on info.cern.ch
+
+   NETFIND [7]  World Wide User Lookup of email addresses
+
+       [End]
+
+1-7, Quit, or Help:
+
+-- Transcribed by noshi on 2026-12-09 from Nikhef's picture of its 1992 page (linemode.png), as shown at
+   https://www.nikhef.nl/en/about-nikhef/history/nikhef-and-the-www/

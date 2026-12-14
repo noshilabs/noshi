@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 31"><title>On-chain on Litecoin</title>
+<!-- 88x31 button: "on-chain, on Litecoin" in silver and blue, with a chain link; the second line glows. -->
+<style>.ocl{animation:ocl 2s ease-in-out infinite alternate}@keyframes ocl{to{fill:#fff}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<path d="M0 0h88v31H0z"/><path d="M1 1h86v29H1z" fill="#345d9d"/><path d="M2 2h26v27H2z" fill="#d9dbdd"/><path d="M2 2h26v2H2z" fill="#fff"/>
+<g fill="none" stroke="#345d9d" stroke-width="2.4"><rect x="4.5" y="11.5" width="13" height="7" rx="3.5" transform="rotate(-35 11 15)"/><rect x="12.5" y="12.5" width="13" height="7" rx="3.5" transform="rotate(-35 19 16)"/></g>
+<text x="57.5" y="13.5" font-family="Verdana,Arial,sans-serif" font-size="8.5" font-weight="bold" fill="#fff" text-anchor="middle" textLength="52" lengthAdjust="spacingAndGlyphs">ON-CHAIN</text>
+<text class="ocl" x="57.5" y="24.5" font-family="Verdana,Arial,sans-serif" font-size="7.5" fill="#a9c8f5" text-anchor="middle" textLength="50" lengthAdjust="spacingAndGlyphs">on Litecoin</text>
+</svg>

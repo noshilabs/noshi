@@ -1,0 +1,25 @@
+/* terminal.css — the look of the page a Z-machine story is played on (terminal.js). One inscription, named by every
+   story's tree; a story's page picks its color with a class on <body>. */
+html { --ink: #d8f5dd; --dim: #6f9a7a; --ground: #07130c; --panel: #0d1f14; background: var(--ground); color: var(--ink); font: 16px/1.5 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+.amber { --ink: #ffd9a0; --dim: #a8834c; --ground: #140d04; --panel: #20160a; }
+.ice { --ink: #d6ecff; --dim: #7391ad; --ground: #06101a; --panel: #0c1b2a; }
+.chalk { --ink: #ece8dc; --dim: #96917f; --ground: #101010; --panel: #1b1b1a; }
+body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 24vw); grid-template-rows: auto minmax(0, 1fr); background: var(--ground); color: var(--ink); }
+header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 2vw; padding: 2.2vh 3vw 1.6vh; border-bottom: 1px solid var(--dim); }
+h1 { margin: 0; font-size: clamp(26px, 3.4vw, 54px); font-weight: 400; line-height: 1; }
+h1 span { font-size: 45%; font-style: italic; color: var(--dim); margin-left: .5em; }
+.by { margin: 0 0 0 auto; color: var(--dim); font-size: 14px; text-align: right; }
+.screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: calc(100vh - 9vh - 34px); min-height: 320px; padding: 0 3vw 2vh; font: clamp(14px, 1.15vw, 19px)/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.bar { display: flex; justify-content: space-between; gap: 2em; margin: 1.4vh 0; padding: 4px 10px; background: var(--ink); color: var(--ground); font-weight: bold; }
+#out { margin: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+#out b { color: var(--dim); font-weight: normal; }
+#line { display: flex; gap: .6em; align-items: baseline; margin: 0; padding-top: 1vh; border-top: 1px solid var(--dim); }
+#say { flex: 1; min-width: 0; padding: 4px 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; caret-color: var(--ink); }
+#say:focus-visible { box-shadow: 0 2px 0 var(--ink); }
+aside { padding: 2.4vh 2vw 3vh; background: var(--panel); border-left: 1px solid var(--dim); font-size: 15px; overflow-y: auto; }
+aside h2 { margin: 1.4em 0 .3em; font: 600 11px/1.4 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+aside h2:first-child { margin-top: 0; }
+aside p { margin: 0 0 .7em; }
+aside a { color: var(--ink); overflow-wrap: anywhere; }
+aside code { font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+@media (max-width: 820px) { body { grid-template-columns: 1fr; } aside { border-left: 0; border-top: 1px solid var(--dim); } .screen { height: 70vh; } }

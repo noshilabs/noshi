@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, insert an image, on a 16 px grid -->
+<path d="M1.5 2.5h13v11h-13z" fill="#9FD3F2" stroke="#000"/>
+<circle cx="11" cy="5.5" r="1.5" fill="#FFD84D" stroke="#000"/>
+<path d="M2 13 6 8l3 3.5 2-2 3 3.5z" fill="#3DBE5A" stroke="#000" stroke-linejoin="round"/>
+</svg>

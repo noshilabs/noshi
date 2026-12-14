@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-file-types"
+description = "Enables the file_types command without any pre-configured scope."
+commands.allow = ["file_types"]
+
+[[permission]]
+identifier = "deny-file-types"
+description = "Denies the file_types command without any pre-configured scope."
+commands.deny = ["file_types"]

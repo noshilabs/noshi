@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fees and postage · noshi docs</title>
+  <meta name="description" content="Browsing is free. Writing to Litecoin costs a network fee, paid to Litecoin's miners, and each inscription keeps a little postage that stays yours. noshi shows both before anything is sent." />
+  <meta property="og:site_name" content="noshi docs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://docs.noshi.cc/fees/" />
+  <meta property="og:title" content="Fees and postage · noshi docs" />
+  <meta property="og:description" content="Browsing is free. Writing to Litecoin costs a network fee, paid to Litecoin's miners, and each inscription keeps a little postage that stays yours. noshi shows both before anything is sent." />
+  <meta property="og:image" content="https://docs.noshi.cc/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fees and postage · noshi docs" />
+  <meta name="twitter:description" content="Browsing is free. Writing to Litecoin costs a network fee, paid to Litecoin's miners, and each inscription keeps a little postage that stays yours. noshi shows both before anything is sent." />
+  <meta name="twitter:image" content="https://docs.noshi.cc/og.png" />
+  <link rel="icon" href="../../brand/icon_n_black.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../../fonts/fonts.css" />
+  <link rel="stylesheet" href="../docs.css" />
+</head>
+<body data-root="../">
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="bar">
+    <button class="bar__menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg></button>
+    <a class="bar__brand" href="https://noshi.cc/"><span class="tile" aria-hidden="true"><svg viewBox="0 0 600 606"><use href="#n" /></svg></span>noshi</a>
+    <a class="bar__docs" href="../">Docs</a>
+    <button class="bar__search" type="button" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><span>Search the docs</span><kbd>⌘K</kbd></button>
+    <nav class="bar__links" aria-label="noshi">
+      <a href="https://noshi.cc/">Home</a>
+      <a href="https://app.noshi.cc/">Web App</a>
+      <a href="https://market.noshi.cc/">Market</a>
+      <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
+      <a class="bar__pill" href="https://wallet.noshi.cc/">Get Wallet</a>
+    </nav>
+  </header>
+  <div class="frame">
+    <aside class="side" id="side" aria-label="Pages"><nav><div class="side__group"><p class="side__head">Start here</p><ul><li><a href="../">Welcome</a></li><li><a href="../install/">Install</a></li><li><a href="../networks/">Networks</a></li><li><a href="../the-window/">The window</a></li></ul></div><div class="side__group"><p class="side__head">The basics</p><ul><li><a href="../litecoin/">Litecoin in plain words</a></li><li><a href="../inscriptions/">Ordinals and inscriptions</a></li><li><a href="../names/">How names work</a></li><li><a href="../sites/">How sites work</a></li><li><a href="../fees/" aria-current="page">Fees and postage</a></li></ul></div><div class="side__group"><p class="side__head">Browsing</p><ul><li><a href="../find/">Find anything</a></li><li><a href="../webrings/">Webrings</a></li><li><a href="../files/">Files</a></li><li><a href="../page-info/">Page info</a></li></ul></div><div class="side__group"><p class="side__head">Your wallet</p><ul><li><a href="../wallet/">Create or restore</a></li><li><a href="../send-receive/">Receive and send</a></li><li><a href="../coins/">Coins and inscriptions</a></li><li><a href="../tokens/">Tokens</a></li><li><a href="../activity/">Activity</a></li><li><a href="../safety/">Keep it safe</a></li></ul></div><div class="side__group"><p class="side__head">Making things</p><ul><li><a href="../claim-a-name/">Claim a name</a></li><li><a href="../new-site/">Make a site</a></li><li><a href="../publish/">Publish and versions</a></li><li><a href="../inscribe/">Inscribe a file</a></li><li><a href="../guestbooks/">Guestbooks</a></li></ul></div><div class="side__group"><p class="side__head">Agents and the terminal</p><ul><li><a href="../agents/">Connect an agent</a></li><li><a href="../approvals/">Approvals and allowances</a></li><li><a href="../terminal/">noshi in the terminal</a></li></ul></div><div class="side__group"><p class="side__head">Reference</p><ul><li><a href="../shortcuts/">Keyboard shortcuts</a></li><li><a href="../glossary/">Glossary</a></li><li><a href="../faq/">FAQ</a></li><li><a href="../privacy/">Privacy policy</a></li></ul></div></nav></aside>
+    <main class="page" id="content">
+      <article>
+        <p class="page__group">The basics</p>
+        <h1>Fees and postage</h1>
+        <p class="page__lede">Browsing is free. Writing to Litecoin costs a network fee, paid to Litecoin's miners, and each inscription keeps a little postage that stays yours. noshi shows both before anything is sent.</p>
+<h2 id="what-costs-nothing"><a class="anchor" href="#what-costs-nothing" aria-hidden="true" tabindex="-1">#</a>What costs nothing</h2>
+<p>Looking round costs nothing and needs no wallet: opening sites, going round webrings, searching, reading old versions, browsing files. So does planning: noshi works out what anything would cost without sending a thing.</p>
+<h2 id="the-network-fee"><a class="anchor" href="#the-network-fee" aria-hidden="true" tabindex="-1">#</a>The network fee</h2>
+<p>Anything that writes to Litecoin pays a <strong>network fee</strong> to the miners who put it in a block. It depends on the size of what you send, not on its value, and on how busy Litecoin is.</p>
+<ul><li><strong>A payment</strong> is small: a few hundred litoshis at Litecoin's usual rate.</li><li><strong>An inscription</strong> is bigger, because the file is part of it. The fee grows with the file.</li><li><strong>A site version</strong> writes only the files that changed, plus a short list of all its files.</li></ul>
+<p>As a guide, at Litecoin's usual rate of 1 litoshi per byte, publishing a 20 KB site costs about 5,000 litoshis (0.00005 LTC) in fees.</p>
+<p>noshi charges nothing of its own. The whole fee goes to Litecoin's miners.</p>
+<p>When you inscribe, the review may also offer a <strong>tip</strong>: an optional gift to The New Internet. It is never added unless you choose an amount, and Preferences › Fees sets whether one is offered.</p>
+<h2 id="postage"><a class="anchor" href="#postage" aria-hidden="true" tabindex="-1">#</a>Postage</h2>
+<p>Every inscription sits on a small coin of <strong>0.0001 LTC</strong>, its postage. Postage isn't spent: it stays in your wallet with the inscription, and goes with it if you send or sell it. A whole site version shares one postage, however many files it has.</p>
+<p>Your wallet shows postage apart from the money you can spend, as <strong>With your names and sites</strong>.</p>
+<h2 id="before-you-approve"><a class="anchor" href="#before-you-approve" aria-hidden="true" tabindex="-1">#</a>Before you approve</h2>
+<p>Every spend in noshi opens a review first. It lists:</p>
+<ul><li>what you are doing, in words;</li><li>every coin it will use, and every coin it will make, change included;</li><li>the network fee, and the postage;</li><li>the change that comes back to you.</li></ul>
+<p>Nothing is sent until you approve it, and you can cancel at that point at no cost. See <a href="../approvals/">Approvals and allowances</a> for what changes when an agent asks.</p>
+<h2 id="limits-and-a-warning"><a class="anchor" href="#limits-and-a-warning" aria-hidden="true" tabindex="-1">#</a>Limits, and a warning</h2>
+<p>A typo in a fee rate could cost a fortune, so noshi has limits:</p>
+<ul><li><strong>It refuses</strong> a transaction that would pay more than 0.1 LTC in fees, or more than 1,000 litoshis a vbyte. These are Litecoin Core's own limits.</li><li><strong>Preferences › Fees › Guard</strong> sets a lower one for the app: the highest fee rate it plans at, 100 litoshis a vbyte unless you change it.</li><li><strong>It warns</strong> when the speed you chose is far above what the network asks: more than 4 times the rate that makes the next block, and at least 10 litoshis a vbyte more. <strong>Use Fast Speed</strong> switches to that rate.</li></ul>
+<figure class="shot"><img src="../img/fee-warning.webp" alt="A review warning that the fee rate is far above what the network asks" loading="lazy" /><figcaption>The review, when the fee rate is far above what the network asks.</figcaption></figure>
+<p>When a spend is over a limit, the review says <strong>The fee is over the limit, so nothing was planned</strong>, with <strong>Use Normal Speed</strong>.</p>
+<p>To pay more than 0.1 LTC on purpose, use the terminal: <code>--max-fee</code> raises it for one spend, and <code>noshi config set maxFee</code> for a network. The app reads that setting when it starts. Agents can't raise it. See <a href="../terminal/#fee-limits">noshi in the terminal</a>.</p>
+      </article>
+      <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../sites/"><span>Previous</span>How sites work</a><a class="pager__next" href="../find/"><span>Next</span>Find anything</a></nav>
+      <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
+    </main>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#what-costs-nothing">What costs nothing</a></li><li class="toc--2"><a href="#the-network-fee">The network fee</a></li><li class="toc--2"><a href="#postage">Postage</a></li><li class="toc--2"><a href="#before-you-approve">Before you approve</a></li><li class="toc--2"><a href="#limits-and-a-warning">Limits, and a warning</a></li></ul></nav>
+  </div>
+  <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+    <div class="find__box">
+      <label class="find__field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="find-list" /><kbd>esc</kbd></label>
+      <ul class="find__list" id="find-list" role="listbox"></ul>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="n" transform="translate(0 606)" d="M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z" /></defs>
+</svg>
+  <script src="../docs.js" defer></script>
+</body>
+</html>

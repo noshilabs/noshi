@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 31"><title>Best viewed in noshi</title>
+<!-- 88x31 button: "best viewed in noshi", the name set in plain sans-serif, with a passing gleam. -->
+<style>.bvs{animation:bvs 3.5s ease-in-out infinite}@keyframes bvs{0%{transform:translateX(-20px)}50%,to{transform:translateX(110px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><linearGradient id="bvg" x2="0" y2="1"><stop offset="0" stop-color="#30353d"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="bvt" x2="0" y2="1"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#a6a9aa"/></linearGradient><clipPath id="bvc"><path d="M1 1h86v29H1z"/></clipPath></defs>
+<path d="M0 0h88v31H0z" fill="#a6a9aa"/><path d="M1 1h86v29H1z" fill="url(#bvg)"/>
+<text x="44" y="10.5" font-family="Verdana,Arial,sans-serif" font-size="6.2" fill="#b8bcc2" text-anchor="middle" textLength="66" lengthAdjust="spacingAndGlyphs">BEST VIEWED IN</text>
+<text x="44" y="26" font-family="Arial,Helvetica,sans-serif" font-size="15.5" font-weight="bold" fill="url(#bvt)" text-anchor="middle">noshi</text>
+<path class="bvs" clip-path="url(#bvc)" d="M0 0h8L0 31h-8z" fill="#fff" opacity=".22"/>
+</svg>

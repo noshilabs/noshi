@@ -1,0 +1,25 @@
+{
+  "name": "ni-builder",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The New Internet's site builder: claim a name, build a home page, publish versions on Litecoin, all in the browser.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "ni-playground": "file:../playground",
+    "ni-protocol": "file:../protocol",
+    "ni-sites": "file:../sites",
+    "ni-wallet": "file:../wallet"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

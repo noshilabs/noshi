@@ -1,0 +1,26 @@
+{
+  "name": "ni-playground",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The public playground on our Litecoin regtest chain: the builder app, ord's JSON, an esplora subset, a faucet, a miner and the network view.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js"
+  },
+  "bin": {
+    "ni-playground": "./bin/ni-playground.js"
+  },
+  "scripts": {
+    "start": "node bin/ni-playground.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ni-netview": "file:../netview",
+    "ni-wallet": "file:../wallet"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

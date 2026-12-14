@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ni-protocol:v0:sign",
+  "title": "NI sign op",
+  "description": "A visitor's entry in a site's guestbook. With a name, it counts as that name's only when the inscription is a child of the name's winning registration; otherwise it is anonymous. Its time is its block's. Documentation only: src/ops.js is the reference. Parsers ignore unknown fields, and names are normalized (trimmed, lowercased) before this schema applies.",
+  "type": "object",
+  "required": [
+    "p",
+    "op",
+    "site",
+    "message"
+  ],
+  "properties": {
+    "p": {
+      "const": "ni"
+    },
+    "op": {
+      "const": "sign"
+    },
+    "site": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}i(0|[1-9][0-9]*)$",
+      "description": "The site's root inscription id <txid>i<n> (n fits a u32)."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+      "description": "The signer's name, label.tld after trimming and lowercasing."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280,
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]*$",
+      "description": "Plain text: line feeds, but no other control characters and no bidirectional controls. Lengths count code points."
+    }
+  }
+}

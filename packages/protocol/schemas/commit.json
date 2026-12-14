@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ni-protocol:v0:commit",
+  "title": "NI commit op",
+  "description": "A child of a site root: one version of the site. HEAD is the newest valid commit child. Documentation only: src/ops.js is the reference. Parsers ignore unknown fields, and names are normalized (trimmed, lowercased) before this schema applies.",
+  "type": "object",
+  "required": [
+    "p",
+    "op",
+    "tree"
+  ],
+  "properties": {
+    "p": {
+      "const": "ni"
+    },
+    "op": {
+      "const": "commit"
+    },
+    "tree": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1000,
+      "propertyNames": {
+        "pattern": "^(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9._~!$&'()*+,;=:@-]+(/[A-Za-z0-9._~!$&'()*+,;=:@-]+)*$",
+        "maxLength": 255
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^([0-9a-f]{64})?i(0|[1-9][0-9]*)$",
+        "description": "Absolute inscription id, or i<n>: inscription n of the commit's own transaction."
+      },
+      "description": "The whole site: path → file inscription."
+    },
+    "parent": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}i(0|[1-9][0-9]*)$",
+      "description": "The previous commit."
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "rings": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}i(0|[1-9][0-9]*)$",
+        "description": "Absolute inscription id <txid>i<n> (n fits a u32)."
+      },
+      "description": "Webrings this version shows the ring bar for."
+    }
+  }
+}

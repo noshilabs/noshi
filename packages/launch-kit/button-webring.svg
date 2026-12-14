@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 31"><title>Webring member</title>
+<!-- 88x31 button: "webring member", three sites going round a dotted ring. -->
+<style>.wbr{transform-origin:15px 15.5px;animation:wbr 4s linear infinite}@keyframes wbr{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<path d="M0 0h88v31H0z" fill="#fff"/><path d="M1 1h86v29H1z" fill="#3d0a5c"/>
+<circle cx="15" cy="15.5" r="9" fill="none" stroke="#c9f" stroke-dasharray="1.5 2"/>
+<g class="wbr"><circle cx="15" cy="6.5" r="2.6" fill="#ff0"/><circle cx="22.8" cy="20" r="2.6" fill="#0ff"/><circle cx="7.2" cy="20" r="2.6" fill="#f6f"/></g>
+<text x="56" y="14" font-family="Verdana,Arial,sans-serif" font-size="9.5" font-weight="bold" fill="#ff0" text-anchor="middle" textLength="54" lengthAdjust="spacingAndGlyphs">WEBRING</text>
+<text x="56" y="25" font-family="Verdana,Arial,sans-serif" font-size="8" fill="#fff" text-anchor="middle">member</text>
+</svg>

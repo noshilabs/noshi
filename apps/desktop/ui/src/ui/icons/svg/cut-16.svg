@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<!-- The New Internet, cut, on a 16 px grid -->
+<path d="M6.2 9.2 11 1M9.8 9.2 5 1" stroke="#000" stroke-width="2"/>
+<path d="M6.2 9.2 11 1M9.8 9.2 5 1" stroke="#C0C0C0" stroke-width=".8"/>
+<circle cx="4.5" cy="12" r="2.5" fill="#fff" stroke="#D2402F" stroke-width="1.6"/>
+<circle cx="11.5" cy="12" r="2.5" fill="#fff" stroke="#D2402F" stroke-width="1.6"/>
+</svg>

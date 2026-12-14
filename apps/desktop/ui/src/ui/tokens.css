@@ -1,0 +1,386 @@
+/* ni-desktop-ui: the tokens of the two looks, the one place colors, type, bevels and sizes are defined.
+   Classic (the Windows era: navy title bars, square bevels, Tahoma) is the default; Platinum (Mac OS 8: pinstripes,
+   rounded buttons, Geneva) overrides it under data-look="platinum". public/theme.js sets data-look before the first
+   paint. System fonts only, with fallbacks; nothing is bundled. No dark mode.
+
+   The scale is large and calm, like Mac OS 8 with large icons or Windows 98 with Large Fonts: 14 px text, 32 px
+   buttons and toolbar icons, 40 px rows. The chrome is gray "face" with bevels; the page is white with navy (Classic) or platinum (Mac) box bars and blue
+   links. People's sites keep their own style inside a sunken frame. The older token names at the end (--bg, --fg,
+   --accent…) map onto these, for the components that still read them. */
+
+:root {
+  color-scheme: light;
+
+  /* type */
+  --font-ui: Tahoma, Verdana, 'Segoe UI', Geneva, sans-serif;
+  --font-page: Verdana, Tahoma, Geneva, sans-serif;
+  --font-mono: 'Lucida Console', Consolas, Monaco, Menlo, monospace;
+  --font-sans: var(--font-ui);
+  --text-2xs: 11px;
+  --lh-2xs: 14px;
+  --text-xs: 12px;
+  --lh-xs: 16px;
+  --text-sm: 13px;
+  --lh-sm: 18px;
+  --text-base: 14px;
+  --lh-base: 20px;
+  --text-md: 15px;
+  --lh-md: 21px;
+  --text-lg: 17px;
+  --lh-lg: 23px;
+  --text-xl: 21px;
+  --lh-xl: 27px;
+  --text-2xl: 26px;
+  --lh-2xl: 32px;
+  --weight-regular: 400;
+  --weight-medium: 400;
+  --weight-semibold: 700;
+  --tracking-base: 0;
+  --tracking-tight: 0;
+  --tracking-caps: 0.02em;
+
+  /* space: a 2 px grid, mostly 4 */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* the face of the chrome and its bevels */
+  --face: #d4d0c8;
+  --face-hi: #e4e1da;
+  --hi: #ffffff;
+  --lo: #808080;
+  --dk: #404040;
+  --ink: #000000;
+  --raised: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--face-hi);
+  --sunken: inset 1px 1px var(--lo), inset -1px -1px var(--hi), inset 2px 2px var(--dk), inset -2px -2px var(--face-hi);
+  --raised-thin: inset -1px -1px var(--lo), inset 1px 1px var(--hi);
+  --sunken-thin: inset 1px 1px var(--lo), inset -1px -1px var(--hi);
+  --pressed: inset 1px 1px var(--dk), inset -1px -1px var(--hi), inset 2px 2px var(--lo), inset -2px -2px var(--face-hi);
+  --etched: inset 1px 1px var(--lo), inset -1px -1px var(--hi), 1px 1px 0 var(--hi);
+  --drop: 3px 3px 0 rgb(0 0 0 / 0.32);
+  --dither: repeating-conic-gradient(var(--hi) 0 25%, var(--face) 0 50%) 0 0 / 2px 2px;
+
+  /* the page */
+  --page: #ffffff;
+  --text: #000000;
+  --muted: #555555;
+  --faint: #808080;
+  --rule: #c8c8c8;
+  --link: #0033cc;
+  --link-visited: #551a8b;
+
+  /* title bars: the window's, and the bars on boxes in the page */
+  --title-bg: linear-gradient(90deg, #0a246a, #a6caf0);
+  --title-fg: #ffffff;
+  --title-off-bg: linear-gradient(90deg, #808080, #c0c0c0);
+  --bar-bg: linear-gradient(90deg, #0a246a, #3a6ea5);
+  --bar-fg: #ffffff;
+  --bar-line: transparent;
+  --box-line: var(--lo);
+  --box-inset: inset 1px 1px 0 var(--hi);
+
+  /* selection: menus, lists, text */
+  --hl: #0a246a;
+  --hl-fg: #ffffff;
+  --meter: #0a246a;
+
+  /* controls */
+  --control-sm: 26px;
+  --control-md: 32px;
+  --control-lg: 40px;
+  --btn-bg: var(--face);
+  --btn-line: none;
+  --btn-radius: 0;
+  --btn-shadow: var(--raised);
+  --btn-active-bg: var(--face);
+  --btn-active-fg: var(--ink);
+  --btn-active-shadow: inset 0 0 0 1px var(--dk), inset 1px 1px 0 1px var(--lo);
+  --field-shadow: var(--sunken);
+  --field-focus: inset 1px 1px var(--lo), inset -1px -1px var(--hi), inset 2px 2px var(--hl), inset -2px -2px var(--face-hi);
+  --focus: #000000;
+
+  /* status */
+  --green: #00702e;
+  --green-bg: #eff8ef;
+  --green-line: #9cc79f;
+  --amber: #7a5200;
+  --amber-dot: #f2b705;
+  --amber-bg: #fffbe6;
+  --amber-line: #e5cf86;
+  --red: #b3261e;
+  --red-bg: #fdedec;
+  --red-line: #e3a29c;
+  --blue-bg: #eef3fb;
+  --blue-line: #a9bcdd;
+  --tip-bg: #ffffe1;
+  --found-bg: #eff8ef;
+  --found-line: #9cc79f;
+
+  /* sizes of the chrome */
+  --titlebar: 28px;
+  --menubar: 26px;
+  --toolbar: 76px;
+  --locbar: 46px;
+  --statusbar: 30px;
+  --row: 40px;
+  --row-dense: 32px;
+  --inspector: 400px;
+  --content-max: 1180px;
+
+  /* motion: short and plain */
+  --ease: steps(4, end);
+  --fast: 60ms;
+  --medium: 120ms;
+
+  --z-sticky: 5;
+  --z-chrome: 20;
+  --z-overlay: 40;
+  --z-toast: 60;
+
+  /* shapes: square */
+  --radius-1: 0;
+  --radius-2: 0;
+  --radius-3: 0;
+  --hairline: 1px;
+
+  /* the older names, which some components still read */
+  --bg: var(--page);
+  --bg-subtle: #f4f4f4;
+  --bg-muted: #ececec;
+  --bg-emphasis: var(--face);
+  --bg-inset: #f7f7f7;
+  --bg-overlay: var(--face);
+  --border: var(--rule);
+  --border-strong: var(--lo);
+  --fg: var(--text);
+  --fg-muted: #333333;
+  --fg-subtle: var(--muted);
+  --fg-faint: var(--faint);
+  --fg-inverse: #ffffff;
+  --accent: var(--hl);
+  --accent-hover: #102f85;
+  --accent-active: #081c52;
+  --accent-text: var(--link);
+  --accent-subtle: var(--blue-bg);
+  --accent-border: var(--blue-line);
+  --on-accent: #ffffff;
+  --ok: var(--green);
+  --ok-subtle: var(--green-bg);
+  --ok-border: var(--green-line);
+  --warn: var(--amber);
+  --warn-dot: var(--amber-dot);
+  --warn-subtle: var(--amber-bg);
+  --warn-border: var(--amber-line);
+  --danger: var(--red);
+  --danger-subtle: var(--red-bg);
+  --danger-border: var(--red-line);
+  --neutral: var(--muted);
+  --neutral-subtle: #eeeeee;
+  --neutral-border: var(--rule);
+  --mainnet-bg: var(--red);
+  --mainnet-fg: #ffffff;
+  --shadow-overlay: var(--drop);
+  --shadow-popover: 2px 2px 0 rgb(0 0 0 / 0.28);
+  --backdrop: transparent;
+  --selection: var(--hl);
+  --scrollbar: var(--face);
+  --topbar: var(--locbar);
+  --sidebar: 0px;
+  --sheet: 560px;
+
+  --diff-add: #e6f4e6;
+  --diff-add-strong: #c6e6c6;
+  --diff-del: #fbe9e9;
+  --diff-del-strong: #f2c9c9;
+
+  /* source colors, as in an HTML editor of the time */
+  --code-keyword: #800080;
+  --code-tag: #000080;
+  --code-attr: #7f0000;
+  --code-string: #0000ff;
+  --code-number: #008080;
+  --code-comment: #008000;
+  --code-punct: #000080;
+}
+
+:root[data-look='platinum'] {
+  --font-ui: Geneva, 'Lucida Grande', Verdana, Tahoma, sans-serif;
+  --font-page: Geneva, 'Lucida Grande', Verdana, sans-serif;
+  --font-mono: Monaco, Menlo, 'Lucida Console', Consolas, monospace;
+
+  --face: #dddddd;
+  --face-hi: #eeeeee;
+  --lo: #999999;
+  --dk: #555555;
+  --raised: inset 1px 1px var(--hi), inset -1px -1px var(--lo);
+  --sunken: inset 1px 1px var(--dk), inset -1px -1px var(--hi), inset 2px 2px #cccccc;
+  --pressed: inset 1px 1px var(--dk), inset -1px -1px var(--face-hi);
+  --drop: 2px 2px 0 rgb(0 0 0 / 0.3);
+
+  --title-bg: repeating-linear-gradient(#c9c9c9 0 1px, #f4f4f4 1px 2px);
+  --title-fg: #000000;
+  --title-off-bg: #eeeeee;
+  --bar-bg: linear-gradient(#f7f7f7, #d9d9d9);
+  --bar-fg: #000000;
+  --bar-line: #999999;
+  --box-line: #888888;
+  --box-inset: none;
+
+  --hl: #3d3dae;
+  --meter: #5a5acf;
+
+  --btn-bg: linear-gradient(#ffffff, #d4d4d4);
+  --btn-line: 1px solid #000000;
+  --btn-radius: 4px;
+  --btn-shadow: inset 1px 1px #ffffff, inset -1px -1px #a0a0a0;
+  --btn-active-bg: linear-gradient(#6f6f6f, #9a9a9a);
+  --btn-active-fg: #ffffff;
+  --btn-active-shadow: inset 1px 1px #4a4a4a, inset -1px -1px #b0b0b0;
+  --field-shadow: inset 1px 1px #555555, inset -1px -1px #ffffff, inset 2px 2px #cccccc;
+  --field-focus: inset 1px 1px #555555, inset -1px -1px #ffffff, inset 2px 2px #cccccc, 0 0 0 2px #8f8fe0;
+  --focus: #6464d8;
+
+  --green: #2e6b2e;
+  --found-bg: #eeeeff;
+  --found-line: #aaaadd;
+  --amber-bg: #fffff0;
+
+  --accent-hover: #34349a;
+  --accent-active: #2a2a80;
+  --scrollbar: #dddddd;
+}
+
+/* Graphite: the same desktop drawn for today. The big labeled toolbar, the box bars, the Go to bar and blue links
+   stay; the type is the system's own, bars are flat, edges are hairlines, windows and menus float on soft shadows,
+   and the icons are line drawings (ui/icons/line.ts). Light, and dark under data-scheme="dark". It sits on Platinum
+   (data-look="platinum" data-finish="graphite"), so only tokens change here. */
+:root[data-finish='graphite'] {
+  --font-ui: system-ui, -apple-system, 'Helvetica Neue', 'Segoe UI', sans-serif;
+  --font-page: system-ui, -apple-system, 'Helvetica Neue', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --face: #f1f1ef;
+  --face-hi: #f8f8f7;
+  --hi: #ffffff;
+  --lo: #cfcdc8;
+  --dk: #8a8883;
+  --ink: #17181a;
+  --raised: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  --sunken: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  --raised-thin: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  --sunken-thin: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  --pressed: inset 0 0 0 1px rgb(0 0 0 / 0.16), inset 0 1px 2px rgb(0 0 0 / 0.12);
+  --etched: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  --drop: 0 0 0 1px rgb(0 0 0 / 0.1), 0 18px 48px rgb(0 0 0 / 0.2), 0 4px 12px rgb(0 0 0 / 0.1);
+  --text: #17181a;
+  --muted: #5d5f66;
+  --faint: #8b8d93;
+  --rule: #e4e3df;
+  --link: #1d4ed8;
+  --title-bg: var(--face-hi);
+  --title-off-bg: var(--face-hi);
+  --title-fg: var(--ink);
+  --bar-fg: var(--ink);
+  --bar-bg: #f6f6f4;
+  --bar-line: #e0dfdb;
+  --box-line: #dcdad5;
+  --hl: #2747d8;
+  --meter: #2747d8;
+  --btn-bg: #ffffff;
+  --btn-line: 1px solid #cfcdc8;
+  --btn-radius: 8px;
+  --btn-shadow: 0 1px 1px rgb(0 0 0 / 0.05);
+  --btn-active-bg: #17181a;
+  --btn-active-fg: #ffffff;
+  --btn-active-shadow: none;
+  --field-shadow: inset 0 0 0 1px #cfcdc8;
+  --field-focus: inset 0 0 0 1px var(--hl), 0 0 0 3px rgb(39 71 216 / 0.22);
+  --focus: #2747d8;
+  --shadow-popover: 0 0 0 1px rgb(0 0 0 / 0.1), 0 10px 28px rgb(0 0 0 / 0.16);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --fast: 90ms;
+  --medium: 140ms;
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+}
+
+:root[data-finish='graphite'][data-scheme='dark'] {
+  color-scheme: dark;
+  --face: #232427;
+  --face-hi: #2b2c30;
+  --hi: #3a3b40;
+  --lo: #3d3e44;
+  --dk: #0e0e10;
+  --ink: #f2f2f3;
+  --raised: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --sunken: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  --raised-thin: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --sunken-thin: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  --pressed: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --etched: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --drop: 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 48px rgb(0 0 0 / 0.6);
+  --page: #17181a;
+  --text: #ececee;
+  --muted: #a4a6ad;
+  --faint: #7d7f87;
+  --rule: #303136;
+  --link: #8ab0ff;
+  --link-visited: #c3a6ff;
+  --bar-bg: #222327;
+  --bar-line: #303136;
+  --box-line: #34353a;
+  --hl: #4f74ff;
+  --meter: #4f74ff;
+  --btn-bg: #2f3035;
+  --btn-line: 1px solid #45464c;
+  --btn-shadow: none;
+  --btn-active-bg: var(--hl);
+  --btn-active-fg: #ffffff;
+  --field-shadow: inset 0 0 0 1px #45464c;
+  --field-focus: inset 0 0 0 1px var(--hl), 0 0 0 3px rgb(79 116 255 / 0.3);
+  --focus: #7f9bff;
+  --green: #5fd08a;
+  --green-bg: #16301f;
+  --green-line: #27573a;
+  --amber: #f0c060;
+  --amber-bg: #33290f;
+  --amber-line: #5c4a1b;
+  --red: #ff7b72;
+  --red-bg: #3a1a18;
+  --red-line: #6e2f2a;
+  --blue-bg: #1b2540;
+  --blue-line: #30406e;
+  --tip-bg: #2f3035;
+  --found-bg: #1b2540;
+  --found-line: #30406e;
+  --bg-subtle: #1e1f22;
+  --bg-muted: #26272b;
+  --bg-inset: #1c1d20;
+  --fg-muted: #d0d1d6;
+  --accent-hover: #6a89ff;
+  --accent-active: #3c5fe6;
+  --neutral-subtle: #26272b;
+  --mainnet-bg: #b3261e;
+  --shadow-popover: 0 0 0 1px rgb(255 255 255 / 0.1), 0 10px 28px rgb(0 0 0 / 0.5);
+  --diff-add: #173022;
+  --diff-add-strong: #1f4a31;
+  --diff-del: #3a1c1b;
+  --diff-del-strong: #5a2826;
+  --code-keyword: #d7a6ff;
+  --code-tag: #8ab0ff;
+  --code-attr: #f0a58f;
+  --code-string: #9ad3ff;
+  --code-number: #7fd6c7;
+  --code-comment: #7fbf7f;
+  --code-punct: #a4a6ad;
+}

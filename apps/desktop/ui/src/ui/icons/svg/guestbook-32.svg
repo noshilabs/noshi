@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+<!-- The New Internet, guestbook, on a 32 px grid -->
+<path d="M2.5 6.5c4-2.2 8-2.2 12.5.8v19.4c-4.5-3-8.5-3-12.5-.8z" fill="#fff" stroke="#000" stroke-linejoin="round"/>
+<path d="M29.5 6.5c-4-2.2-8-2.2-12.5.8v19.4c4.5-3 8.5-3 12.5-.8z" fill="#fff" stroke="#000" stroke-linejoin="round"/>
+<path d="M5.5 11.5h6M5.5 15h6M5.5 18.5h4M20.5 11.5h6M20.5 15h4" stroke="#2B5FD9" stroke-width="1.5"/>
+<path d="M17.5 25.5 25.5 17.5l3 3-8 8-4 1z" fill="#FFD84D" stroke="#000" stroke-linejoin="round"/>
+<path d="M19.5 27.5l6.5-6.5" stroke="#C9A400"/>
+<path d="M25.5 17.5l1.5-1.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2l-1.5 1.5z" fill="#E5487D" stroke="#000" stroke-linejoin="round"/>
+</svg>
