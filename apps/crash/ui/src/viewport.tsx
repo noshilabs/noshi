@@ -6,7 +6,7 @@
 //   (useSiteFrame: sandboxed with scripts, its own storage and forms; never the app's origin, never a popup, never the
 //   window's own navigation). A link inside it moves it by itself, and the bar follows without loading it again.
 //
-//   in the demo there is no such origin: the site's files are drawn in the sandboxed preview (ui/preview.tsx).
+//   Windows and the demo draw the site's files in the sandboxed preview (ui/preview.tsx).
 //
 // Either way the rules of a change of place are the same (Viewport). The start page is Home. Every other place (a
 // name nobody holds, search, the browser's other about: pages, view-source:, guestbook:) is still the desktop
@@ -179,7 +179,7 @@ function SiteByOrigin({ target: t, url, location, said, onArrived, onFollow }: {
   return <div className={`cr-framebox ${loaded ? 'is-in' : ''}`} data-place={location}>{element}</div>;
 }
 
-/** A site in the demo: its files, drawn in the sandboxed preview. It has drawn when the page says its color. */
+/** A site rendered from its files. Show load errors even when there is no frame to signal arrival. */
 function SiteByFiles({ target: t, location, said, onArrived }: { target: Target; location: string; said: string; onArrived: (key: string) => void }) {
   useVisit(t);
   const { files, error } = usePageFiles(t.tree);
@@ -191,8 +191,8 @@ function SiteByFiles({ target: t, location, said, onArrived }: { target: Target;
   const frame = useRef<HTMLDivElement>(null);
   const arrived = useArrived(frame, !!files);
   useEffect(() => {
-    if (arrived) onArrived(said);
-  }, [arrived, onArrived, said]);
+    if (arrived || error) onArrived(said);
+  }, [arrived, error, onArrived, said]);
 
   if (error) return <div className="cr-center cr-center--said"><p>{t.location} didn't load: {BackendError.from(error).message}</p></div>;
   // while its files come, the page before it is what shows (Viewport)

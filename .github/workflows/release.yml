@@ -267,6 +267,43 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: ./apps/crash/tools/release-windows.ps1 -Out dist -NoUi
 
+      - name: Test the Windows installer and packaged CLI
+        if: matrix.kind == 'windows'
+        shell: pwsh
+        timeout-minutes: 8
+        env:
+          EXPECT_SIGNED: ${{ secrets.WINDOWS_CERTIFICATE != '' || vars.NOSHI_WINDOWS_SIGN_COMMAND != '' }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Resolve-Path dist/noshi-app-x86_64-pc-windows-msvc-setup.exe).Path
+          $dest = Join-Path $env:RUNNER_TEMP 'noshi-test'
+          $cliDir = Join-Path $env:RUNNER_TEMP 'noshi-cli'
+          Expand-Archive dist/noshi-x86_64-pc-windows-msvc.zip -DestinationPath $cliDir
+          $cli = Join-Path $cliDir 'noshi.exe'
+          $app = Join-Path $dest 'noshi-browser.exe'
+          function Test-Publisher([string]$file) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $file
+            if ($env:EXPECT_SIGNED -eq 'true') {
+              if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) {
+                throw "Invalid or untimestamped signature on $file"
+              }
+              return $signature.SignerCertificate.Subject
+            }
+            Write-Host "$file packaged without a signing identity ($($signature.Status))"
+          }
+          $publisher = Test-Publisher $setup
+          if ((Test-Publisher $cli) -ne $publisher) { throw 'CLI publisher mismatch' }
+          $version = & $cli --version
+          if ($LASTEXITCODE -ne 0 -or !$version.EndsWith(" $env:VERSION")) { throw "Unexpected CLI version: $version" }
+          Write-Host $version
+          $run = Start-Process -FilePath $setup -ArgumentList '/S', "/D=$dest" -Wait -PassThru
+          if ($run.ExitCode -ne 0 -or !(Test-Path $app -PathType Leaf)) {
+            throw "Setup failed to install $app (exit $($run.ExitCode))"
+          }
+          if ((Test-Publisher $app) -ne $publisher) { throw 'Desktop publisher mismatch' }
+          Write-Host 'Verified the installed app and the CLI archive.'
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-${{ matrix.target }}

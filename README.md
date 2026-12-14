@@ -147,8 +147,8 @@ interface's build and the Rust build.
   end-to-end tests run on Linux under WebKitGTK ([`tools/box-app.sh`](tools/box-app.sh)).
 - **Windows**: the same commands, with a directory junction for the link, made from the repository's root in `cmd`:
   `mklink /J apps\crash\ui\node_modules apps\desktop\ui\node_modules`. `release-windows.ps1` makes `noshi.exe` and the
-  app's installer, and CI builds and tests on Windows, but nobody has run noshi on a Windows machine yet, and sites
-  don't yet show in the app's frames on Windows.
+  app's installer. Windows renders sites from their inscribed files in a sandbox. Forms, persistent site storage
+  and direct network requests are unavailable in this mode.
 
 ### Tests
 

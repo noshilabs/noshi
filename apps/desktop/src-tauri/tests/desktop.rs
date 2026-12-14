@@ -1393,7 +1393,12 @@ async fn the_browser() {
     (json!("site"), json!("bob.ltc"))
   );
   assert_eq!(json["title"], "Bob's Bait Shop");
-  assert_eq!(json["url"], "nisite://bob-ltc/");
+  assert_eq!(json["tree"]["index.html"], PAGE);
+  if cfg!(windows) {
+    assert!(json.get("url").is_none());
+  } else {
+    assert_eq!(json["url"], "nisite://bob-ltc/");
+  }
   assert_eq!(
     json["owner"],
     json!({ "address": theirs, "name": "bob.ltc" })
