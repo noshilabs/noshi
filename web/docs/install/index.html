@@ -4,19 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Install noshi · noshi docs</title>
-  <meta name="description" content="Install noshi in your terminal on macOS or Linux. On Linux desktops, the installer also adds the browser to your applications menu." />
+  <meta name="description" content="Install the noshi browser and terminal command on macOS or Linux. The Mac app is signed by cloutcoin llc and notarized by Apple." />
   <meta property="og:site_name" content="noshi docs" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://docs.noshi.cc/install/" />
   <meta property="og:title" content="Install noshi · noshi docs" />
-  <meta property="og:description" content="Install noshi in your terminal on macOS or Linux. On Linux desktops, the installer also adds the browser to your applications menu." />
+  <meta property="og:description" content="Install the noshi browser and terminal command on macOS or Linux. The Mac app is signed by cloutcoin llc and notarized by Apple." />
   <meta property="og:image" content="https://docs.noshi.cc/og.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Install noshi · noshi docs" />
-  <meta name="twitter:description" content="Install noshi in your terminal on macOS or Linux. On Linux desktops, the installer also adds the browser to your applications menu." />
+  <meta name="twitter:description" content="Install the noshi browser and terminal command on macOS or Linux. The Mac app is signed by cloutcoin llc and notarized by Apple." />
   <meta name="twitter:image" content="https://docs.noshi.cc/og.png" />
   <link rel="icon" href="../../brand/icon_n_black.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="../../fonts/fonts.css" />
@@ -43,13 +43,15 @@
       <article>
         <p class="page__group">Start here</p>
         <h1>Install noshi</h1>
-        <p class="page__lede">Install noshi in your terminal on macOS or Linux. On Linux desktops, the installer also adds the browser to your applications menu.</p>
+        <p class="page__lede">Install the noshi browser and terminal command on macOS or Linux. The Mac app is signed by cloutcoin llc and notarized by Apple.</p>
 <h2 id="one-line"><a class="anchor" href="#one-line" aria-hidden="true" tabindex="-1">#</a>One line</h2>
 <p>Run this command in Terminal on macOS or Linux.</p>
 <div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>curl -fsSL https://get.noshi.cc/install.sh | sh</span></code></pre></div>
-<p>Type <code>noshi</code> to start browsing. If your shell can’t find the command, run <code>~/.local/bin/noshi</code> or add <code>~/.local/bin</code> to your PATH.</p>
-<ul><li><strong>Mac</strong> (Apple silicon or Intel) gets the terminal version. The current binary has an ad hoc signature. The desktop app will follow after Developer ID signing and Apple notarization.</li><li><strong>Linux</strong> (x86_64 or ARM64) gets the terminal version. On a desktop, the script also installs the browser as an AppImage and adds a menu entry.</li><li><strong>Windows</strong> users can <a href="https://app.noshi.cc" rel="noopener">open the web app</a> while the signed installer is in preparation.</li></ul>
+<p>Open noshi from Applications on macOS or the applications menu on Linux. To browse in your terminal, type <code>noshi</code>. If your shell can’t find the command, run <code>~/.local/bin/noshi</code> or add <code>~/.local/bin</code> to your PATH.</p>
+<ul><li><strong>Mac</strong> (Apple silicon or Intel) installs the desktop app and links the terminal command to the signed copy inside it. If you already installed the terminal version, run the command again to add the app.</li><li><strong>Linux</strong> (x86_64 or ARM64) gets the terminal version. On a desktop, the script also installs the browser as an AppImage and adds a menu entry.</li><li><strong>Windows</strong> users can <a href="https://app.noshi.cc" rel="noopener">open the web app</a> while the signed installer is in preparation.</li></ul>
 <aside class="callout callout--note"><strong class="callout__label">Note</strong><p>Browsing is free. noshi defaults to Litecoin mainnet. Publishing and payments spend real LTC.</p></aside>
+<h2 id="download-the-mac-app-directly"><a class="anchor" href="#download-the-mac-app-directly" aria-hidden="true" tabindex="-1">#</a>Download the Mac app directly</h2>
+<p>Choose the <a href="https://github.com/noshilabs/noshi/releases/download/v0.1.1/noshi-app-aarch64-apple-darwin.zip" rel="noopener">Apple silicon ZIP</a> or <a href="https://github.com/noshilabs/noshi/releases/download/v0.1.1/noshi-app-x86_64-apple-darwin.zip" rel="noopener">Intel ZIP</a>. Open the ZIP and drag <code>noshi.app</code> to Applications. Use the installer above if you also want the terminal shortcut.</p>
 <h2 id="check-the-download"><a class="anchor" href="#check-the-download" aria-hidden="true" tabindex="-1">#</a>Check the download</h2>
 <p>You can <a href="https://github.com/noshilabs/noshi/blob/v0.1.1/packages/skill/kit/install.sh" rel="noopener">read the installer</a> before running it. The release sets its download address to <code>https://get.noshi.cc</code>. The script checks each download against the release’s <code>SHA256SUMS</code> file before installing it.</p>
 <p>If you use GitHub CLI, you can also verify where the script was built. Download the script, check the attestation, then run it if verification succeeds.</p>
@@ -58,12 +60,13 @@
 <span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>sh install.sh</span></code></pre></div>
 <h2 id="what-goes-where"><a class="anchor" href="#what-goes-where" aria-hidden="true" tabindex="-1">#</a>What goes where</h2>
 <p>The terminal command goes in <code>~/.local/bin/noshi</code>. The installer adds <code>ni</code> as a second name unless another program already uses it.</p>
+<p>On macOS, the installer puts <code>noshi.app</code> in <code>/Applications</code> or, if that folder isn’t writable, in <code>~/Applications</code>.</p>
 <p>On Linux, the AppImage goes in <code>~/.local/share/noshi/noshi.AppImage</code>. It needs FUSE 2. If FUSE is unavailable, you can install the Debian package from <a href="https://github.com/noshilabs/noshi/releases/latest" rel="noopener">GitHub Releases</a> on Debian or Ubuntu.</p>
 <p>Rerun the installer to update. This release has no automatic updates.</p>
 <h2 id="choices"><a class="anchor" href="#choices" aria-hidden="true" tabindex="-1">#</a>Choices</h2>
-<p>To skip the desktop app on Linux, set <code>NOSHI_APP=0</code>.</p>
+<p>To skip the desktop app on macOS or Linux, set <code>NOSHI_APP=0</code>. The standalone Mac terminal archive for this release has an ad hoc signature.</p>
 <div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>curl -fsSL https://get.noshi.cc/install.sh | NOSHI_APP=0 sh</span></code></pre></div>
-<div class="table"><table><thead><tr><th>Setting</th><th>What it changes</th></tr></thead><tbody><tr><td><code>NOSHI_APP=0</code></td><td>Install only the terminal version</td></tr><tr><td><code>NOSHI_APP=1</code></td><td>Require the desktop app, even on a Linux machine without a graphical session</td></tr><tr><td><code>NOSHI_INSTALL_DIR</code></td><td>Choose another directory for the command</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>Setting</th><th>What it changes</th></tr></thead><tbody><tr><td><code>NOSHI_APP=0</code></td><td>Install only the terminal version</td></tr><tr><td><code>NOSHI_APP=1</code></td><td>Require the desktop app, even on a Linux machine without a graphical session</td></tr><tr><td><code>NOSHI_APP_DIR</code></td><td>Choose another Applications folder on macOS</td></tr><tr><td><code>NOSHI_INSTALL_DIR</code></td><td>Choose another directory for the command</td></tr></tbody></table></div>
 <h2 id="the-app-and-noshi-share-a-wallet"><a class="anchor" href="#the-app-and-noshi-share-a-wallet" aria-hidden="true" tabindex="-1">#</a>The app and noshi share a wallet</h2>
 <p>The desktop app and the terminal use the same wallet in <code>~/.ni</code>. You only need to set it up once. See <a href="../wallet/">Create or restore a wallet</a>.</p>
 <h2 id="first-steps-in-the-terminal"><a class="anchor" href="#first-steps-in-the-terminal" aria-hidden="true" tabindex="-1">#</a>First steps in the terminal</h2>
@@ -75,7 +78,7 @@
       <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../"><span>Previous</span>Welcome to noshi</a><a class="pager__next" href="../networks/"><span>Next</span>Litecoin Mainnet &amp; mirrors</a></nav>
       <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
     </main>
-    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#one-line">One line</a></li><li class="toc--2"><a href="#check-the-download">Check the download</a></li><li class="toc--2"><a href="#what-goes-where">What goes where</a></li><li class="toc--2"><a href="#choices">Choices</a></li><li class="toc--2"><a href="#the-app-and-noshi-share-a-wallet">The app and noshi share a wallet</a></li><li class="toc--2"><a href="#first-steps-in-the-terminal">First steps in the terminal</a></li></ul></nav>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#one-line">One line</a></li><li class="toc--2"><a href="#download-the-mac-app-directly">Download the Mac app directly</a></li><li class="toc--2"><a href="#check-the-download">Check the download</a></li><li class="toc--2"><a href="#what-goes-where">What goes where</a></li><li class="toc--2"><a href="#choices">Choices</a></li><li class="toc--2"><a href="#the-app-and-noshi-share-a-wallet">The app and noshi share a wallet</a></li><li class="toc--2"><a href="#first-steps-in-the-terminal">First steps in the terminal</a></li></ul></nav>
   </div>
   <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
     <div class="find__box">

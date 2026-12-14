@@ -81,8 +81,8 @@ is available. Browsing is free. Publishing and payments use real LTC on Litecoin
 
 - **Linux** (x86_64 or ARM64) includes the terminal version. On a graphical desktop, the installer also adds an
   AppImage to your applications menu. Set `NOSHI_APP=0` for the terminal version alone.
-- **macOS** (Apple silicon or Intel) includes the terminal version with an ad hoc signature. The desktop app will
-  follow after Developer ID signing and Apple notarization.
+- **macOS** (Apple silicon or Intel) installs the signed, Apple-notarized app in Applications and links the
+  `noshi` command to it. Rerun the installer to upgrade a terminal-only installation.
 - **Windows** users can [open the web app](https://app.noshi.cc) while the signed installer is in preparation.
 
 [Read the installer](packages/skill/kit/install.sh) or [check the latest release](https://github.com/noshilabs/noshi/releases/latest).
