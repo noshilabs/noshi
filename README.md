@@ -70,31 +70,26 @@ the old name.
 
 ## Install
 
-One line installs noshi, after checking every download against the release's `SHA256SUMS`, and the app against Apple's
-notarization or its Authenticode signature. You can read the script first by replacing `sh` with `less`.
+Run this command in Terminal on macOS or Linux.
 
 ```sh
-curl -fsSL https://get.noshi.cc/install.sh | sh        # macOS and Linux
-irm https://get.noshi.cc/install.ps1 | iex             # Windows, in PowerShell
+curl -fsSL https://get.noshi.cc/install.sh | sh
 ```
 
-`https://get.noshi.cc` redirects to [`github.com/noshilabs/noshi/releases/latest/download`](https://github.com/noshilabs/noshi/releases)
-([`tools/release-assets.mjs`](tools/release-assets.mjs), from the repository variable `NOSHI_DOWNLOAD_URL`).
-`npx noshi-app` runs the same installers ([`packages/npm`](packages/npm)).
+Run `noshi` to browse in your terminal. The command installs to `~/.local/bin/noshi` and also works as `ni` if that name
+is available. Browsing is free. Publishing and payments use real LTC on Litecoin mainnet.
 
-- **macOS** (Apple silicon, Intel): the app in `/Applications`, with `noshi` inside it, linked as `~/.local/bin/noshi`.
-- **Linux** (x86_64, aarch64): `noshi`, a static build, in `~/.local/bin`; with a desktop, the app as an AppImage in
-  `~/.local/share/noshi`, with a menu entry.
-- **Windows** (x86_64): `noshi.exe` in `%LOCALAPPDATA%\Programs\noshi\bin`, on your PATH, and the app through its own
-  installer, for you alone.
+- **Linux** (x86_64 or ARM64) includes the terminal version. On a graphical desktop, the installer also adds an
+  AppImage to your applications menu. Set `NOSHI_APP=0` for the terminal version alone.
+- **macOS** (Apple silicon or Intel) includes the terminal version with an ad hoc signature. The desktop app will
+  follow after Developer ID signing and Apple notarization.
+- **Windows** users can [open the web app](https://app.noshi.cc) while the signed installer is in preparation.
 
-**`ni` still works.** Each installer puts `ni` beside `noshi`, as a second name for the same program (never over
-another program called `ni`). `~/.ni`, the `NI_*` environment variables and the MCP server name `new-internet` are
-unchanged. `NOSHI_APP=0` installs the command line alone, and `NOSHI_INSTALL_DIR` puts it somewhere else.
+[Read the installer](packages/skill/kit/install.sh) or [check the latest release](https://github.com/noshilabs/noshi/releases/latest).
+The script checks each download against the release’s `SHA256SUMS`. Rerun it to update manually.
 
-Without installing anything, you can browse live Litecoin sites at [app.noshi.cc](https://app.noshi.cc), trade and
-inscribe at [market.noshi.cc](https://market.noshi.cc), or install the Chrome extension at [wallet.noshi.cc](https://wallet.noshi.cc).
-The user guide is at [docs.noshi.cc](https://docs.noshi.cc) ([`web/docs`](web/docs/src)).
+You can also [inscribe in the web app](https://app.noshi.cc/#/inscribe), [get the wallet](https://wallet.noshi.cc)
+or [read the user guide](https://docs.noshi.cc).
 
 ## Build from source
 

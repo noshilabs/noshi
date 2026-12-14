@@ -1,72 +1,70 @@
 ---
 title: Install noshi
 nav: Install
-description: noshi comes in two parts that share one wallet: the app, a window you browse in, and the noshi command, the same thing in your terminal. One line installs both on a Mac, on Linux or on Windows.
+description: Install noshi in your terminal on macOS or Linux. On Linux desktops, the installer also adds the browser to your applications menu.
 ---
 
 ## One line
 
-On a Mac or on Linux, in a terminal:
+Run this command in Terminal on macOS or Linux.
 
 ```terminal
 $ curl -fsSL https://get.noshi.cc/install.sh | sh
 ```
 
-On Windows, in PowerShell:
+Type `noshi` to start browsing. If your shell can’t find the command, run `~/.local/bin/noshi` or add `~/.local/bin` to your PATH.
 
-```terminal
-$ irm https://get.noshi.cc/install.ps1 | iex
-```
-
-With Node.js 18 or newer, on any of the three:
-
-```terminal
-$ npx noshi-app
-```
+- **Mac** (Apple silicon or Intel) gets the terminal version. The current binary has an ad hoc signature. The desktop app will follow after Developer ID signing and Apple notarization.
+- **Linux** (x86_64 or ARM64) gets the terminal version. On a desktop, the script also installs the browser as an AppImage and adds a menu entry.
+- **Windows** users can [open the web app](https://app.noshi.cc) while the signed installer is in preparation.
 
 > [!NOTE]
-> You can also browse live Litecoin sites right away at [app.noshi.cc](https://app.noshi.cc), get the Chrome extension at [wallet.noshi.cc](https://wallet.noshi.cc), or build from source at [github.com/noshilabs/noshi](https://github.com/noshilabs/noshi).
+> Browsing is free. noshi defaults to Litecoin mainnet. Publishing and payments spend real LTC.
 
-Every download is checked against the release's published checksums before anything is installed. On a Mac the app must also be signed and notarized by Apple, and on Windows signed with Authenticode. If a check fails, nothing is installed.
+## Check the download
+
+You can [read the installer](https://github.com/noshilabs/noshi/blob/v0.1.1/packages/skill/kit/install.sh) before running it. The release sets its download address to `https://get.noshi.cc`. The script checks each download against the release’s `SHA256SUMS` file before installing it.
+
+If you use GitHub CLI, you can also verify where the script was built. Download the script, check the attestation, then run it if verification succeeds.
+
+```terminal
+$ curl -fsSL https://get.noshi.cc/install.sh -o install.sh
+$ gh attestation verify install.sh --repo noshilabs/noshi --source-ref refs/tags/v0.1.1
+$ sh install.sh
+```
 
 ## What goes where
 
-- **Mac** (Apple silicon or Intel): the app in Applications, or in `~/Applications` if you can't write to Applications. The `noshi` command is inside it, linked as `~/.local/bin/noshi`.
-- **Linux** (x86_64 or aarch64): `noshi` in `~/.local/bin`. When there is a desktop, the app too, as `~/.local/share/noshi/noshi.AppImage`, with a menu entry.
-- **Windows** (x86_64; Arm runs it under Windows 11's emulation): `noshi.exe` in `%LOCALAPPDATA%\Programs\noshi\bin`, added to your PATH, and the app, installed for you alone, in the Start menu.
+The terminal command goes in `~/.local/bin/noshi`. The installer adds `ni` as a second name unless another program already uses it.
 
-The app checks for an update once a day and asks before it installs one. The `noshi` command tells you when a newer one is out, with the line that updates it; it never updates itself. On a Mac the command is inside the app, so it updates with it. `NOSHI_NO_UPDATE_CHECK=1` turns the checks off.
+On Linux, the AppImage goes in `~/.local/share/noshi/noshi.AppImage`. It needs FUSE 2. If FUSE is unavailable, you can install the Debian package from [GitHub Releases](https://github.com/noshilabs/noshi/releases/latest) on Debian or Ubuntu.
 
-**`ni` still works.** The installers put `ni` beside `noshi`, as a second name for the same program, so scripts and agents set up with `ni` keep working. They never put it over another program called `ni`.
-
-On Linux the app needs FUSE 2 to start. The installer says so when it's missing: on Debian and Ubuntu, `sudo apt install libfuse2` (`libfuse2t64` on Ubuntu 24.04).
+Rerun the installer to update. This release has no automatic updates.
 
 ## Choices
 
-Give these to the installer, like `curl -fsSL https://get.noshi.cc/install.sh | NOSHI_APP=0 sh`. In PowerShell, set them first, like `$env:NOSHI_APP = '0'`.
-
-| Setting | Does |
-|---|---|
-| `NOSHI_APP=0` | The command only, without the app |
-| `NOSHI_APP=1` | On Linux, the app too, even when no desktop is found |
-| `NOSHI_INSTALL_DIR` | Where `noshi` goes, instead of `~/.local/bin` or the Windows folder above |
-
-The script is short; you can read it before running it:
+To skip the desktop app on Linux, set `NOSHI_APP=0`.
 
 ```terminal
-$ curl -fsSL https://get.noshi.cc/install.sh | less
+$ curl -fsSL https://get.noshi.cc/install.sh | NOSHI_APP=0 sh
 ```
+
+| Setting | What it changes |
+|---|---|
+| `NOSHI_APP=0` | Install only the terminal version |
+| `NOSHI_APP=1` | Require the desktop app, even on a Linux machine without a graphical session |
+| `NOSHI_INSTALL_DIR` | Choose another directory for the command |
 
 ## The app and noshi share a wallet
 
-Both keep their wallet in the same folder, `~/.ni`, so a name you claim in the app is in the `noshi` command's wallet too, and the other way round. You only need to set up a wallet once. See [Create or restore a wallet](wallet).
+The desktop app and the terminal use the same wallet in `~/.ni`. You only need to set it up once. See [Create or restore a wallet](wallet).
 
 ## First steps in the terminal
 
 ```terminal
-$ noshi wallet create
-$ noshi wallet address
-$ noshi name register alice.ltc
+$ noshi --version
+$ noshi --help
+$ noshi
 ```
 
-Type `noshi` on its own for the full-screen terminal app. See [noshi in the terminal](terminal) for the rest, and [Connect an agent](agents) to let your AI assistant use it.
+See [noshi in the terminal](terminal) for the commands and [Connect an agent](agents) for the MCP setup.
