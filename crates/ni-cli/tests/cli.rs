@@ -240,6 +240,9 @@ impl Ni {
       .env("NI_PASSPHRASE", PASSPHRASE)
       // a debug build's stand-in for the OS keychain (ni-agent's keychain::os), so tests never touch the real one
       .env("NI_TEST_KEYCHAIN", self.fake_home.join("keychain"));
+    // Winsock needs the system directory even when the test isolates the user's environment.
+    #[cfg(windows)]
+    command.env("SystemRoot", std::env::var_os("SystemRoot").unwrap());
     command
   }
 
