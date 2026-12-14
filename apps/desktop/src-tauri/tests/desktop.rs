@@ -1792,12 +1792,35 @@ async fn a_quiet_wallet_first() {
     .await
     .unwrap_err();
   assert_eq!(elsewhere.code, "invalid");
-  let info = d
+  let quiet = d
     .create_wallet(req(
       json!({ "draftId": draft.draft_id, "network": "playground", "quiet": true }),
     ))
-    .await
-    .unwrap();
+    .await;
+  if !ni_agent::keychain::KEEPS_ACROSS_RESTARTS {
+    // A volatile keychain can't keep the only key. The same draft still works with a password.
+    let err = quiet.unwrap_err();
+    assert_eq!(err.code, "invalid");
+    assert!(err.message.contains("keychain forgets on restart"));
+    assert!(d.wallet().await.unwrap().is_none());
+    let info = d
+      .create_wallet(req(
+        json!({ "draftId": draft.draft_id, "network": "playground", "passphrase": PASSPHRASE }),
+      ))
+      .await
+      .unwrap();
+    assert_eq!(info.network, "playground");
+    assert!(info.backed_up && !info.locked);
+    let restarted = app.restart();
+    restarted.unlock_remembered().await;
+    assert!(restarted.wallet().await.unwrap().unwrap().locked);
+    restarted
+      .unlock(req(json!({ "passphrase": PASSPHRASE })))
+      .await
+      .unwrap();
+    return;
+  }
+  let info = quiet.unwrap();
   assert_eq!(info.network, "playground");
   assert!(!info.locked && !info.backed_up);
   assert_eq!(info.has_passphrase, Some(false));

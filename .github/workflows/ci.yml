@@ -102,6 +102,9 @@ jobs:
           save-if: ${{ github.ref_name == github.event.repository.default_branch }}
       - name: Tests (the wallet, the agents, the command line)
         run: cargo test --locked -p ni-core -p ni-agent -p ni-cli
+      - name: Wallet setup with a persistent keychain
+        if: runner.os == 'macOS'
+        run: cargo test --locked -p ni-desktop --test desktop a_quiet_wallet_first
       - name: The app builds
         run: cargo build --locked -p ni-crash
 

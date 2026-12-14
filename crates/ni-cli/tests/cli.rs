@@ -798,7 +798,10 @@ fn mcp_plan_confirm_approve_and_connect() {
   let config = read_json(&ni.fake_home.join(".cursor/mcp.json"));
   assert_eq!(config["mcpServers"]["other"]["command"], "x");
   let server = &config["mcpServers"]["new-internet"];
-  assert!(server["command"].as_str().unwrap().ends_with("/noshi"));
+  assert_eq!(
+    Path::new(server["command"].as_str().unwrap()),
+    Path::new(ni_bin()).canonicalize().unwrap()
+  );
   assert_eq!(
     server["args"].as_array().unwrap()[server["args"].as_array().unwrap().len() - 3..],
     [json!("mcp"), json!("--agent"), json!("cursor")]
@@ -808,7 +811,11 @@ fn mcp_plan_confirm_approve_and_connect() {
   assert_eq!(code, 0);
   let skill =
     std::fs::read_to_string(ni.fake_home.join(".claude/skills/new-internet/SKILL.md")).unwrap();
-  assert!(skill.starts_with("---\nname: new-internet\n"));
+  assert!(
+    skill
+      .replace("\r\n", "\n")
+      .starts_with("---\nname: new-internet\n")
+  );
   assert_eq!(
     read_json(&ni.fake_home.join(".claude.json"))["mcpServers"]["new-internet"]["type"],
     "stdio"
@@ -1123,7 +1130,7 @@ fn inscribe_shown_then_sent() {
 fn run_by_its_old_name() {
   // `ni`, the old name, is a link to the same binary: its help says `ni`, and noshi's says noshi
   let dir = temp("alias");
-  let alias = dir.join("ni");
+  let alias = dir.join(format!("ni{}", std::env::consts::EXE_SUFFIX));
   #[cfg(unix)]
   std::os::unix::fs::symlink(ni_bin(), &alias).unwrap();
   #[cfg(not(unix))]
