@@ -3075,7 +3075,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "ni-agent"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -3094,7 +3094,7 @@ dependencies = [
 
 [[package]]
 name = "ni-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "bitcoin",
@@ -3114,7 +3114,7 @@ dependencies = [
 
 [[package]]
 name = "ni-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "async-trait",
@@ -3142,7 +3142,7 @@ dependencies = [
 
 [[package]]
 name = "ni-crash"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ni-desktop",
  "serde_json",
@@ -3155,7 +3155,7 @@ dependencies = [
 
 [[package]]
 name = "ni-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
