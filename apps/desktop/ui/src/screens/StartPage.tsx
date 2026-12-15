@@ -492,7 +492,7 @@ export function RingsPage() {
   return (
     <div className="browse__doc guide">
       <h1 className="browse__h1"><ActionIcon name="webring" size={32} /> Webrings</h1>
-      <p>A webring is a circle of sites that link to each other: Prev, Next and Random go around it. A site is in a ring when the ring lists it and it lists the ring back.</p>
+      <p>A webring is a circle of sites that link to each other: Prev, Next and Random go around it. Anyone can join a public neighborhood by publishing a site that lists it.</p>
       <div className="nobody__actions">
         <Button action="webring" onClick={() => dialogs.open({ kind: 'ring' })}>New Webring…</Button>
       </div>
@@ -546,10 +546,10 @@ export function RingPage({ target: t }: { target: Target }) {
         <p className="hint">You asked to join with {asking.map((s) => s.name ?? s.title).join(', ')}: you're in once {ring.owner.name ?? 'its keeper'} adds you.</p>
       )}
       <div className="thumbs thumbs--big">
-        {ring.members.map((m) => <Thumb key={m.name} name={m.name} title={m.title} sub={m.updatedAt ? `updated ${relativeTime(m.updatedAt, now)}` : 'no site yet'} />)}
+        {ring.members.map((m) => <Thumb key={m.name} name={m.name} title={m.title} sub={m.updatedAt ? `updated ${relativeTime(m.updatedAt, now)}` : null} />)}
       </div>
       {ring.mine && ring.requests.length > 0 && <JoinRequests ring={ring} />}
-      {ring.mine && <Listed ring={ring} />}
+      {ring.mine && !ring.neighborhood && <Listed ring={ring} />}
     </div>
   );
 }
@@ -645,7 +645,7 @@ export function JoinButton({ ring, size = 'sm' }: { ring: Webring; size?: 'sm' |
   const candidates = sites.filter((s) => s.root && !s.rings.includes(ring.id) && !listsSite(ring.members, s) && !listsSite(ring.requests, s));
   if (!candidates.length) return null;
   const join = (siteId: string) => dialogs.open({ kind: 'publish', siteId, join: [ring.id] });
-  const hint = `List your site in ${ring.title}: you're in once its keeper adds you`;
+  const hint = ring.neighborhood ? `Publish your site in ${ring.title}` : `List your site in ${ring.title}: you're in once its keeper adds you`;
   if (candidates.length === 1) {
     return <Button size={size} action="webring" className="ring-join" title={hint} onClick={() => join(candidates[0]!.id)}>Join…</Button>;
   }

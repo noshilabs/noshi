@@ -373,6 +373,38 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
   // Listen to extension account changes
   ext()?.on?.('accountsChanged', () => emit({ type: 'wallet' }));
 
+  // The directory's children are open. Older mirrors call confirmed one-way joins "asking".
+  // Share a lookup across tiles, but refresh it so a newly created neighborhood can appear.
+  let cachedDirectory: Promise<Set<string>> | undefined;
+  let refreshDirectory = 0;
+  function neighborhoods() {
+    if (!cachedDirectory || Date.now() >= refreshDirectory) {
+      refreshDirectory = Date.now() + 30_000;
+      cachedDirectory = (async () => {
+        const ids = new Set<string>();
+        for (let page = 0; ; page++) {
+          const data = await fetchJson<{ ids: string[]; more?: boolean }>(
+            mirror('/r/children/' + DIRECTORY + (page ? '/' + page : '')),
+          );
+          for (const id of data?.ids ?? []) ids.add(id);
+          if (!data?.more || !data.ids.length) return ids;
+        }
+      })().catch((e) => { cachedDirectory = undefined; throw e; });
+    }
+    return cachedDirectory;
+  }
+
+  function participants(ring: MirrorRing, featured: Set<string>) {
+    const rows = ring.members ?? [];
+    if (!featured.has(ring.id)) return rows;
+    const roots = new Set<string>();
+    return rows.concat(ring.asking ?? []).filter(({ site }) => {
+      if (!isInscriptionId(site) || roots.has(site)) return false;
+      roots.add(site);
+      return true;
+    });
+  }
+
   const backend: Backend = {
     async status(): Promise<ChainStatus> {
       const [st, feeRes] = await Promise.all([
@@ -1265,11 +1297,11 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
       const parsed = parseLocation(raw);
       if (parsed.kind === 'ring-link' && parsed.step !== 'list') {
         const ring = await fetchJson<MirrorRing>(mirror('/ni/api/ring/' + parsed.ring), signal);
-        const rows = ring?.members ?? [];
+        const rows = ring ? participants(ring, await neighborhoods()) : [];
         const from = new URLSearchParams(raw.split('?')[1]).get('from');
         const at = rows.findIndex((m) => from && (m.name === from || m.site === from));
         const next = parsed.step === 'random' ? Math.floor(Math.random() * rows.length)
-          : (Math.max(0, at) + (parsed.step === 'prev' ? -1 : 1) + rows.length) % rows.length;
+          : (at < 0 && parsed.step === 'prev' ? rows.length - 1 : (at + (parsed.step === 'prev' ? -1 : 1) + rows.length) % rows.length);
         const item = rows[next];
         if (item && isInscriptionId(item.site) && (!item.name || parseLocation(item.name).kind === 'name')) {
           return backend.resolve({ input: item.name || item.site });
@@ -1323,13 +1355,15 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
           const membership = v.rings?.length ? await fetchJson<{ rings: { id: string; member: boolean }[] }>(
             mirror(api + '/rings'), signal,
           ).catch(() => null) : null;
+          const open = membership?.rings.some((r) => !r.member)
+            ? await neighborhoods().catch(() => null) : null;
           return {
             ...base, kind: 'site', location: formatLocation(name, page), path: page, title: name, yours,
             ids: { registration: registration?.id, root, commit: v.id, file },
             owner: address ? { address, name: null } : undefined,
             version: { number: v.number, of: site.versions.length, height: v.height, message: v.message, at: isoFromSec(null) },
             tree, missing: !file, height: v.height,
-            rings: membership?.rings.filter((r) => r.member).map((r) => r.id) ?? [],
+            rings: membership?.rings.filter((r) => r.member || open?.has(r.id)).map((r) => r.id) ?? [],
             url: config.siteOrigin ? `${config.siteOrigin}/ni/${encodeURIComponent(name)}/${page === 'index.html' ? '' : page}` : undefined,
           };
         }
@@ -1513,11 +1547,10 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
     },
 
     async webrings(): Promise<Webring[]> {
-      // /rings only supplies counts. The individual records contain the reciprocal lists.
+      // /rings only supplies counts. Read the confirmed site roots from the details.
       const data = await fetchJson<{ rings: {id: string; title: string; height: number}[] }>(mirror('/ni/api/rings'));
       if (!data?.rings) fail('network', 'The webring index is unavailable.');
-      const directory = await fetchJson<{ ids: string[] }>(mirror('/r/children/' + DIRECTORY));
-      const featured = new Set(directory?.ids);
+      const featured = await neighborhoods();
       const rings = data?.rings ?? [];
       const account = await getConnectedAddress();
       const result: Webring[] = [];
@@ -1528,7 +1561,8 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
           const address = detail?.owner ?? '';
           return { id: r.id, title: r.title, height: r.height, owner: { address, name: null },
             mine: !!address && address === account, neighborhood: featured.has(r.id), unavailable: !detail,
-            members: members(detail?.members ?? []), requests: members(detail?.asking ?? []) };
+            members: detail ? members(participants(detail, featured)) : [],
+            requests: featured.has(r.id) ? [] : members(detail?.asking ?? []) };
         }));
         result.push(...batch);
       }
@@ -1536,9 +1570,17 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
     },
 
     async random({ not, ring }): Promise<string | null> {
+      if (ring) {
+        const detail = await fetchJson<MirrorRing>(mirror('/ni/api/ring/' + encodeURIComponent(ring)));
+        if (!detail) return null;
+        const options = participants(detail, await neighborhoods()).filter(
+          (m) => !not?.includes(m.site) && !(m.name && not?.includes(m.name)),
+        );
+        const pick = options[Math.floor(Math.random() * options.length)];
+        return pick ? destination(pick.name, pick.site) : null;
+      }
       const qs = new URLSearchParams();
       if (not?.length) qs.set('not', not.join(','));
-      if (ring) qs.set('ring', ring);
       const data = await fetchJson<{ name?: string; site?: string }>(mirror(`/ni/api/random${qs.size ? `?${qs}` : ''}`)).catch(() => null);
       return data?.name ?? data?.site ?? null;
     },

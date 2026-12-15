@@ -45,6 +45,7 @@ const HOODS: Record<string, string> = {
   'College Park': 'University life',
   Colosseum: 'Sports and athletics',
   'Enchanted Forest': 'For and by kids',
+  Business: 'Company sites and tributes',
   Eureka: 'Small business',
   'Fashion Avenue': 'Fashion and beauty',
   'Hot Springs': 'Health and fitness',
@@ -212,8 +213,7 @@ function NewSiteForm() {
         <Panel title="2. Pick a neighborhood" icon={<ActionIcon name="webring" />}>
           <div className="form-stack">
             <p className="hint">
-              A neighborhood is a webring: Prev, Next and Random go around its sites, and visitors find you that way. Your site
-              lists it from its first version, and membership begins once the keeper lists your site back.
+              Anyone can join a public neighborhood. Your site appears when its published version is confirmed and indexed.
             </p>
             {!rings ? (webrings.isError ? <p className="hint">The neighborhoods show here once this mirror lists webrings.</p> : <SkeletonLines lines={4} />) : (
               <OptionList<string>

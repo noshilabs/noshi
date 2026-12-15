@@ -19,7 +19,7 @@ import { isInscriptionId } from '../lib/ids';
 import { siteZip } from '../lib/siteZip';
 import { useBackend } from '../app/backend';
 import { browseTo } from '../app/browse';
-import { useNames, useRings, useSettings, useSite, useSiteFiles, useStatus } from '../app/data';
+import { useNames, useRings, useWebrings, useSettings, useSite, useSiteFiles, useStatus } from '../app/data';
 import { PlanCost, PlanCostPending, PlanDetails, PlanTrouble, RealMoneyBox, usePlanFlow, useRealMoney } from '../app/review';
 import { navigate } from '../app/router';
 import { Dialog } from '../ui/dialog';
@@ -79,7 +79,7 @@ function ExportDraft({ siteId, join = NONE, leave = NONE, onClose }: PublishProp
       <p>Extract the ZIP. In the <a href="https://noshi.cc/#download" target="_blank" rel="noopener noreferrer">desktop app</a>, choose New site → A folder, select <b>site</b> and pick the webrings again.</p>
       <p>Or run this from the folder containing <b>site</b> for a first publication. Review the cost before signing.</p>
       <code style={{ overflowWrap: 'anywhere' }}>{command}</code>
-      <p>Keep the published folder and its .ni.json file for future updates. Membership requires keeper approval.</p>
+      <p>Keep the published folder and its .ni.json file for future updates. Public neighborhoods are open to everyone.</p>
       {(problem || error) && <p role="alert">{problem || 'Unable to read this draft.'}</p>}
     </Dialog>
   );
@@ -89,6 +89,7 @@ function DesktopPublish({ siteId, join = NONE, leave = NONE, onClose, onDone }: 
   const site = useSite(siteId).data;
   const files = useSiteFiles(siteId).data;
   const rings = useRings().data ?? [];
+  const neighborhoods = new Set(useWebrings().data?.filter((r) => r.neighborhood).map((r) => r.id));
   const names = useNames().data ?? [];
   const status = useStatus().data;
   const settings = useSettings().data;
@@ -147,7 +148,7 @@ function DesktopPublish({ siteId, join = NONE, leave = NONE, onClose, onDone }: 
 
   // Rings someone else keeps that this version starts listing, and that don't list the site yet: requests to join
   const siteName = pointTo || site?.name || null;
-  const asking = rings.filter((r) => ringsNow.includes(r.id) && (!site?.root || !site.rings.includes(r.id)) && !r.members.some((m) => m === siteName || m === site?.root));
+  const asking = rings.filter((r) => !neighborhoods.has(r.id) && ringsNow.includes(r.id) && (!site?.root || !site.rings.includes(r.id)) && !r.members.some((m) => m === siteName || m === site?.root));
 
   const publish = async () => {
     if (!money.ready) return;
@@ -236,7 +237,7 @@ function DesktopPublish({ siteId, join = NONE, leave = NONE, onClose, onDone }: 
                     checked={ringsNow.includes(r.id)}
                     onCheckedChange={(v) => setChosen(v ? [...ringsNow, r.id] : ringsNow.filter((x) => x !== r.id))}
                     label={<>{r.title} {r.mine && <Badge size="sm">Yours</Badge>}</>}
-                    hint={`${plural(r.members.length, 'site')}: ${r.members.slice(0, 4).join(', ')}${r.members.length > 4 ? ' and more' : ''}.${
+                    hint={neighborhoods.has(r.id) ? 'Open to everyone. Your site appears after confirmation.' : `${plural(r.members.length, 'site')}: ${r.members.slice(0, 4).join(', ')}${r.members.length > 4 ? ' and more' : ''}.${
                       listed ? '' : " You're in once its keeper lists you."}`}
                   />
                 );

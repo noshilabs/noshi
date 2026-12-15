@@ -17,7 +17,7 @@ In the web app, **Publish** exports your draft as a ZIP. Extract it, then choose
 
 1. **Confirm.** Check Activity for the transaction. A site can take more than one block. Resume an interrupted operation instead of paying for another root.
 2. **Check the index.** Open the site root and verify the newest version. If it is missing, compare the index height with the confirmation height.
-3. **Check the ring.** A pending request means the site has asked to join. Its keeper must list it back. A request can wait after the site is live in New pages.
+3. **Check the ring.** Your site joins a public neighborhood as soon as the mirror indexes the confirmed version. Independent rings can require approval.
 
 ## Publish
 
@@ -28,7 +28,7 @@ Open your site and click **Publish…**, or choose **File › Publish…** while
 {{steps}}
 1. **What changed?** A short note kept with the version, like *New photos, fixed a typo*. The first time it says *First version*.
 2. **Point a name at it.** Pick one of your names, and typing it opens this site. The name follows every new version. **Not now** leaves it without one.
-3. **List this site in.** Tick the webrings this version lists. The keeper must also list the site, even when you own both.
+3. **List this site in.** Tick the webrings this version lists. Public neighborhoods are open to everyone.
 4. **Check the cost.** The dialog says how many files changed and how many are reused, and what it costs: the network fee for the new files, and one postage for the whole version.
 5. **Publish.** noshi signs and sends it. Watch Activity for confirmation, then allow time for indexing.
 {{/steps}}

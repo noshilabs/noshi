@@ -64,7 +64,7 @@ export function RingPage({ target: t }: { target: Target }) {
             <div>
               <h1>{ring.title}</h1>
               <p className="cr-dim">
-                A webring of {count(ring.members.length, 'site')}, each linking to the next, kept by{' '}
+                {ring.neighborhood ? 'Open neighborhood' : 'Webring'} · {count(ring.members.length, 'site')} · Created by{' '}
                 {ring.mine ? 'you' : ring.owner.name ? <a href={browseHref(ring.owner.name)}>{ring.owner.name}</a> : shortId(ring.owner.address)}.
               </p>
             </div>
@@ -95,10 +95,10 @@ export function RingPage({ target: t }: { target: Target }) {
               </div>
             </section>
           ) : (
-            <p className="cr-ring__note">No sites have joined yet. Both the site and the keeper must list each other.</p>
+            <p className="cr-ring__note">No sites have joined yet.</p>
           )}
 
-          {ring.mine && (
+          {ring.mine && !ring.neighborhood && (
             <section className="cr-ring__keeper cr-lent" aria-label="Keeping the ring">
               {ring.requests.length > 0 && <JoinRequests ring={ring} />}
               <Listed ring={ring} />
@@ -143,7 +143,7 @@ export function RingsPage() {
         <header className="cr-ring__head">
           <div>
             <h1>Webrings</h1>
-            <p className="cr-dim">A webring is a circle of sites that link to each other: Previous, Next and Random go round it. A site is in a ring when the ring lists it and it lists the ring back.</p>
+            <p className="cr-dim">A webring is a circle of sites that link to each other: Previous, Next and Random go round it. Anyone can join a public neighborhood by publishing a site that lists it.</p>
           </div>
           <div className="cr-ring__do">
             <button type="button" className="cr-now__visit" onClick={() => dialogs.open({ kind: 'ring' })}>

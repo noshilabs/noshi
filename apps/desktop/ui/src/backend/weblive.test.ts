@@ -61,7 +61,7 @@ it('resolves a ring on a cold visit and features only directory children', async
   });
   expect(await app.resolve({ input: ring })).toMatchObject({ kind: 'ring', ids: { ring } });
   const rings = await app.webrings();
-  expect(rings[0]).toMatchObject({ neighborhood: true, requests: [{ site: root }] });
+  expect(rings[0]).toMatchObject({ neighborhood: true, members: [{ site: root }], requests: [] });
   expect(rings[1]).toMatchObject({ neighborhood: false, unavailable: true });
 });
 
@@ -104,4 +104,22 @@ it('keeps exact folder contents and rings through edits and failed saves', async
   await expect(app.deleteFile({ id, path: 'image.png' })).rejects.toThrow(/storage/);
   expect(await app.readFile({ id, path: 'image.png' })).toMatchObject({ bytes: 1 });
   await expect(app.planPublish({ id })).rejects.toThrow(/desktop/);
+});
+
+it('joins directory children by confirmed root, deduplicates and keeps the dock and Surf in sync', async () => {
+  const app = browser({
+    '/ni/api/rings': { rings: [{ id: ring, title: 'Business' }] },
+    '/r/children/f2189850d768b5f7bd81974652013980274fd739ac36bf493d5d62666cf3b150i0': { ids: [ring] },
+    ['/ni/api/ring/' + ring]: { id: ring, members: [{ site: page, name: 'demo.ltc' }], asking: [{ site: root }, { site: page }] },
+    ['/ni/api/site/' + root]: { versions: [{ id: commit }], version: { id: commit, number: 1, tree: { 'index.html': page }, rings: [ring] } },
+    ['/ni/api/site/' + root + '/rings']: { rings: [{ id: ring, member: false }] },
+  });
+  const [hood] = await app.webrings();
+  expect(hood?.members.map((m) => m.site)).toEqual([page, root]);
+  expect(hood?.requests).toEqual([]);
+  expect(await app.resolve({ input: root })).toMatchObject({ rings: [ring] });
+  expect(await app.resolve({ input: 'ring/' + ring + '/next?from=demo.ltc' })).toMatchObject({ kind: 'site', ids: { root } });
+  expect(await app.resolve({ input: 'ring/' + ring + '/prev' })).toMatchObject({ kind: 'site', ids: { root } });
+  expect(await app.random({ ring, not: ['demo.ltc'] })).toBe(root);
+  expect(await app.random({ ring, not: [root, page] })).toBeNull();
 });

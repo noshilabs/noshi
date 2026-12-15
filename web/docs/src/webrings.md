@@ -3,11 +3,11 @@ title: Webrings
 description: A webring is a loop of sites that link to each other, the way the early web's did. They are how you find sites in noshi, and how your site finds its neighbors.
 ---
 
-## Pending requests
+## Open neighborhoods
 
-The count beside a ring shows accepted sites. Pending requests are separate. If your site is already visible in New pages, open the ring to see whether its keeper still needs to approve it. You can join with a site root without registering a name.
+Anyone can join a public Noshi neighborhood. Select it when publishing a site. When the mirror indexes that version, the site appears in the neighborhood and its navigation bar. The site root is enough. You do not need a registered name, a second transaction or a moderator.
 
-Keepers can review each site before adding it. A ring update is a separate transaction. Check the existing list and the proposed additions before signing. A bulk **Keep** can admit every request, including older versions published as separate sites.
+The directory identifies neighborhoods by inscription ID. Independently created rings can share a title and still have their own membership rules.
 
 ## Going round a ring
 
@@ -32,11 +32,11 @@ The **Webring** menu does the same: **Previous Site**, **Next Site**, **Random S
 
 ## Put your site in a ring
 
-A site is in a ring when both sides agree: the site lists the ring, and the ring lists the site.
+The latest published version of your site determines its neighborhoods.
 
 {{steps}}
 1. **List the ring in your site.** When you publish, tick the ring under **List this site in**. Or open the ring's page and choose **Join…**, which opens Publish with the ring already ticked (if you have more than one site, pick which first).
-2. **Wait for the ring's keeper.** Your request shows on the ring's page for whoever keeps it. You're in once they add you.
+2. **Check the ring after confirmation.** For an independent ring outside the public directory, the owner must also list your site.
 {{/steps}}
 
 On the ring's page, **Leave** takes your site out again, with a new version that doesn't list it.
