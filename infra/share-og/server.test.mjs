@@ -4,6 +4,7 @@ import {
   buildSiteCardSvg,
   extractHtmlMeta,
   injectOgTags,
+  pageMeta,
   resolveSiteImage,
   wrapLines,
 } from './server.mjs';
@@ -70,6 +71,31 @@ test('buildSiteCardSvg produces valid SVG with wrapped headline', () => {
     publicApp: 'https://app.noshi.cc',
   });
   assert.match(svg, /Urania Mirror/);
-  assert.match(svg, /alice\.ltc/);
-  assert.match(svg, /app\.noshi\.cc\/s\/alice\.ltc/);
+});
+
+test('skip router title, choose a site image, preserve explicit author metadata', () => {
+  assert.equal(pageMeta('<title>Loading&hellip;</title>', 'test.ltc').title, '');
+  const body = '<title>SpaceX</title><img width=44 height=33 src="badge.gif"><img width=900 height=506 src="dragon.jpg">';
+  assert.equal(pageMeta(body, 'test.ltc').title, 'SpaceX');
+  assert.match(pageMeta(body,'test.ltc').image, /\/ni\/test.ltc\/dragon.jpg$/);
+  assert.match(pageMeta('<meta property="og:image" content="cover.png">'+body,'test.ltc').image, /cover.png$/);
+  assert.equal(pageMeta(body.replace('dragon.jpg','https://example.org/x.jpg'),'test.ltc').image,null);
+  assert.doesNotMatch(injectOgTags('<head></head>',{image:'https://example.org/x.jpg'}), /image:width/);
+  assert.doesNotMatch(buildSiteCardSvg({title:'<unsafe>',who:'abc.ltc'}), /<unsafe>|abc.ltc/);
+});
+
+test('unbranded fallback, photos before unsized scans, no icons', () => {
+  const html = '<img src="icon.png"><img src="plate.jpg"><img src="small.png" width=32 height=32>';
+  assert.match(pageMeta(html, 'test.ltc').image, /plate.jpg$/);
+  assert.match(pageMeta(html+'<img src="photo.jpg" width=800 height=600>', 'test.ltc').image, /photo.jpg$/);
+  assert.equal(pageMeta('<title>The Ledger</title>', 'test.ltc').image, null);
+  assert.doesNotMatch(buildSiteCardSvg({title:'The Ledger',who:'test.ltc'}), /<path|noshi|test\.ltc/);
+});
+
+test('share routes load app assets at the origin and preserve literal dollar signs', () => {
+  const app = '<head><title>x</title><link href="./assets/a.css"></head><script src="./assets/b.js"></script>';
+  const out = injectOgTags(app, { title: '$&', image: 'https://example.org/card.jpg' });
+  assert.ok(out.includes('src="/assets/b.js"'));
+  assert.ok(out.includes('href="/assets/a.css"'));
+  assert.ok(out.includes('<title>$&amp;</title>'));
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates matching 1200x630 Open Graph PNG cards for every noshi.cc surface using rsvg-convert.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +22,14 @@ const esc = (s) =>
     .replace(/"/g, '&quot;');
 
 function renderSvg({ product, line1, line2, tags, domain }) {
+  if (domain === 'app.noshi.cc') {
+    const brand = readFileSync(resolve(root, 'web/brand/noshi_wordmark.svg'), 'utf8');
+    const wordmark = brand.match(/<g [\s\S]*<\/g>/)[0].replace('#000', '#080808');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+      <rect width="1200" height="630" fill="white"/>
+      <g transform="translate(600 315) scale(.174) translate(-1454.6 417)">${wordmark}</g>
+    </svg>`;
+  }
   const tagsRow = tags
     .map((t, i) => `<tspan dx="${i === 0 ? 0 : 28}">${esc(t)}</tspan>`)
     .join('');
@@ -77,10 +85,6 @@ const CARDS = [
   },
   {
     out: resolve(root, 'apps/crash/ui/public/og.png'),
-    product: 'app',
-    line1: 'browse live litecoin sites,',
-    line2: 'names, files and tokens.',
-    tags: ['web app', 'desktop', 'zero custody'],
     domain: 'app.noshi.cc',
   },
   {
@@ -101,7 +105,12 @@ const CARDS = [
   },
 ];
 
+const domains = process.argv.slice(2);
+for (const domain of domains) {
+  if (!CARDS.some(card => card.domain === domain)) throw new Error(`Unknown card domain: ${domain}`);
+}
 for (const card of CARDS) {
+  if (domains.length && !domains.includes(card.domain)) continue;
   mkdirSync(dirname(card.out), { recursive: true });
   const tmpSvg = `${card.out}.tmp.svg`;
   writeFileSync(tmpSvg, renderSvg(card), 'utf8');

@@ -1,14 +1,9 @@
 // ni-share-og — server-side custom Open Graph / Twitter Card metadata and dynamic 1200x630 PNG share cards
 // for shared Litecoin websites at https://app.noshi.cc/s/<who> and https://app.noshi.cc/og/site/<who>.png.
-// Honors the site author's own <meta property="og:*"> / <meta name="description"> / <title> tags first,
-// resolving relative images inside their site to public index.noshi.cc URLs, and falls back to a bespoke
-// dark studio PNG card with the site's name, title, and description.
-
+// Prefer author metadata, then a large landscape image from the site, then a typeset title.
 import { execFile } from 'node:child_process';
 import http from 'node:http';
-import { promisify } from 'node:util';
 
-const execFileAsync = promisify(execFile);
 
 const PORT = Number(process.env.OG_PORT || 8097);
 const HOST = process.env.OG_HOST || '0.0.0.0';
@@ -24,11 +19,6 @@ const CACHE_MAX = 200;
 
 const INSCRIPTION_RE = /^[0-9a-f]{64}i\d+$/i;
 const SAFE_WHO_RE = /^[a-z0-9._-]{1,128}$/i;
-
-const N_PATH =
-  'M30 0 L90 0 A30 30 0 0 0 120 -30 L120 -436 A50 50 0 0 1 170 -486 L430 -486 ' +
-  'A50 50 0 0 1 480 -436 L480 -30 A30 30 0 0 0 510 0 L570 0 A30 30 0 0 0 600 -30 ' +
-  'L600 -436 A170 170 0 0 0 430 -606 L170 -606 A170 170 0 0 0 0 -436 L0 -30 A30 30 0 0 0 30 0 Z';
 
 export function escapeHtml(str) {
   return String(str ?? '')
@@ -129,41 +119,48 @@ export function wrapLines(text, maxChars, maxLines) {
   return lines;
 }
 
-export function buildSiteCardSvg({ who, title, description, badge, publicApp = PUBLIC_APP }) {
-  const headline = wrapLines(title || who, 26, 2);
-  const sub = cleanText(description || 'on-chain website on litecoin', 62);
-  const line1 = headline[0] ?? who;
-  const line2 = headline[1] ?? '';
-  const cleanHost = publicApp.replace(/^https?:\/\//, '');
-  const sharePath = `${cleanHost}/s/${who}`.slice(0, 46);
+export function buildSiteCardSvg({ title, who }) {
+  const lines = wrapLines(title || who, 26, 2);
+  const size = Math.min(102, Math.floor(1000 / Math.max(1, ...lines.map(l => l.length))));
+  const text = lines.map((line, i) => {
+    const y = 315 + (i - (lines.length - 1) / 2) * size * 1.2 + size * .34;
+    return `<text x="600" y="${y}">${escapeHtml(line)}</text>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+    <rect width="1200" height="630" fill="white"/>
+    <g fill="#111" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-size="${size}" font-weight="bold">${text}</g>
+  </svg>`;
+}
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <radialGradient id="glow" cx="12%" cy="14%" r="72%">
-      <stop offset="0%" stop-color="#1c1e24" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#0b0c0e" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="1200" height="630" fill="#0b0c0e"/>
-  <rect width="1200" height="630" fill="url(#glow)"/>
+// Prefer landscape photos from this site. No third-party fetches.
+export function siteCover(html, who) {
+  let best = null, score = Infinity;
+  for (const [tag] of html.matchAll(/<img\b[^>]*>/gi)) {
+    const attrs = new Map();
+    for (const [, key, a, b, c] of tag.matchAll(/\s(src|width|height)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi))
+      attrs.set(key.toLowerCase(), a ?? b ?? c);
+    const src = attrs.get('src') || '';
+    const w = Number(attrs.get('width')), h = Number(attrs.get('height'));
+    // Prefer a sized photo. A plain illustration with no dimensions is a last resort.
+    const unsized = !attrs.has('width') && !attrs.has('height');
+    if (!unsized && !(w >= 600 && h >= 300 && w/h >= 1.25 && w/h <= 2.3)) continue;
+    if (!/^\.?\/?[\w./-]+\.(png|jpe?g|webp)$/i.test(src)) continue;
+    const url = resolveSiteImage(src, who);
+    if (/(?:^|[\/_.-])(?:icon|logo|avatar|spacer|pixel|badge|sprite|tracking)(?:[\/_.-]|$)/i.test(src)) continue;
+    const diff = unsized ? 2 : Math.abs(w/h - 1200/630) + 80/w;
+    if (url && diff < score) { best = url; score = diff; }
+  }
+  return best;
+}
 
-  <g transform="translate(92, 84)">
-    <rect x="0" y="0" width="88" height="88" rx="20" fill="#f3f3f1"/>
-    <g transform="translate(20, 68) scale(0.081)">
-      <path d="${N_PATH}" fill="#0b0c0e"/>
-    </g>
-    <text x="114" y="61" fill="#f3f3f1" font-family="Inter, DejaVu Sans, Helvetica, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.2">noshi<tspan dx="16" fill="#84868c" font-weight="400">${escapeHtml(who.slice(0, 34))}</tspan></text>
-  </g>
-
-  <text x="92" y="${line2 ? 302 : 340}" fill="#f3f3f1" font-family="Inter, DejaVu Sans, Helvetica, sans-serif" font-size="62" font-weight="600" letter-spacing="-1.8">${escapeHtml(line1)}</text>
-  ${line2 ? `<text x="92" y="378" fill="#d4d5d8" font-family="Inter, DejaVu Sans, Helvetica, sans-serif" font-size="62" font-weight="600" letter-spacing="-1.8">${escapeHtml(line2)}</text>` : ''}
-  <text x="92" y="${line2 ? 438 : 408}" fill="#8e9096" font-family="Inter, DejaVu Sans, Helvetica, sans-serif" font-size="28" font-weight="400">${escapeHtml(sub)}</text>
-
-  <line x1="92" y1="494" x2="1108" y2="494" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-  <text x="92" y="544" fill="#d8d8d5" font-family="Inter, DejaVu Sans, Helvetica, sans-serif" font-size="23" font-weight="500">${escapeHtml(badge || 'litecoin · on-chain site')}</text>
-  <text x="1108" y="544" text-anchor="end" fill="#7c7e85" font-family="DejaVu Sans Mono, Menlo, monospace" font-size="21" font-weight="500">${escapeHtml(sharePath)}</text>
-</svg>`;
+export function pageMeta(html, who) {
+  const meta = extractHtmlMeta(html);
+  const title = meta.ogTitle || meta.title;
+  return {
+    title: /^loading(?:&hellip;|…|\.{3})?$/i.test(title) ? '' : title,
+    description: meta.ogDescription || meta.description,
+    image: resolveSiteImage(meta.ogImage, who) || siteCover(html, who),
+  };
 }
 
 export function injectOgTags(html, { title, description, url, image, siteName = 'noshi' }) {
@@ -181,9 +178,11 @@ export function injectOgTags(html, { title, description, url, image, siteName = 
     `<meta property="og:title" content="${safeTitle}" />`,
     `<meta property="og:description" content="${safeDesc}" />`,
     `<meta property="og:image" content="${safeImg}" />`,
-    '<meta property="og:image:type" content="image/png" />',
-    '<meta property="og:image:width" content="1200" />',
-    '<meta property="og:image:height" content="630" />',
+    ...(image.startsWith(PUBLIC_APP + '/og/site/') ? [
+      '<meta property="og:image:type" content="image/png" />',
+      '<meta property="og:image:width" content="1200" />',
+      '<meta property="og:image:height" content="630" />',
+    ] : []),
     `<meta property="og:image:alt" content="${safeTitle}" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
     `<meta name="twitter:title" content="${safeTitle}" />`,
@@ -192,14 +191,16 @@ export function injectOgTags(html, { title, description, url, image, siteName = 
     '<!-- /og -->',
   ].join('\n');
 
-  let out = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+  // Vite emits ./assets/ links. A shared page is nested under /s/.
+  let out = html.replace(/(\s(?:src|href)=["'])\.\/assets\//gi, '$1/assets/');
+  out = out.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${safeTitle}</title>`);
   if (/<meta\s+name="description"[^>]*>/i.test(out)) {
-    out = out.replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${safeDesc}" />`);
+    out = out.replace(/<meta\s+name="description"[^>]*>/i, () => `<meta name="description" content="${safeDesc}" />`);
   }
   if (/<!--\s*og\s*-->[\s\S]*?<!--\s*\/og\s*-->/i.test(out)) {
-    out = out.replace(/<!--\s*og\s*-->[\s\S]*?<!--\s*\/og\s*-->/i, block);
+    out = out.replace(/<!--\s*og\s*-->[\s\S]*?<!--\s*\/og\s*-->/i, () => block);
   } else {
-    out = out.replace(/<\/head>/i, `${block}\n</head>`);
+    out = out.replace(/<\/head>/i, () => `${block}\n</head>`);
   }
   return out;
 }
@@ -257,10 +258,9 @@ async function resolveSiteMeta(who) {
   if (cached) return cached;
 
   const fallbackImg = `${PUBLIC_APP}/og/site/${encodeURIComponent(who)}.png`;
-  let title = who;
-  let description = `on-chain on litecoin · open in noshi.`;
+  let title = INSCRIPTION_RE.test(who) ? 'Litecoin inscription' : who;
+  let description = '';
   let image = fallbackImg;
-  let badge = 'litecoin · on-chain site';
 
   if (INSCRIPTION_RE.test(who)) {
     const info = await fetchBounded(`${MIRROR_URL}/r/inscription/${who}`, { accept: 'application/json', maxBytes: 8192 });
@@ -269,7 +269,6 @@ async function resolveSiteMeta(who) {
       try {
         const parsed = JSON.parse(info.text);
         ct = String(parsed.content_type || '');
-        if (parsed.number !== undefined) badge = `inscription #${parsed.number}`;
       } catch { /* ignore */ }
     }
     if (/^image\/(?:png|jpeg|webp|gif)/i.test(ct)) {
@@ -277,13 +276,15 @@ async function resolveSiteMeta(who) {
       description = `${ct} inscribed on litecoin.`;
       image = `${PUBLIC_INDEX}/content/${who}`;
     } else if (/^text\/html/i.test(ct)) {
-      const page = await fetchBounded(`${MIRROR_URL}/content/${who}`);
+      // A site root serves the loader. /ni/ resolves its current index.html.
+      const routed = await fetchBounded(`${MIRROR_URL}/ni/${who}/`);
+      const page = routed && /^text\/html/i.test(routed.contentType)
+        ? routed : await fetchBounded(`${MIRROR_URL}/content/${who}`);
       if (page) {
-        const meta = extractHtmlMeta(page.text);
-        title = meta.ogTitle || meta.title || title;
-        description = meta.ogDescription || meta.description || description;
-        const customImg = resolveSiteImage(meta.ogImage, who);
-        if (customImg) image = customImg;
+        const meta = pageMeta(page.text, who);
+        title = meta.title || title;
+        description = meta.description || description;
+        image = meta.image || image;
       }
     }
   } else {
@@ -308,21 +309,17 @@ async function resolveSiteMeta(who) {
     if (hasSite) {
       const page = await fetchBounded(`${MIRROR_URL}/ni/${encodeURIComponent(who)}/`);
       if (page && /text\/html/i.test(page.contentType)) {
-        const meta = extractHtmlMeta(page.text);
-        if (meta.ogTitle || meta.title) title = meta.ogTitle || meta.title;
-        if (meta.ogDescription || meta.description) description = meta.ogDescription || meta.description;
-        const customImg = resolveSiteImage(meta.ogImage, who);
-        if (customImg) image = customImg;
+        const meta = pageMeta(page.text, who);
+        title = meta.title || title;
+        description = meta.description || description;
+        image = meta.image || image;
       }
     } else if (typeof records.avatar === 'string' && INSCRIPTION_RE.test(records.avatar)) {
       image = `${PUBLIC_INDEX}/content/${records.avatar}`;
-      badge = 'litecoin · on-chain name';
-    } else {
-      badge = 'litecoin · on-chain name';
     }
   }
 
-  const resolved = { who, title, description, image, badge, url: `${PUBLIC_APP}/s/${encodeURIComponent(who)}` };
+  const resolved = { who, title, description, image, url: `${PUBLIC_APP}/s/${encodeURIComponent(who)}` };
   cacheSet(metaCache, who, resolved);
   return resolved;
 }
