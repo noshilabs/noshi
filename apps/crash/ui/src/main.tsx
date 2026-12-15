@@ -123,7 +123,8 @@ if (TOOL) location.hash = `#${TOOL}`;
 else if (OPEN) location.hash = `#/browse/${OPEN}`;
 else if (mappedHash && !location.hash) {
   history.replaceState(null, '', `/${mappedHash}`);
-  location.hash = mappedHash;
+  // The router read the original hash during import. replaceState fires no hashchange.
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
 const inApp = '__TAURI_INTERNALS__' in window;
