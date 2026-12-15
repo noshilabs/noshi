@@ -1025,8 +1025,8 @@ ring's holder can.",
       "plan_ring_join",
       "Plan joining a webring",
       "Plan a site's next version that lists a webring too: its files and its other rings stay as they are, so only \
-the commit is inscribed (a few hundred bytes). The site is in the ring once the ring lists it too: its holder adds \
-it (an open ring's runs plan_ring_keep). Only the site's holder can.",
+the commit is inscribed (a few hundred bytes). Public neighborhoods include the site on confirmation. \
+Independent rings must also list it (plan_ring_keep). Only the site's holder can.",
       plan_input(
         json!({
           "ring": string("The ring's id."),

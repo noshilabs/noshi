@@ -834,7 +834,7 @@ Area51 --parent <directory>\n  noshi ring create --from manifest.json --parent <
   /// List a webring in a site's next version, keeping its files and its other rings (only the commit is inscribed)
   #[command(
     after_help = "Examples:\n  noshi ring join <ring> --site mysite\n  noshi ring join <ring> --site alice.ltc \
---dry-run\n\nThe site is in the ring once the ring lists it too: its keeper adds it (noshi ring keep)."
+--dry-run\n\nPublic neighborhoods include the site on confirmation. Independent rings must also list it (noshi ring keep)."
   )]
   Join {
     ring: String,

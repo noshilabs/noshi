@@ -868,7 +868,7 @@ pub struct RingSite {
   pub updated_at: Option<String>,
 }
 
-/// A webring on the network: its members are the sites it lists that list it back.
+/// A webring and its current member sites.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Webring {
   pub id: String,
@@ -2112,25 +2112,24 @@ impl Ni {
     })
   }
 
-  /// The webrings a site is in: the rings its newest version lists that list it back.
+  /// The current version opts into neighborhoods. Other rings must also list the site.
   async fn member_rings(&self, root: &str) -> Vec<String> {
     let Ok(api) = self.api() else {
       return Vec::new();
     };
-    api
-      .site_rings(root)
-      .await
-      .ok()
-      .flatten()
-      .map(|rings| {
-        rings
-          .rings
-          .into_iter()
-          .filter(|r| r.member)
-          .map(|r| r.id)
-          .collect()
-      })
-      .unwrap_or_default()
+    let Ok(Some(view)) = api.site_rings(root).await else {
+      return Vec::new();
+    };
+    if view.rings.iter().all(|r| r.member) {
+      return view.rings.into_iter().map(|r| r.id).collect();
+    }
+    let open = self.open_ring_ids().await;
+    view
+      .rings
+      .into_iter()
+      .filter(|r| r.member || open.contains(&r.id))
+      .map(|r| r.id)
+      .collect()
   }
 
   async fn id_target(&self, id: &str, path: Option<&str>) -> Result<Target> {
@@ -2239,13 +2238,57 @@ impl Ni {
     Ok(target)
   }
 
-  /// The members of a ring, in its order: the sites it lists that list it back.
+  /// Directory membership is determined by parent inscription, never by a matching title.
+  pub async fn open_ring_ids(&self) -> HashSet<String> {
+    match self.featured_directory().await {
+      Some(id) => self.directory_children(&id).await,
+      None => HashSet::new(),
+    }
+  }
+
+  /// Keep CLI and agent lookups compatible with mirrors predating open neighborhoods.
+  pub async fn ring_view(&self, id: &str) -> Result<Option<serde_json::Value>> {
+    let Some(mut view) = self.api()?.ring(id).await? else {
+      return Ok(None);
+    };
+    if view.get("open").is_none()
+      && view["id"].as_str() == Some(id)
+      && self.open_ring_ids().await.contains(id)
+    {
+      let mut info: RingInfo = serde_json::from_value(view.clone())
+        .map_err(|_| Error::invalid("Invalid webring response"))?;
+      info.include_joins();
+      let mut members = view["members"].as_array().cloned().unwrap_or_default();
+      let mut seen: HashSet<String> = members
+        .iter()
+        .filter_map(|m| m["site"].as_str().map(str::to_owned))
+        .collect();
+      for join in view["asking"].as_array().into_iter().flatten() {
+        if let Some(root) = join["site"].as_str()
+          && is_inscription_id(root)
+          && seen.insert(root.to_owned())
+        {
+          members.push(join.clone());
+        }
+      }
+      view["open"] = true.into();
+      view["asking"] = serde_json::json!([]);
+      view["sites"] = serde_json::json!(info.sites);
+      view["members"] = members.into();
+    }
+    Ok(Some(view))
+  }
+
+  /// Active sites, in navigation order.
   async fn ring_members(&self, ring: &str) -> Result<(RingInfo, Vec<String>)> {
-    let info = self
+    let mut info = self
       .api()?
       .ring_info(ring)
       .await?
       .ok_or_else(|| Error::not_found("There is no such webring"))?;
+    if !info.asking.is_empty() && self.open_ring_ids().await.contains(&info.id) {
+      info.include_joins();
+    }
     let members = info
       .sites
       .iter()
@@ -3059,7 +3102,8 @@ impl Ni {
         api.base()
       ))
     })?;
-    let featured = match &self.featured_directory().await {
+    let directory = self.featured_directory().await;
+    let featured = match &directory {
       Some(directory) => self.directory_children(directory).await,
       None => {
         let mut oldest = HashMap::new();
@@ -3082,38 +3126,43 @@ impl Ni {
       .await;
     let mut out = Vec::new();
     for (brief, info) in rings.iter().zip(infos) {
-      let Some(info) = info else {
+      let Some(mut info) = info else {
         continue;
       };
+      let titles: HashMap<_, _> = info
+        .asking
+        .iter()
+        .filter_map(|a| Some((a.site.clone(), a.title.clone()?)))
+        .collect();
+      if directory.is_some() && featured.contains(&info.id) {
+        info.include_joins();
+      }
       let listed = info
         .sites
         .iter()
         .filter(|s| s.listed)
         .map(|s| (s.member.clone(), s.site.clone()))
         .collect::<Vec<_>>();
-      let members = stream::iter(listed)
-        .map(|(member, site)| async move { self.ring_site(&member, site.as_deref()).await })
-        .buffered(AT_ONCE)
-        .collect::<Vec<_>>()
-        .await;
-      // sites asking to join: by a name pointing at them, else their root
       let asking = info
         .asking
-        .iter()
-        .map(|a| {
-          let member = a.name.clone().unwrap_or_else(|| a.site.clone());
-          (member, a.site.clone(), a.title.clone())
-        })
+        .into_iter()
+        .map(|a| (a.name.unwrap_or_else(|| a.site.clone()), Some(a.site)))
         .collect::<Vec<_>>();
-      let requests = stream::iter(asking)
-        .map(|(member, site, title)| async move {
-          let mut out = self.ring_site(&member, Some(&site)).await;
-          out.title = out.title.or(title);
-          out
-        })
-        .buffered(AT_ONCE)
-        .collect::<Vec<_>>()
-        .await;
+      let load = |rows: Vec<(String, Option<String>)>| {
+        stream::iter(rows)
+          .map(|(member, site)| async move { self.ring_site(&member, site.as_deref()).await })
+          .buffered(AT_ONCE)
+          .collect::<Vec<_>>()
+      };
+      let mut members = load(listed).await;
+      let mut requests = load(asking).await;
+      for row in members.iter_mut().chain(&mut requests) {
+        if row.title.is_none()
+          && let Some(root) = &row.site
+        {
+          row.title = titles.get(root).cloned();
+        }
+      }
       let owner = self
         .owner_named(info.owner.as_deref(), None)
         .await

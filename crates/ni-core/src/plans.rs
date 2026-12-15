@@ -1961,7 +1961,10 @@ impl Ni {
     let funding = self.funding(options).await?;
     let plan = create_rings(&context, parent.as_ref(), &ops, funding, reveal_key())?;
     let mut draft = Draft::new(PlanKind::RingCreate, fee_rate, options);
+    let open = parent.is_some()
+      && self.featured_directory().await.as_deref() == parent.as_ref().map(|p| p.id.as_str());
     let members_line = |members: &[String]| match members.is_empty() {
+      true if open => "open to any site that lists this neighborhood".to_string(),
       true => "none yet: sites ask to join by listing it".to_string(),
       false => members.join(", "),
     };
@@ -2136,12 +2139,15 @@ impl Ni {
   /// Restrict a keeper review to exact site roots. An empty selection retains the open-ring behavior.
   pub async fn ring_keeping_selected(&self, ring: &str, only: &[String]) -> Result<Keeping> {
     let api = self.chain.ni()?;
-    let info = api.ring_info(ring).await?.ok_or_else(|| {
+    let mut info = api.ring_info(ring).await?.ok_or_else(|| {
       Error::invalid(format!(
         "{ring} is not a webring {} knows (a ring's update isn't one: give the ring itself)",
         api.base()
       ))
     })?;
+    if !info.asking.is_empty() && self.open_ring_ids().await.contains(&info.id) {
+      info.include_joins();
+    }
     let members = info
       .sites
       .iter()
@@ -2222,7 +2228,7 @@ impl Ni {
           k.suburb(),
           k.left_out.len()
         ),
-        None => "No site is asking to join: every ring lists every site that lists it".into(),
+        None => "No site is asking for a keeper update".into(),
       }));
     }
     let mut lines = vec![match busy.as_slice() {
@@ -2409,7 +2415,7 @@ impl Ni {
     ));
     if !version.joined.is_empty() {
       draft.summary.push(
-        "  in        once each ring lists the site too: its keeper adds it (an open ring's runs noshi ring keep)"
+        "  in        on confirmation for public neighborhoods. Independent rings must also list the site."
           .into(),
       );
     }

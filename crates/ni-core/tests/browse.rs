@@ -706,6 +706,40 @@ async fn neighborhoods_include_empty_rings() {
   }
 }
 
+#[tokio::test]
+async fn directory_children_accept_current_joins_without_a_keeper() {
+  let fake = Arc::new(Fake::default());
+  let store = Arc::new(MemStore::new());
+  let mut ni = ni(&fake, &store, Network::Regtest);
+  ni.set_directory(Some(DIRECTORY.into()));
+  let rings = ni.webrings().await.unwrap();
+  assert_eq!(rings[0].members.len(), 2);
+  assert_eq!(rings[0].members[1].name, LONE);
+  assert!(rings[0].requests.is_empty());
+  assert_eq!(
+    ni.random_site(&["maya.ltc".into()], Some(RING))
+      .await
+      .unwrap()
+      .as_deref(),
+    Some(LONE)
+  );
+  assert!(ni.ring_keeping(RING).await.unwrap().adds.is_empty());
+  let view = ni.ring_view(RING).await.unwrap().unwrap();
+  assert_eq!(view["members"][1]["site"], LONE);
+  assert_eq!(view["asking"], json!([]));
+  assert_eq!(view["sites"][1]["member"], LONE);
+
+  ni.set_directory(Some(OTHER_DIRECTORY.into()));
+  let rings = ni.webrings().await.unwrap();
+  assert_eq!(rings[0].members.len(), 1);
+  assert_eq!(rings[0].requests.len(), 1);
+  assert_eq!(ni.ring_keeping(RING).await.unwrap().adds, [LONE]);
+  assert_eq!(
+    ni.ring_view(RING).await.unwrap().unwrap()["asking"][0]["site"],
+    LONE
+  );
+}
+
 /// With a directory, a ring is featured for being its child, never for its title.
 #[tokio::test]
 async fn neighborhoods_are_the_children_of_the_directory() {

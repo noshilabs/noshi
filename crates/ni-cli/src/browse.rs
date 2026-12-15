@@ -185,10 +185,14 @@ pub async fn own_rings(ctx: &Ctx) -> Result<Done, Fail> {
   let api = ni.chain().ni()?;
   let mut lines = Vec::new();
   let mut rings = Vec::new();
+  let open = ni.open_ring_ids().await;
   for id in &held.rings {
-    let Some(ring) = api.ring_info(id).await? else {
+    let Some(mut ring) = api.ring_info(id).await? else {
       continue;
     };
+    if open.contains(id) {
+      ring.include_joins();
+    }
     let members = ring
       .sites
       .iter()

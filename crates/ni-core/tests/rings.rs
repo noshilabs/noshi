@@ -496,7 +496,7 @@ async fn many_rings_open_under_one_parent_in_one_reveal() {
   assert_eq!(one.summary[0], "Create the webring \"Area51\"");
   assert_eq!(
     one.summary[2],
-    "  members   none yet: sites ask to join by listing it"
+    "  members   open to any site that lists this neighborhood"
   );
   // a ring under a ring would be its update
   let under = ni

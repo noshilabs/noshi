@@ -990,7 +990,26 @@ pub struct RingInfo {
   pub asking: Vec<RingAsking>,
 }
 
-#[derive(Clone, Debug, PartialEq, Deserialize)]
+impl RingInfo {
+  /// Read an older mirror's one-way joins as members only for a verified directory child.
+  pub fn include_joins(&mut self) {
+    let mut roots = std::collections::HashSet::new();
+    self
+      .sites
+      .retain(|s| s.listed && s.site.as_ref().is_some_and(|id| roots.insert(id.clone())));
+    for a in self.asking.drain(..) {
+      if ni_protocol::is_inscription_id(&a.site) && roots.insert(a.site.clone()) {
+        self.sites.push(RingMember {
+          member: a.name.unwrap_or_else(|| a.site.clone()),
+          site: Some(a.site),
+          listed: true,
+        });
+      }
+    }
+  }
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize, serde::Serialize)]
 pub struct RingMember {
   /// as the ring lists it: a name or a site's root
   pub member: String,

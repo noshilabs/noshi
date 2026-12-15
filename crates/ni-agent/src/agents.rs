@@ -369,9 +369,7 @@ impl Agents {
       }
       "lookup_ring" => {
         let ring = string(&arguments, "ring")?;
-        ni.chain()
-          .ni()?
-          .ring(&ring)
+        ni.ring_view(&ring)
           .await?
           .ok_or_else(|| Error::Invalid(format!("{ring} is not a webring")))?
       }

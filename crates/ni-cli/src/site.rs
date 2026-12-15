@@ -320,7 +320,7 @@ pub async fn publish(
         "  Check the link after confirmation and indexing. Do not republish while waiting.".into(),
       );
       if !requested.is_empty() {
-        lines.push("  Webrings list a site only once the keeper lists it back.".into());
+        lines.push("  Public neighborhoods include the site on confirmation. Independent rings must also list it.".into());
         json.insert("requestedRings".into(), requested.into());
       }
       json.insert("urls".into(), urls.into());

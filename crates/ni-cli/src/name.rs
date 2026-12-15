@@ -508,7 +508,7 @@ pub async fn ring_membership(
         },
         format!("  version   {}", commit.id),
         match join {
-          true => "  It is in the ring once the ring lists it too: its keeper adds it.".into(),
+          true => "  Public neighborhoods include the site on confirmation. Independent rings must also list it.".into(),
           false => "  It shows once the next block is mined.".into(),
         },
       ],
@@ -584,7 +584,7 @@ pub async fn ring_keep(
     serde_json::to_value(&keeping).unwrap_or_default(),
   );
   if keeping.iter().all(|k| k.adds.is_empty()) {
-    lines.push("Nothing to add: every ring lists every site that lists it.".into());
+    lines.push("No sites need a keeper update.".into());
     json.insert("sent".into(), false.into());
     return Ok(Done::new(lines, Value::Object(json)));
   }
@@ -620,14 +620,14 @@ pub async fn ring_show(ctx: &Ctx, ring: &str) -> Result<Done, Fail> {
     return Err(Fail::new("noshi ring show <ring id>"));
   }
   let ni = ctx.ni()?;
-  let Some(found) = ni.chain().ni()?.ring(ring).await? else {
+  let Some(found) = ni.ring_view(ring).await? else {
     return Ok(Done::new(
       vec![format!("{ring} is not a ring")],
       json!({ "ring": null }),
     ));
   };
   let mut lines = vec![escaped(found["title"].as_str().unwrap_or("-"))];
-  // the ring's own list, as its newest update has it
+  // active joins for a neighborhood, the owner's list for other rings
   for site in found["sites"].as_array().into_iter().flatten() {
     lines.push(format!(
       "  {}",
