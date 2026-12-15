@@ -57,6 +57,11 @@ impl Desktop {
         let ni = self.ni();
         let mut target = ni.resolve(&req.input).await?;
         self.as_the_app_sees_it(&ni, &mut target).await;
+        // WebView2 cannot navigate a child frame to nisite: under the Windows
+        // frame policy. Use the isolated file renderer for live and cached sites.
+        if cfg!(windows) && target.tree.is_some() {
+          target.url = None;
+        }
         Ok(target)
       })
       .await
