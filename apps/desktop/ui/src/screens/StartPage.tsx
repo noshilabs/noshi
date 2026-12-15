@@ -10,6 +10,7 @@
 // Surf This Ring, Join… or Leave…, and to its keeper the sites asking to join, each with Add (and Add All…, as
 // `noshi ring keep` adds them), and the sites it lists, each with Remove.
 
+import { listsSite } from '../lib/rings';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import type { FeedEntry, Site, Target, Webring } from '../backend/types';
 import { feedWho, feedWords } from '../lib/browsing';
@@ -524,24 +525,25 @@ export function RingPage({ target: t }: { target: Target }) {
   const { surf, busy } = useSurf();
   if (!ring) return <div className="browse__loading"><SkeletonLines lines={5} /></div>;
   // your sites in it, and the ones that asked and wait for its keeper
-  const inIt = sites.filter((s) => s.name && ring.members.some((m) => m.name === s.name));
-  const asking = sites.filter((s) => s.name && ring.requests.some((m) => m.name === s.name));
+  const inIt = sites.filter((s) => listsSite(ring.members, s));
+  const asking = sites.filter((s) => listsSite(ring.requests, s));
   return (
     <div className="browse__doc browse__doc--wide guide">
       <h1 className="browse__h1"><ActionIcon name="webring" size={32} /> {ring.title} webring</h1>
       <p>
         Kept by {ring.mine ? 'you' : ring.owner.name ? <a href={browseHref(ring.owner.name)}>{ring.owner.name}</a> : shortId(ring.owner.address)}.
-        {' '}{plural(ring.members.length, 'site')} in the ring, each linking to the next.
+        {' '}{ring.members.length ? plural(ring.members.length, 'site') + ' in the ring.' : 'No sites yet.'}
+        {ring.requests.length > 0 && ' ' + plural(ring.requests.length, 'request') + ' awaiting keeper approval.'}
       </p>
       <div className="nobody__actions">
         <Button action="surf" loading={busy} disabled={!ring.members.length} onClick={() => void surf({ ring: ring.id })}>Surf This Ring</Button>
         <JoinButton ring={ring} size="md" />
         {inIt.map((s) => (
-          <Button key={s.id} action="webring" onClick={() => dialogs.open({ kind: 'publish', siteId: s.id, leave: [ring.id] })}>Leave with {s.name}…</Button>
+          <Button key={s.id} action="webring" onClick={() => dialogs.open({ kind: 'publish', siteId: s.id, leave: [ring.id] })}>Leave with {s.name ?? s.title}…</Button>
         ))}
       </div>
       {asking.length > 0 && !ring.mine && (
-        <p className="hint">You asked to join with {asking.map((s) => s.name).join(', ')}: you're in once {ring.owner.name ?? 'its keeper'} adds you.</p>
+        <p className="hint">You asked to join with {asking.map((s) => s.name ?? s.title).join(', ')}: you're in once {ring.owner.name ?? 'its keeper'} adds you.</p>
       )}
       <div className="thumbs thumbs--big">
         {ring.members.map((m) => <Thumb key={m.name} name={m.name} title={m.title} sub={m.updatedAt ? `updated ${relativeTime(m.updatedAt, now)}` : 'no site yet'} />)}
@@ -640,7 +642,7 @@ export function Listed({ ring }: { ring: Webring }) {
 export function JoinButton({ ring, size = 'sm' }: { ring: Webring; size?: 'sm' | 'md' }) {
   const sites = useSites().data ?? [];
   const dialogs = useDialogs();
-  const candidates = sites.filter((s) => s.root && !s.rings.includes(ring.id) && !ring.members.some((m) => m.name === s.name));
+  const candidates = sites.filter((s) => s.root && !s.rings.includes(ring.id) && !listsSite(ring.members, s) && !listsSite(ring.requests, s));
   if (!candidates.length) return null;
   const join = (siteId: string) => dialogs.open({ kind: 'publish', siteId, join: [ring.id] });
   const hint = `List your site in ${ring.title}: you're in once its keeper adds you`;

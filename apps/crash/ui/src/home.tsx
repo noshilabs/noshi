@@ -14,15 +14,16 @@
 // for what is live and for what is under the pointer. Places and sites are named in a serif, the app speaks in the
 // system's sans. The sites' own pictures are the rest of the color.
 
+import { formatLocation } from '@ni/lib/location';
 import { shortId } from '@ni/lib/ids';
 import { useCopy } from '@ni/ui/hooks';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FileEntry, Webring } from '@ni/backend/types';
+import type { FileEntry, Target, Webring } from '@ni/backend/types';
 import { useBackend } from '@ni/app/backend';
 import { fromBase64, type PreviewFiles } from '@ni/lib/preview';
 import { browseHref, browseTo } from '@ni/app/browse';
-import { usePageFile, useFeed, usePageFiles, useStatus, useTarget, useVisits, useWallet, useWebrings } from '@ni/app/data';
+import { qk, usePageFile, useFeed, usePageFiles, useStatus, useTarget, useVisits, useWallet, useWebrings } from '@ni/app/data';
 import { useDialogs } from '@ni/app/dialogs';
 import { navigate } from '@ni/app/router';
 import { SiteFrame } from '@ni/ui/preview';
@@ -77,7 +78,8 @@ export function Home() {
   ];
   // One of each site, its newest news
   const seen = new Set<string>();
-  const live = feed.filter((e) => e.kind !== 'guestbook' && !NOT_LIVE.has(e.name) && !seen.has(e.name) && seen.add(e.name)).slice(0, SHOWN);
+  const recent = feed.filter((e) => e.kind !== 'guestbook' && !NOT_LIVE.has(e.name) && !seen.has(e.name) && seen.add(e.name));
+  const live = recent.slice(0, SHOWN);
   // Which of them is on first: the one you go to most (your own history, on this computer; the network keeps no count
   // of visits), else the newest. Surf puts the next one on
   // It is chosen once, when the history first arrives. The page must not rearrange itself afterwards: opening a
@@ -85,7 +87,7 @@ export function Home() {
   const visits = useVisits(200).data;
   const [chosen, setChosen] = useState<string | null | undefined>(undefined);
   if (chosen === undefined && visits && live.length) setChosen(mostVisited(visits.map((v) => v.location), live.map((e) => e.name)));
-  const most = chosen ?? null;
+  const most = live.some((e) => e.name === chosen) ? chosen : null;
   const order = most ? [live.find((e) => e.name === most)!, ...live.filter((e) => e.name !== most)] : live;
   // The neighborhoods' dial is a tuner: the display goes over to the neighborhood the dial comes to rest on (not to
   // each one it passes: nothing flickers by), and Surf then goes round that neighborhood's sites. Until it is first
@@ -102,7 +104,7 @@ export function Home() {
   // the row under the display is what is new, less the one the page opened on: it stays as it is whatever the dial
   // and Surf put on the display
   const others = order.slice(1);
-  const tune = useCallback((ring: string) => setPlace((was) => (was.tuned === ring ? was : { tuned: ring, turn: 0 })), []);
+  const tune = useCallback((ring: string | null) => setPlace((was) => (was.tuned === ring ? was : { tuned: ring, turn: 0 })), []);
   const surf = useCallback(() => setPlace((was) => ({ ...was, turn: was.turn + 1 })), []);
 
   return (
@@ -125,7 +127,7 @@ export function Home() {
         </header>
 
         <div className="cr-home__main">
-          <HoodIndex rings={rings} waiting={webrings.isPending} height={height} showing={on?.name ?? null} follows={tuned === null} onTune={tune} />
+          {webrings.isError && !rings.length ? <button className="cr-now__surf" onClick={() => void webrings.refetch()}>Couldn’t load webrings. Retry</button> : <HoodIndex rings={rings} waiting={webrings.isPending} height={height} showing={on?.name ?? null} follows={tuned === null} onTune={tune} />}
 
           <section className="cr-now" aria-label="On now">
             {on
@@ -133,7 +135,18 @@ export function Home() {
                   where={[(station ?? rings.find((r) => r.members.some((m) => m.name === on.name)))?.title, !station && on.name === most && turn === 0 ? 'where you go most' : null]
                     .filter(Boolean).map((w, i) => (i === 0 && w !== 'where you go most' ? `in ${w}` : w)).join(', ') || null}
                   onSurf={playing.length > 1 ? surf : null} />
-              : waiting || pages.isPending ? <><div className="cr-now__shot" aria-busy="true" /><div className="cr-now__foot" aria-hidden="true" /></>
+              : station ? (
+                <div className="cr-now__shot cr-now__shot--none">
+                  <div style={{ textAlign: 'center', padding: 20 }}>
+                    <h2><a href={browseHref(station.id)}>{station.title}</a></h2>
+                    <p>{station.unavailable ? 'The ring could not be loaded.' : station.requests.length
+                      ? (station.requests.length === 1 ? '1 site is' : station.requests.length + ' sites are') + ' awaiting keeper approval.'
+                      : 'No sites have joined yet.'}</p>
+                    {station.unavailable && <button className="cr-now__surf" onClick={() => void webrings.refetch()}>Retry</button>}
+                    <button className="cr-now__surf" onClick={() => tune(null)}>Back to latest</button>
+                  </div>
+                </div>
+              ) : waiting || pages.isPending ? <><div className="cr-now__shot" aria-busy="true" /><div className="cr-now__foot" aria-hidden="true" /></>
                 : newPages.length > 0 ? (
                   <PageStage file={newPages[pageTurn % newPages.length]!} onSurf={newPages.length > 1 ? () => setPageTurn((n) => n + 1) : null} />
                 ) : <div className="cr-now__shot cr-now__shot--none"><p>Nothing has gone up yet. The first site could be yours.</p></div>}
@@ -153,7 +166,7 @@ export function Home() {
         {newPages.length > 0 && (
           <section className="cr-home__section" aria-label="New pages">
             <h2><a href={browseHref('about:files')} title="Every file, by kind">New pages</a></h2>
-            <PageRow files={newPages} more={pages.hasNextPage} loading={pages.isFetchingNextPage} onMore={() => void pages.fetchNextPage()} />
+            <PageRow sites={recent} files={newPages} more={pages.hasNextPage} loading={pages.isFetchingNextPage} onMore={() => void pages.fetchNextPage()} />
           </section>
         )}
 
@@ -282,11 +295,43 @@ function useInRow(el: React.RefObject<Element | null>, on: boolean): boolean {
   return near;
 }
 
+/** A published site's loader and entry file are both HTML. Show one complete
+ * site at the first match, keeping unrelated HTML in its original order. */
+export function pageCards(files: FileEntry[], sites: Shown[], targets: (Target | undefined)[]) {
+  const byId = new Map<string, Shown>();
+  const paths = new Map<string, string>();
+  targets.forEach((t, i) => {
+    if (t?.kind !== 'site' || !t.ids.root || !t.ids.file || t.missing) return;
+    byId.set(t.ids.root, sites[i]!);
+    for (const [path, id] of Object.entries(t.tree ?? {})) {
+      if (!paths.has(id) && id !== t.ids.file && /\.html?$/i.test(path)) paths.set(id, formatLocation(sites[i]!.name, path));
+    }
+    if (!byId.has(t.ids.file)) byId.set(t.ids.file, sites[i]!);
+  });
+  const seen = new Set<string>();
+  return files.flatMap<{ file: FileEntry; site?: Shown; location?: string }>((file) => {
+    const site = byId.get(file.id);
+    const location = paths.get(file.id);
+    if (!site) return location ? [{ file, location }] : [{ file }];
+    if (seen.has(site.name)) return [];
+    seen.add(site.name);
+    return [{ file, site }];
+  });
+}
+
 /**
  * The newest pages as a row that scrolls along, as far back as there are pages: more are asked for as its end
  * comes near. Each picture runs only while it is near what the row shows.
  */
-function PageRow({ files, more, loading, onMore }: { files: FileEntry[]; more: boolean; loading: boolean; onMore: () => void }) {
+function PageRow({ files, sites, more, loading, onMore }: { files: FileEntry[]; sites: Shown[]; more: boolean; loading: boolean; onMore: () => void }) {
+  // Share the stage and site tiles' cached resolutions. Never resolve every raw file.
+  const backend = useBackend();
+  const targets = useQueries({
+    queries: sites.map(({ name }) => ({
+      queryKey: qk.target(name), queryFn: () => backend.resolve({ input: name }), staleTime: 5_000, retry: false,
+    })),
+  });
+  const cards = pageCards(files, sites, targets.map((q) => q.data));
   const row = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLSpanElement>(null);
   const ask = useRef(onMore);
@@ -309,27 +354,33 @@ function PageRow({ files, more, loading, onMore }: { files: FileEntry[]; more: b
   };
   return (
     <div ref={row} className="cr-tiles cr-tiles--scroll" onWheel={wheel}>
-      {files.map((f) => <PageTile key={f.id} file={f} />)}
+      {cards.map(({ file, site, location }) => site
+        ? <Tile key={site.name} site={site} />
+        : <PageTile key={file.id} file={file} location={location} />)}
       <span ref={end} className="cr-tiles__end" aria-hidden="true">{loading ? '…' : ''}</span>
     </div>
   );
 }
 
 /** A page inscribed as a file, small and still: its title (or that it is a page), its id and when. */
-function PageTile({ file }: { file: FileEntry }) {
+function PageTile({ file, location }: { file: FileEntry; location: string | undefined }) {
   const [now] = useState(Date.now);
   const [title, setTitle] = useState<string | null>(null);
   const when = ago(madeAt(file), now);
+  const linked = usePageFile(location ? file.id : null).data;
+  const label = linked ? titleOf(linked.text) : title;
   return (
-    <a className="cr-tile" href={browseHref(file.id)}>
+    <a className="cr-tile" href={browseHref(location ?? file.id)}>
       <div className="cr-tile__shot">
         {/* until the page has drawn, and for good if it can't draw here (a page that needs more than its own file,
             like a GPU game, draws only when visited): its title where its picture would be */}
         <span className="cr-tile__said" aria-hidden="true">{title ?? 'A page'}</span>
-        <PagePicture file={file} className="cr-tile__frame" still at="row" onTitle={setTitle} />
+        {location
+          ? <Picture site={{ name: location, title: label, at: null }} className="cr-tile__frame" still at="near" />
+          : <PagePicture file={file} className="cr-tile__frame" still at="row" onTitle={setTitle} />}
       </div>
       <div className="cr-tile__text">
-        <b>{title ?? 'A page'}</b>
+        <b>{label ?? 'A page'}</b>
         <span className="cr-dim">{shortId(file.id)}{when ? `, ${when}` : ''}</span>
       </div>
     </a>
@@ -397,6 +448,8 @@ const DRUM_FROM = 6;
 /** The dial's rows while the neighborhoods are on their way: shapes of names, which it turns as it will the names. */
 const GHOSTS: DrumRow[] = Array.from({ length: 13 }, (_, n) => ({ key: `ghost-${n}`, label: `${48 + ((n * 37) % 34)}%`, ghost: true }));
 
+const ringCount = (r: Webring) => r.unavailable ? '—' : r.requests.length ? r.members.length + ' · ' + r.requests.length + ' pending' : String(r.members.length);
+
 /** The neighborhoods as an index of their names, each with how many sites it holds: on a drum that turns, when
  *  there are enough of them to go round one (drum.tsx). */
 function HoodIndex({ rings, waiting, height, showing, follows, onTune }: {
@@ -425,7 +478,7 @@ function HoodIndex({ rings, waiting, height, showing, follows, onTune }: {
     const ring = hoods[i]!;
     if (ring.members[0]) loadAhead(ring.members[0].name);
     if (!resting) return;
-    if (!has(ring) && ring.members.length > 0) onTune(ring.id);
+    onTune(ring.id);
     loadAhead(ring.id);
     for (const by of [1, -1, 2, -2]) {
       const first = hoods[(i + by + hoods.length) % hoods.length]?.members[0];
@@ -446,7 +499,7 @@ function HoodIndex({ rings, waiting, height, showing, follows, onTune }: {
         </div>
       ) : waiting || hoods.length >= DRUM_FROM ? (
         // the same dial before and after the names come: it keeps where it was turned to
-        <Drum label="Webrings" rows={waiting ? GHOSTS : hoods.map((r) => ({ key: r.id, label: r.title, detail: String(r.members.length) }))}
+        <Drum label="Webrings" rows={waiting ? GHOSTS : hoods.map((r) => ({ key: r.id, label: r.title, detail: ringCount(r) }))}
           at={follows && !waiting ? stands : undefined} onOpen={(i) => { if (!waiting) browseTo(hoods[i]!.id); }}
           onChoose={(i, resting) => { if (!waiting) chose(i, resting); }} />
       ) : (
@@ -455,7 +508,7 @@ function HoodIndex({ rings, waiting, height, showing, follows, onTune }: {
             <a key={r.id} className="cr-hood" data-ring={r.id} href={browseHref(r.id)}
               onPointerEnter={() => loadAhead(r.id)} onFocus={() => loadAhead(r.id)}>
               <span className="cr-hood__name">{r.title}</span>
-              <span className="cr-dim">{r.members.length}</span>
+              <span className="cr-dim">{ringCount(r)}</span>
             </a>
           ))}
         </div>
@@ -482,7 +535,7 @@ function Stage({ site: e, where, onSurf }: { site: Shown; where: string | null; 
     setShowing(e);
   }
   const pictures = before && before.name !== e.name && drawn !== e.name ? [before, e] : [e];
-  const about = [e.name, where, e.version && e.version > 1 ? `version ${e.version}` : null, ago(e.at, now)].filter(Boolean).join(', ');
+  const about = [shortId(e.name), where, e.version && e.version > 1 ? `version ${e.version}` : null, ago(e.at, now)].filter(Boolean).join(', ');
   // who made it: their page, by the name they're known by, when that isn't this site's own
   const owner = useTarget(e.name).data?.owner;
   const by = owner?.name && owner.name !== e.name ? owner : null;
@@ -529,7 +582,7 @@ export function Tile({ site: e, order, on }: { site: Shown; order?: number; on?:
       </div>
       <div className="cr-tile__text">
         <b>{order ? `${order}. ` : ''}{e.title ?? e.name}</b>
-        <span className="cr-dim">{e.name}{when ? `, ${when}` : ''}</span>
+        <span className="cr-dim">{shortId(e.name)}{when ? `, ${when}` : ''}</span>
       </div>
     </a>
   );

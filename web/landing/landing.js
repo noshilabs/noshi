@@ -1,5 +1,5 @@
 // noshi landing: the tour video in the hero, the explainer, the bar that slides in after the hero, and the terminal
-// that plays each step of "drive", and the install command's Copy button.
+// that plays each step of "drive".
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -97,7 +97,7 @@
   } else play(0);
 })();
 
-// the install command's Copy button: the whole line goes to the clipboard, and the button says so for a moment
+// Copy the installation command, or select it when clipboard access is unavailable.
 (() => {
   document.querySelectorAll('.install__copy').forEach((btn) => {
     const label = btn.querySelector('span');
@@ -111,11 +111,39 @@
         range.selectNodeContents(btn.parentElement.querySelector('.install__cmd'));
         getSelection().removeAllRanges();
         getSelection().addRange(range);
-        label.textContent = 'Press ⌘C';
+        label.textContent = /Mac/.test(navigator.platform) ? 'Press ⌘C' : 'Ctrl+C';
       }
       btn.classList.add('is-done');
       clearTimeout(btn.timer);
       btn.timer = setTimeout(() => { label.textContent = 'Copy'; btn.classList.remove('is-done'); }, 1600);
     });
+  });
+})();
+
+// Keep one set of file links. Without dialog support the platform links go to their section.
+(() => {
+  const dialog = document.querySelector('.download-dialog');
+  if (!dialog?.showModal) return;
+  const body = dialog.querySelector('.download-group');
+  document.querySelectorAll('.platforms a').forEach((link) => {
+    const source = document.getElementById(link.hash.slice(1));
+    if (!source) return;
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      body.replaceChildren(...Array.from(source.children, (child) => child.cloneNode(true)));
+      body.querySelector('h3').id = 'download-title';
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const area = dialog.getBoundingClientRect();
+    if (event.clientX < area.left || event.clientX > area.right ||
+        event.clientY < area.top || event.clientY > area.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) body.replaceChildren();
   });
 })();

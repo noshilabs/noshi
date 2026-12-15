@@ -78,7 +78,7 @@ async function webLive(): Promise<{ backend: Backend; platform: Platform }> {
     netviewUrl: env.VITE_NETVIEW_URL || '/ni-netview',
     siteOrigin: env.VITE_SITE_ORIGIN || undefined,
   });
-  return { backend, platform: { ...WEB, slim: true, tokens: true } };
+  return { backend, platform: { ...WEB, slim: true, tokens: true, webLive: true } };
 }
 
 /**
@@ -86,6 +86,8 @@ async function webLive(): Promise<{ backend: Backend; platform: Platform }> {
  * are megabytes, and the app on a real network never loads them.
  */
 async function browser(): Promise<{ backend: Backend; platform: Platform }> {
+  // Exclude demo payloads and keep a production build from ever selecting the mock backend.
+  if (import.meta.env.VITE_WEB_LIVE === '1') throw new Error('The demo is unavailable on the live web app.');
   const [{ mockFromLocation }, { seedDemoscene }, { seedPeople }, { calmDemo }] = await Promise.all([
     import('@ni/backend/mock'), import('./demoscene/seed'), import('./demoscene/people'), import('./demo'),
   ]);

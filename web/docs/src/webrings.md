@@ -3,6 +3,12 @@ title: Webrings
 description: A webring is a loop of sites that link to each other, the way the early web's did. They are how you find sites in noshi, and how your site finds its neighbors.
 ---
 
+## Pending requests
+
+The count beside a ring shows accepted sites. Pending requests are separate. If your site is already visible in New pages, open the ring to see whether its keeper still needs to approve it. You can join with a site root without registering a name.
+
+Keepers can review each site before adding it. A ring update is a separate transaction. Check the existing list and the proposed additions before signing. A bulk **Keep** can admit every request, including older versions published as separate sites.
+
 ## Going round a ring
 
 When a site is in a webring, noshi shows the ring's **dock** under it:

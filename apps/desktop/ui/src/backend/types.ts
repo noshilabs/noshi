@@ -1197,6 +1197,8 @@ export interface FeedEntry {
 
 /** A member of a webring, or a site asking to join one. */
 export interface RingSite {
+  /** A live member may have a root even when the mirror omits its version number. */
+  site?: InscriptionId;
   name: string;
   title: string | null;
   /** Its newest version; null when the name has no site yet. */
@@ -1206,6 +1208,7 @@ export interface RingSite {
 
 /** A webring on the network: its own inscription lists its members, and each member lists it back. */
 export interface Webring {
+  unavailable?: boolean;
   id: InscriptionId;
   title: string;
   owner: { address: Address; name: string | null };

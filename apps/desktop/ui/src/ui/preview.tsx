@@ -19,7 +19,8 @@ import { ActionIcon } from './icons/actions';
 import { Button, IconButton } from './primitives';
 
 const MAX_RECURSIVE_BYTES = 2 * 1024 * 1024;
-const recursiveCache = new Map<string, PreviewFile | null>();
+const recursiveCache = new Map<string, PreviewFile>();
+const fetching = new Map<string, Promise<PreviewFile | null>>();
 
 export interface FrameLinks {
   /** A link to another page of the same site, with its fragment ("#links"). */
@@ -58,47 +59,35 @@ export function SiteFrame({
   const { previewUrl } = usePlatform();
   // Resolve recursive `/content/<id>` assets referenced by HTML/CSS inscriptions into data: URLs while preserving the zero-network sandbox
   const missingRecursive = useMemo(() => (files ? recursiveContentIds(files) : []), [files]);
-  const [resolvedRecursive, setResolvedRecursive] = useState<PreviewFiles | null>(null);
+  const [resolved, setResolved] = useState<{ source: PreviewFiles; files: PreviewFiles } | null>(null);
   useEffect(() => {
-    if (!backend || !files || missingRecursive.length === 0) {
-      setResolvedRecursive(null);
-      return;
-    }
+    if (!backend || !files || !missingRecursive.length) return;
     let alive = true;
-    const uncached = missingRecursive.filter((id) => !recursiveCache.has(id));
-    const assemble = () => {
-      const merged: PreviewFiles = { ...files };
-      let added = false;
-      for (const id of missingRecursive) {
-        const hit = recursiveCache.get(id);
-        if (hit) {
-          merged[`/content/${id}`] = hit;
-          added = true;
-        }
-      }
-      if (alive) setResolvedRecursive(added ? merged : null);
+    const read = async (id: string) => {
+      const cached = recursiveCache.get(id);
+      if (cached) return cached;
+      const current = fetching.get(id);
+      if (current) return current;
+      const pending = backend.fetch({ location: id }).then((got) => {
+        if (got.bytes > MAX_RECURSIVE_BYTES || !got.base64) return null;
+        const hit = { body: fromBase64(got.base64), contentType: got.contentType };
+        if (recursiveCache.size >= 64) recursiveCache.delete(recursiveCache.keys().next().value!);
+        recursiveCache.set(id, hit);
+        return hit;
+      }).catch(() => null).finally(() => fetching.delete(id));
+      fetching.set(id, pending);
+      return pending;
     };
-    if (uncached.length === 0) {
-      assemble();
-      return;
-    }
-    void Promise.all(
-      uncached.map(async (id) => {
-        try {
-          const got = await backend.fetch({ location: id });
-          if (got.bytes <= MAX_RECURSIVE_BYTES && got.base64) {
-            recursiveCache.set(id, { body: fromBase64(got.base64), contentType: got.contentType });
-          } else {
-            recursiveCache.set(id, null);
-          }
-        } catch {
-          recursiveCache.set(id, null);
-        }
-      }),
-    ).then(assemble);
+    void Promise.all(missingRecursive.map(read)).then((assets) => {
+      if (!alive) return;
+      const merged = { ...files };
+      assets.forEach((asset, i) => { if (asset) merged['/content/' + missingRecursive[i]] = asset; });
+      setResolved({ source: files, files: merged });
+    });
     return () => { alive = false; };
-  }, [backend, files, missingRecursive]);
-  const effectiveFiles = resolvedRecursive ?? files;
+  }, [backend, files, missingRecursive, reload]);
+  // Never start scripts with just half of their inputs or reuse the previous site's files.
+  const effectiveFiles = !backend || !missingRecursive.length ? files : resolved?.source === files ? resolved.files : null;
   // The shell says it's ready once per load: a reload makes a new frame, which says so again
   const [readyFor, setReadyFor] = useState(-1);
   const ready = readyFor === reload;

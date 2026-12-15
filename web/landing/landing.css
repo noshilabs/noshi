@@ -6,11 +6,11 @@
   --tile: #f1f1ef;
   --tile-deep: #e7e7e4;
   --ink: #111113;
-  --muted: #7b7b80;
+  --muted: #505157;
   --line: #dcdcd8;
   --dark: #121315;
   --dark-ink: #f3f3f2;
-  --dark-muted: #8c8e94;
+  --dark-muted: #a1a3a9;
   --gap: 6px;
   --radius: 18px;
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -80,8 +80,6 @@ code { font-family: var(--mono); font-size: .92em; }
 .pill--glass:hover { background: rgba(255, 255, 255, .14); }
 .pill--soon { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
 
-.ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
 /* ---------------------------------------------------------------- the bar after the hero */
 
 .topbar {
@@ -101,6 +99,7 @@ code { font-family: var(--mono); font-size: .92em; }
   transition: transform .45s var(--ease);
 }
 .topbar.is-shown { transform: none; }
+.topbar:focus-within { transform: none; transition: none; }
 .topbar__brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 500; text-decoration: none; }
 .topbar__links { display: flex; align-items: center; gap: 26px; font-size: 14px; }
 .topbar__links a:not(.pill) { text-decoration: none; color: #3a3a3e; }
@@ -130,7 +129,7 @@ code { font-family: var(--mono); font-size: .92em; }
   max-height: 1040px;
 }
 
-.hero__intro { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 32px 36px 40px; }
+.hero__intro { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 32px clamp(22px, 2.5vw, 36px) 40px; }
 .hero__top { display: flex; align-items: center; justify-content: space-between; }
 .hero__domain { font: 500 12.5px/1 var(--mono); letter-spacing: -.01em; color: var(--muted); }
 .hero__words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; container-type: inline-size; }
@@ -145,55 +144,67 @@ h1 {
   letter-spacing: -.035em;
   text-transform: lowercase;
 }
-h1 > span { display: block; color: var(--ink); }
-h1 > .hero__line2 { color: var(--muted); }
+h1 > span { display: block; color: #66666c; }
+h1 > .hero__line2 { color: var(--ink); }
 .hero__sub { max-width: 25em; color: var(--muted); font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
 
-.hero__words .actions { margin-top: -6px; }
+.hero__words .actions { margin-top: -6px; gap: clamp(5px, 2.5cqw, 8px); }
+.hero__words .pill { font-size: clamp(13px, 4.75cqw, 16px); padding: 0 clamp(8px, 3.4cqw, 15px); }
+@container (max-width: 274px) {
+  .hero__words .pill { font-size: 13px; padding: 0 7px; }
+  .hero__words .pill span { display: none; }
+}
 
-/* the install command: one line to copy, with what it puts where under it */
-.get { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
-.install {
-  position: relative;
-  padding: 9px 9px 9px 14px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 6px 18px -12px rgba(0, 0, 0, .3);
-}
-/* the line breaks only where it reads well (each <wbr>), and anywhere at all if the tile is narrower still */
-.install__cmd {
-  display: block;
-  font-size: 12.5px;
-  line-height: 24px;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.install__cmd span { color: var(--muted); user-select: none; }
-.install__copy {
-  /* no taller than one line, so it takes room from the first line only */
-  float: right;
-  margin: 0 0 0 10px;
+.links { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.links a { text-underline-offset: 2px; }
+
+/* The first screen pairs desktop downloads with the copyable terminal command. */
+.hero__downloads { display: grid; gap: 10px; }
+.platforms { display: grid; grid-template-columns: 1fr 1.08fr 1.55fr; gap: clamp(5px, 2cqw, 9px); }
+.platform {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  height: 24px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--tile);
+  min-height: 38px;
+  background: var(--page);
   color: var(--ink);
-  font-size: 13px;
+  font-size: clamp(13px, 4.4cqw, 15px);
   font-weight: 500;
-  line-height: 1;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background .2s;
+  text-decoration: none;
+  border-radius: 10px;
+  transition: background .2s, transform .2s var(--ease);
 }
-.install__copy:hover { background: var(--tile-deep); }
-.install__copy .ic { width: 14px; height: 14px; }
-.install__copy.is-done { background: var(--ink); color: #fff; }
-.install__note { color: var(--muted); font-size: 14px; line-height: 1.45; }
-.install__note code { color: var(--ink); }
+.os-icon { flex: none; fill: currentColor; width: 1.2em; height: 1.2em; }
+.os-icon--mac { margin-top: -2px; }
+.os-icon--linux { width: 1.38em; height: 1.38em; }
+.os-icon--windows { width: 1.1em; height: 1.1em; }
+.platform:not(.platform--soon) { border: 1px solid #89898d; }
+.platform--soon { background: transparent; color: var(--muted); }
+.platform--soon small { font-size: 11px; }
+.platform:hover { background: var(--tile-deep); }
+.platform:active { transform: scale(.97); }
+.hero__downloads .install { margin: 0; max-width: none; }
+.hero__downloads .install__cmd { font-size: clamp(11.5px, 4cqw, 13px); line-height: 21px; }
+.hero__downloads .install__copy { position: relative; padding: 0 8px; height: 30px; }
+.hero__downloads .install__copy:not(.is-done) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero__downloads .install__copy.is-done span {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  right: 0;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--ink);
+  white-space: nowrap;
+}
+.hero__downloads + .links { margin-top: -8px; }
+.platform:focus-visible, .download-group a:focus-visible, .download-dialog button:focus-visible,
+.install__copy:focus-visible, .topbar .pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@container (max-width: 282px) {
+  .platforms { grid-template-columns: 1fr 1.1fr 1.76fr; }
+  .platform--soon { gap: 3px; }
+  .platform--soon small { font-size: 10px; }
+}
 
 /* the wallpaper behind the app: a blue-grey morning with one soft streak of light */
 .wallpaper {
@@ -302,7 +313,7 @@ h1 > .hero__line2 { color: var(--muted); }
 
 /* ---------------------------------------------------------------- what it is */
 
-.statement { min-height: min(92vh, 880px); padding: 56px 44px; }
+.statement { min-height: min(92vh, 880px); padding: 56px 44px clamp(340px, 48vh, 510px); }
 
 .lede {
   max-width: 34em;
@@ -312,14 +323,17 @@ h1 > .hero__line2 { color: var(--muted); }
   letter-spacing: -.012em;
 }
 .lede strong { color: var(--dark-ink); font-weight: 500; }
-.lede--quiet { margin-top: 18px; }
+.statement h2, .statement h2 + p { display: inline; }
+.statement h2 { color: var(--dark-ink); font-size: inherit; line-height: inherit; letter-spacing: inherit; }
+.statement .lede + .lede { margin-top: 18px; }
+.big code { white-space: nowrap; }
 
 .drift {
   position: absolute;
   left: -4%;
   right: -10%;
   bottom: -6%;
-  height: 84%;
+  height: min(84%, 640px);
   perspective: 1400px;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 28%, #000 70%, transparent 100%);
@@ -368,8 +382,8 @@ h1 > .hero__line2 { color: var(--muted); }
 
 /* ---------------------------------------------------------------- two tiles side by side */
 
-/* ---- new to this: Litecoin and ordinals, from nothing */
-.learn { display: grid; gap: 48px; padding: 64px 44px 52px; }
+/* ---- Litecoin and ordinals */
+.learn { scroll-margin-top: 60px; display: grid; gap: 48px; padding: 64px 44px 52px; }
 .learn__head { display: grid; gap: 14px; max-width: 760px; }
 .learn__body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
 .learn__film { margin: 0; overflow: hidden; border-radius: 18px; background: #0b0d11; aspect-ratio: 16 / 9; }
@@ -485,6 +499,7 @@ h2 { font-weight: 500; }
     radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .07) 1px, transparent 1.5px) 0 0 / 14px 14px,
     var(--dark);
 }
+.drive__copy, .window--console, .plan { min-width: 0; }
 .drive h2 { font-size: clamp(24px, 2.1vw, 32px); line-height: 1.15; letter-spacing: -.02em; max-width: 14em; }
 
 .steps { display: grid; gap: 4px; margin: 34px 0 30px; padding: 0; list-style: none; }
@@ -526,7 +541,7 @@ h2 { font-weight: 500; }
   white-space: pre;
   overflow-x: auto;
 }
-.steps code span { color: #74767c; }
+.steps code span { color: #a1a3a9; }
 .steps .is-open code { display: block; }
 
 .aside { max-width: 30em; margin-bottom: 26px; color: var(--dark-muted); font-size: 15.5px; }
@@ -549,7 +564,7 @@ h2 { font-weight: 500; }
   font: 12.5px/1.6 var(--mono);
   white-space: pre;
 }
-.console .prompt { color: #74767c; }
+.console .prompt { color: #a1a3a9; }
 .console .typed { color: #fff; }
 .caret {
   display: inline-block;
@@ -589,7 +604,7 @@ h2 { font-weight: 500; }
   backdrop-filter: blur(12px);
 }
 .plan pre { margin: 0; color: #dcdcdb; font: 13px/1.65 var(--mono); white-space: pre; }
-.plan em { color: #7c7f86; font-style: normal; }
+.plan em { color: #b7b9c0; font-style: normal; }
 .plan strong { color: #fff; font-weight: 600; }
 
 /* ---------------------------------------------------------------- the small things */
@@ -608,12 +623,123 @@ h2 { font-weight: 500; }
 
 /* ---------------------------------------------------------------- download */
 
-.cta { display: flex; align-items: center; gap: 24px; padding: 72px 44px; }
+.cta { scroll-margin-top: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 72px 44px; }
 .cta h2 { max-width: none; font-size: clamp(24px, 2.35vw, 34px); letter-spacing: -.025em; }
-.cta__words { display: grid; gap: 4px; }
-.cta .install { flex: 0 1 640px; margin-left: auto; padding: 12px 92px 12px 16px; }
-.cta .install__cmd { font-size: 14px; }
-.cta .install__copy { position: absolute; top: 50%; right: 8px; margin: 0; transform: translateY(-50%); }
+.cta__words { display: grid; gap: 4px; flex: 1 1 310px; max-width: 410px; }
+.cta__links { flex-basis: 100%; text-wrap: balance; }
+.cta__links a { white-space: nowrap; }
+.downloads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  flex: 1 0 100%;
+  margin: 14px 0 8px;
+}
+.download-group { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; scroll-margin-top: 76px; }
+.download-group h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; font-weight: 550; line-height: 1.35; letter-spacing: -.02em; }
+.download-group p { margin: 0; max-width: 36ch; color: var(--muted); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.download-files { display: grid; width: 100%; gap: 6px; }
+.download-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  background: var(--tile);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+a.download-file, .download-file a { transition: background .2s; }
+a.download-file:hover, .download-file a:hover { background: var(--tile-deep); }
+a.download-file span, .download-file a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 13px;
+  text-decoration: none;
+}
+a.download-file span, .download-file a:first-of-type { margin-left: auto; }
+div.download-file { padding-right: 4px; gap: 2px; }
+.download-file a { min-height: 40px; padding: 0 9px; border-radius: 8px; }
+.download-file svg { width: 15px; height: 15px; flex: none; }
+.download-dialog {
+  position: fixed;
+  padding: clamp(18px, 5vw, 28px);
+  border: none;
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 18px 80px #11111335;
+  width: min(396px, calc(100vw - 28px));
+  max-width: none;
+}
+.download-dialog::backdrop { background: rgb(12 14 22 / 38%); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.download-dialog h3 { padding-right: 26px; font-size: 21px; }
+.download-dialog .download-group { gap: 18px; }
+.download-dialog button {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tile);
+  color: var(--ink);
+  cursor: pointer;
+}
+.download-dialog button:hover { background: var(--tile-deep); }
+html:has(.download-dialog[open]) { overflow: hidden; }
+
+.install {
+  flex: 1 1 510px;
+  min-width: 0;
+  max-width: 640px;
+  margin-left: auto;
+  padding: 9px 9px 9px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 6px 18px -12px rgba(0, 0, 0, .3);
+}
+/* the line breaks only where it reads well (each <wbr>), and anywhere at all if the tile is narrower still */
+.install__cmd {
+  display: block;
+  font-size: clamp(12px, 1.3vw, 14px);
+  line-height: 24px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.install__copy {
+  /* no taller than one line, so it takes room from the first line only */
+  float: right;
+  margin: 0 0 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .2s;
+}
+.install__copy:hover { background: var(--tile-deep); }
+.install__copy .ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.install__copy.is-done { background: var(--ink); color: #fff; }
 
 .foot { display: flex; align-items: center; gap: 28px; padding: 24px calc(44px + var(--gap)) 44px; }
 .foot__mark { height: 19px; width: auto; fill: var(--ink); flex: none; }
@@ -625,6 +751,8 @@ h2 { font-weight: 500; }
 /* ---------------------------------------------------------------- narrower screens */
 
 @media (max-width: 1100px) {
+  .cta .install { margin-left: 0; max-width: none; }
+  .topbar__links { gap: 16px; }
   .learn__body { grid-template-columns: 1fr; }
   .hero { grid-template-columns: 1fr 1.5fr; }
   .hero__side { display: none; }
@@ -632,29 +760,63 @@ h2 { font-weight: 500; }
   .grid8 { grid-template-columns: repeat(2, 1fr); }
 }
 
+@media (max-width: 960px) {
+  .downloads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topbar { padding: 0 22px; }
+  .topbar__links { gap: 13px; font-size: 13px; }
+}
 @media (max-width: 760px) {
   :root { --radius: 14px; }
   .topbar { padding: 0 18px; }
   .topbar__links a:not(.pill) { display: none; }
+  .topbar .pill, .hero__words .pill, .where .pill, .cta .pill, .download-group .pill,
+  .platform, .download-file a { min-height: 44px; }
+  .download-dialog button { width: 44px; height: 44px; top: 7px; right: 7px; }
+  .download-dialog h3 { padding-right: 36px; }
+  .install__copy { position: relative; }
+  .install__copy::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(44px, 100%);
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
   .hero { grid-template-columns: 1fr; height: auto; max-height: none; }
   .hero__intro { min-height: 0; padding: 24px; gap: 28px; }
   .hero__stage { height: 62vh; }
   .window--app { left: 7%; top: 12%; width: 150%; }
+  .statement { padding-bottom: 320px; }
+  .drift { height: 400px; }
   .statement, .copy, .drive, .keys, .grid8, .cta, .learn { padding-left: 24px; padding-right: 24px; }
   .pair { grid-template-columns: 1fr; }
   .pair > .tile-card { min-height: 0; }
   .features { grid-template-columns: 1fr; }
-  .cta { flex-wrap: wrap; }
-  .cta .install { flex-basis: 100%; margin-left: 0; padding: 9px 9px 9px 14px; }
-  .cta .install__copy { position: static; margin-left: 10px; transform: none; }
+  .cta .pill { padding: 0 15px; font-size: 15px; }
   .foot { flex-wrap: wrap; padding: 24px; }
   .foot__rule { display: none; }
   .foot nav { flex-wrap: wrap; gap: 14px; }
-  .plan { justify-self: stretch; overflow-x: auto; }
+  .plan { justify-self: stretch; overflow-x: auto; padding: 22px 16px; }
+  .steps code, .console, .plan pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .plan pre { font-size: 12px; }
+  .grid8 h3 { text-wrap: balance; }
+}
+
+@media (max-width: 660px) {
+  .downloads { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .cta { padding-block: 48px; }
+}
+
+@media (max-width: 480px) {
+  .topbar { padding: 0 12px; }
+  .topbar__links { gap: 6px; }
+  .topbar__links .pill { padding: 0 10px; font-size: 13px; }
+  .download-file a { padding: 0 6px; }
+  .download-dialog h3 { font-size: 19px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .drift__list, .caret { animation: none; }
-  .topbar { transition: none; }
+  .topbar, .platform, .download-file, .download-file a { transition: none; }
 }

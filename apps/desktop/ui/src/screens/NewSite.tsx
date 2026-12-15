@@ -1,5 +1,5 @@
 // ni-desktop-ui — a new site, GeoCities style, in three boxes: what it's called, where it lives (Pick a
-// neighborhood: the site lists that webring and Newcomers, and the ring keeper adds it a block after its first
+// neighborhood: the site lists that webring and Newcomers, and the ring keeper reviews it after its first
 // publish), and what it starts from (a template, shown as a live picture of it, a folder on this computer, watched on
 // the desktop, or a blank page). Nothing is on-chain until the first publish. From a claim settling, ?for=<name> says
 // which name the homepage is for.
@@ -70,7 +70,7 @@ const HOODS: Record<string, string> = {
   Wellesley: 'Women',
   'West Hollywood': 'Gay, lesbian, bisexual and transgender',
   Yosemite: 'Hiking, climbing and the outdoors',
-  // the launch webrings (packages/launch-kit/rings/manifest.json), as they are spelled on mainnet; the ones above that
+  // the launch webrings (packages/launch-kit/rings/titles.json), as they are spelled on mainnet; the ones above that
   // share a title (Arcade, Athens, Heartland, Newcomers, SoHo, Tokyo, Colosseum) keep the demo's words
   Area51: 'Science fiction, fantasy, space and the unexplained',
   SiliconValley: 'Computers, programming and hardware projects',
@@ -95,6 +95,7 @@ const HOODS: Record<string, string> = {
   Chainworks: 'How block chains work, explained by hand',
   Museum: 'Old plates, scans, films and histories',
   'Plain Text': 'Pages in characters only',
+  'Open Source': 'Software, language models and tools you can study and modify',
 };
 
 /** A new site's title until its owner names it: its name ("maya.ltc"), not a title made up for them. */
@@ -116,11 +117,11 @@ function NewSiteForm() {
   const route = useRoute();
   const forName = route.query.get('for');
   const [title, setTitle] = useState(forName ? homepageTitle(forName) : '');
-  const [source, setSource] = useState<Source>('template');
+  const platform = usePlatform();
+  const [source, setSource] = useState<Source>(platform.webLive ? 'blank' : 'template');
   const [template, setTemplate] = useState('home');
   const [hood, setHood] = useState<string>('');
   const [newcomers, setNewcomers] = useState(true);
-  const platform = usePlatform();
   /** The web reads the files; the desktop keeps the folder's path, opens it where it is and watches it. */
   const [folder, setFolder] = useState<{ name: string; path?: string; files: UploadFile[]; bytes?: number; skipped: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -212,7 +213,7 @@ function NewSiteForm() {
           <div className="form-stack">
             <p className="hint">
               A neighborhood is a webring: Prev, Next and Random go around its sites, and visitors find you that way. Your site
-              lists it from its first version, and the ring keeper adds you a block after you publish.
+              lists it from its first version, and membership begins once the keeper lists your site back.
             </p>
             {!rings ? (webrings.isError ? <p className="hint">The neighborhoods show here once this mirror lists webrings.</p> : <SkeletonLines lines={4} />) : (
               <OptionList<string>
@@ -241,6 +242,7 @@ function NewSiteForm() {
         </Panel>
 
         <Panel title="3. Start from" icon={<ActionIcon name="template" />}>
+          {platform.webLive && <p className="hint">Edit here, then download the folder to publish with the desktop app or CLI. Use a separate folder for each site you want listed.</p>}
           <div className="form-stack">
             <fieldset className="choice">
               <legend className="sr-only">Start from</legend>

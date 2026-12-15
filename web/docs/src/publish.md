@@ -7,6 +7,18 @@ description: Publishing puts your site on Litecoin as a new version. Only what c
 > [!WARNING]
 > **Anyone can see what you publish, and every version stays forever.** You can publish new versions, but not erase old ones. Don't publish anything you wouldn't want kept.
 
+## One folder per listing
+
+Each site has one root, one version history and one place in a ring. Put separate demos or companies in separate folders, each with its own index.html. Keep related subpages together. Keep the .ni.json receipt in its original folder for updates.
+
+In the web app, **Publish** exports your draft as a ZIP. Extract it, then choose **New site** and **A folder** in the [desktop app](install). Pick the rings again, or use the terminal command shown at export. A standalone HTML inscription does not register a versioned site.
+
+## After sending
+
+1. **Confirm.** Check Activity for the transaction. A site can take more than one block. Resume an interrupted operation instead of paying for another root.
+2. **Check the index.** Open the site root and verify the newest version. If it is missing, compare the index height with the confirmation height.
+3. **Check the ring.** A pending request means the site has asked to join. Its keeper must list it back. A request can wait after the site is live in New pages.
+
 ## Publish
 
 Open your site and click **Publish…**, or choose **File › Publish…** while you are on it.
@@ -16,9 +28,9 @@ Open your site and click **Publish…**, or choose **File › Publish…** while
 {{steps}}
 1. **What changed?** A short note kept with the version, like *New photos, fixed a typo*. The first time it says *First version*.
 2. **Point a name at it.** Pick one of your names, and typing it opens this site. The name follows every new version. **Not now** leaves it without one.
-3. **List this site in.** Tick the webrings this version lists. For someone else's ring, you're in once its keeper adds you.
+3. **List this site in.** Tick the webrings this version lists. The keeper must also list the site, even when you own both.
 4. **Check the cost.** The dialog says how many files changed and how many are reused, and what it costs: the network fee for the new files, and one postage for the whole version.
-5. **Publish.** noshi signs and sends it. The new version shows once it is in a block, in a few minutes.
+5. **Publish.** noshi signs and sends it. Watch Activity for confirmation, then allow time for indexing.
 {{/steps}}
 
 A site needs an `index.html`, the page that opens first. noshi won't publish one without it.
@@ -59,7 +71,7 @@ Go ahead? [y/N] y
 Wallet passphrase:
 Published. Site root: 1ff97fe2f26e…ff8bbfb1i0
   version   6b6ff280825b…7f865fi0
-  It shows once the next block is mined.
+  Check the link after confirmation and indexing. Do not republish while waiting.
 ```
 
 The first publish of a folder makes a new site; each one after adds a version. `--name maya.ltc` points a name at it in the same step, and `--ring` lists a webring. In the terminal you can also give a new site a `--description` and a `--type` (`site` or `app`), which its root keeps for good.

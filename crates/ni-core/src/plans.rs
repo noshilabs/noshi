@@ -458,7 +458,7 @@ fn version_lines(version: &VersionPlan) -> Vec<String> {
     lines.push(format!("  removed   {}", list(&version.removed)));
   }
   if !version.joined.is_empty() {
-    lines.push(format!("  joins     {}", list(&version.joined)));
+    lines.push(format!("  requests  {}", list(&version.joined)));
   }
   if !version.left.is_empty() {
     lines.push(format!("  leaves    {}", list(&version.left)));
@@ -2130,6 +2130,11 @@ impl Ni {
   }
 
   pub async fn ring_keeping(&self, ring: &str) -> Result<Keeping> {
+    self.ring_keeping_selected(ring, &[]).await
+  }
+
+  /// Restrict a keeper review to exact site roots. An empty selection retains the open-ring behavior.
+  pub async fn ring_keeping_selected(&self, ring: &str, only: &[String]) -> Result<Keeping> {
     let api = self.chain.ni()?;
     let info = api.ring_info(ring).await?.ok_or_else(|| {
       Error::invalid(format!(
@@ -2150,8 +2155,24 @@ impl Ni {
       .collect();
     let mut adds = Vec::new();
     let mut left_out = Vec::new();
+    if !only.is_empty()
+      && (info.id != ring
+        || only
+          .iter()
+          .any(|id| !is_inscription_id(id) || !info.asking.iter().any(|a| &a.site == id)))
+    {
+      return Err(Error::invalid(
+        "Every selected root must be asking to join this ring. Review the queue again.",
+      ));
+    }
     for asking in &info.asking {
-      let member = asking.name.clone().unwrap_or_else(|| asking.site.clone());
+      let member = if only.is_empty() {
+        asking.name.clone().unwrap_or_else(|| asking.site.clone())
+      } else if only.contains(&asking.site) {
+        asking.site.clone()
+      } else {
+        continue;
+      };
       // a name already on the list for another site stands for that site: the root is what asked
       let member = match members.contains(&member) || adds.contains(&member) {
         true => asking.site.clone(),
@@ -2164,6 +2185,11 @@ impl Ni {
         true => adds.push(member),
         false => left_out.push(member),
       }
+    }
+    if !only.is_empty() && only.iter().any(|id| !adds.contains(id)) {
+      return Err(Error::invalid(
+        "Cannot add the full selection. Check membership and remaining capacity.",
+      ));
     }
     Ok(Keeping {
       ring: info.id,
@@ -2358,7 +2384,7 @@ impl Ni {
     for ring in &version.joined {
       draft
         .summary
-        .push(format!("  joins     {ring} ({})", named(ring)));
+        .push(format!("  requests  {ring} ({})", named(ring)));
     }
     for ring in &version.left {
       draft

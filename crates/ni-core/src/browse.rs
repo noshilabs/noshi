@@ -65,40 +65,20 @@ const MAX_TITLE_CHARS: usize = 128;
 /// The site protocol's scheme (the desktop registers it), and the prefix of a host that is an inscription's id.
 pub const SITE_SCHEME: &str = "nisite";
 const ID_HOST: &str = "i--";
-/// The launch webrings' titles, exactly as noshi opens them (packages/launch-kit/rings/manifest.json, in its order;
+/// The launch webrings' titles, exactly as noshi opens them (packages/launch-kit/rings/titles.json, in order;
 /// research/launch-neighborhoods.md, section 3). The project makes them as children of the network's directory;
 /// where there is no directory yet, the oldest webring with one of these titles is featured on the start page.
 pub const NEIGHBORHOODS: &[&str] = &[
   "Area51",
-  "Athens",
-  "Heartland",
   "Arcade",
-  "SiliconValley",
-  "SoHo",
-  "SunsetStrip",
-  "Cinema",
-  "Fan Club",
-  "Tokyo",
-  "Colosseum",
-  "Great Outdoors",
-  "RainForest",
-  "CapeCanaveral",
-  "CollegePark",
-  "MotorCity",
-  "WestHollywood",
-  "Kitchen",
-  "Menagerie",
-  "Main Street",
-  "Newcomers",
-  "Under Construction",
-  "What's Cool",
-  "Corner Shop",
-  "Demoscene",
-  "Occult",
   "Litecoin",
-  "Chainworks",
   "Museum",
-  "Plain Text",
+  "Open Source",
+  "Chainworks",
+  "Occult",
+  "Demoscene",
+  "Athens",
+  "SoHo",
 ];
 
 /// The demo network's neighborhoods (tools/seed-playground.mjs): GeoCities' 41 as the demo spells them, and three
@@ -159,9 +139,9 @@ pub fn neighborhood_title(network: Network, title: &str) -> bool {
       && DEMO_NEIGHBORHOODS.contains(&title))
 }
 
-/// The mainnet directory: the inscription id of `packages/launch-kit/rings/neighborhoods.html` once the project has
-/// inscribed it (launch-kit/rings/README.md, step 6). Empty until then. Filling it is this one line, then a release.
-pub const MAINNET_DIRECTORY: &str = "";
+/// Shared parent of the launch webrings, confirmed in Litecoin block 3,230,187.
+pub const MAINNET_DIRECTORY: &str =
+  "f2189850d768b5f7bd81974652013980274fd739ac36bf493d5d62666cf3b150i0";
 
 /// How long what the playground said its directory is counts.
 const DIRECTORY_MS: u64 = 10 * 60 * 1000;
@@ -879,6 +859,9 @@ pub struct FeedEntry {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RingSite {
+  /// Stable identity even when the site has no name or uses an alias.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub site: Option<String>,
   pub name: String,
   pub title: Option<String>,
   pub version: Option<u64>,
@@ -2971,6 +2954,7 @@ impl Ni {
   /// A ring's member as a webring's page shows it: its title, newest version and when.
   async fn ring_site(&self, member: &str, site: Option<&str>) -> RingSite {
     let mut out = RingSite {
+      site: None,
       name: member.into(),
       title: None,
       version: None,
@@ -2993,6 +2977,7 @@ impl Ni {
     let Some(root) = root else {
       return out;
     };
+    out.site = Some(root.clone());
     let Ok(Some(info)) = api.site_info(&root, "").await else {
       return out;
     };
@@ -3466,29 +3451,25 @@ mod tests {
     ] {
       assert!(DEMO_NEIGHBORHOODS.contains(&title), "{title}");
     }
-    // the launch's: thirty, spelled as the rings open (Area51, not Area 51), the demo's only on demo networks
-    assert_eq!(NEIGHBORHOODS.len(), 30);
+    // the launch titles, spelled as the rings open (Area51, not Area 51), the demo's only on demo networks
+    assert_eq!(NEIGHBORHOODS.len(), 10);
+    assert!(neighborhood_title(Network::Mainnet, "Open Source"));
     assert!(neighborhood_title(Network::Mainnet, "Area51"));
     assert!(!neighborhood_title(Network::Mainnet, "Area 51"));
     assert!(neighborhood_title(Network::Playground, "Area 51"));
-    assert!(neighborhood_title(Network::Regtest, "Plain Text"));
+    assert!(neighborhood_title(Network::Regtest, "Demoscene"));
+    assert!(!neighborhood_title(Network::Mainnet, "Plain Text"));
   }
 
-  /// The fallback is the launch kit's thirty titles, in its order, exactly.
+  /// The fallback is the launch kit's directory titles, in its order, exactly.
   #[test]
   fn neighborhoods_are_the_launch_rings() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-      .join("../../packages/launch-kit/rings/manifest.json");
+      .join("../../packages/launch-kit/rings/titles.json");
     let Ok(text) = std::fs::read_to_string(&manifest) else {
       return; // a copy of the crate without the launch kit beside it
     };
-    let manifest = serde_json::from_str::<serde_json::Value>(&text).unwrap();
-    let titles = manifest["rings"]
-      .as_array()
-      .unwrap()
-      .iter()
-      .map(|ring| ring["title"].as_str().unwrap())
-      .collect::<Vec<_>>();
+    let titles: Vec<&str> = serde_json::from_str(&text).unwrap();
     assert_eq!(titles, NEIGHBORHOODS);
   }
 

@@ -60,6 +60,7 @@ fn wallet(account: u32) -> Wallet {
 
 #[derive(Default)]
 struct Fake {
+  empty_ring: bool,
   down: AtomicBool,
   contents: AtomicUsize,
   asked: Mutex<Vec<String>>,
@@ -174,6 +175,14 @@ impl Http for Fake {
       ),
       p if p == format!("/content/{ABOUT}") => content("text/html", "<title>About Maya</title>"),
       p if p == format!("/content/{CSS}") => content("text/css", "body { color: navy }"),
+      "/ni/api/rings?limit=1000" if self.empty_ring => ok(
+        json!({ "rings": [{ "id": RING, "number": 9, "height": 80, "title": "Open Source",
+        "members": 0, "updated": 80 }], "more": false }),
+      ),
+      p if self.empty_ring && p == format!("/ni/api/ring/{RING}") => ok(
+        json!({ "id": RING, "number": 9, "height": 80, "title": "Open Source", "updated": 80,
+        "owner": theirs, "members": [], "asking": [], "sites": [] }),
+      ),
       // a ring (by its id or its number: the sites in it, one asking to join, its own list), its links' members, and an
       // inscription by number
       p if p == format!("/ni/api/ring/{RING}") || p == "/ni/api/ring/9" => ok(
@@ -679,6 +688,24 @@ async fn each_site_served_from_its_own_origin() {
   );
 }
 
+/// The app can show a newly opened neighborhood before it has any site or homepage.
+#[tokio::test]
+async fn neighborhoods_include_empty_rings() {
+  let fake = Arc::new(Fake {
+    empty_ring: true,
+    ..Default::default()
+  });
+  let mut ni = ni(&fake, &Arc::new(MemStore::new()), Network::Mainnet);
+  for directory in [None, Some(DIRECTORY.into())] {
+    ni.set_directory(directory);
+    let rings = ni.webrings().await.unwrap();
+    assert_eq!(rings.len(), 1);
+    assert_eq!(rings[0].title, "Open Source");
+    assert!(rings[0].members.is_empty());
+    assert!(rings[0].neighborhood);
+  }
+}
+
 /// With a directory, a ring is featured for being its child, never for its title.
 #[tokio::test]
 async fn neighborhoods_are_the_children_of_the_directory() {
@@ -783,7 +810,7 @@ async fn the_network_lists_and_visits() {
   assert_eq!(rings[0]["title"], "Area 51");
   assert_eq!(
     rings[0]["members"],
-    json!([{ "name": "maya.ltc", "title": "Maya's Corner", "version": 2,
+    json!([{ "site": ROOT, "name": "maya.ltc", "title": "Maya's Corner", "version": 2,
     "updatedAt": "2026-10-26T12:08:20.000Z" }])
   );
   assert_eq!(
@@ -793,6 +820,7 @@ async fn the_network_lists_and_visits() {
   assert_eq!(rings[0]["owner"]["name"], "carol.ltc");
   // the mirror's join requests: a site whose newest version lists the ring, which doesn't list it
   assert_eq!(rings[0]["requests"][0]["name"], LONE);
+  assert_eq!(rings[0]["requests"][0]["site"], LONE);
   assert_eq!(rings[0]["requests"][0]["title"], "A lone page");
 
   assert_eq!(

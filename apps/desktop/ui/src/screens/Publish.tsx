@@ -14,6 +14,9 @@ import { useMemo, useState } from 'react';
 import type { SiteCredits } from '../backend/types';
 import { formatBytes, plural } from '../lib/format';
 import { aliasProblem, treeAliases } from '../lib/paths';
+import { usePlatform } from '../app/platform';
+import { isInscriptionId } from '../lib/ids';
+import { siteZip } from '../lib/siteZip';
 import { useBackend } from '../app/backend';
 import { browseTo } from '../app/browse';
 import { useNames, useRings, useSettings, useSite, useSiteFiles, useStatus } from '../app/data';
@@ -37,14 +40,52 @@ const CREDITS: { key: keyof SiteCredits; label: string; hint: string; placeholde
 
 interface AliasRow { alias: string; path: string }
 
-export function PublishDialog({ siteId, join = NONE, leave = NONE, onClose, onDone }: {
+interface PublishProps {
   siteId: string;
   /** Webrings to start listing (a ring's Join…) or stop listing (Leave…). */
   join?: string[] | undefined;
   leave?: string[] | undefined;
   onClose: () => void;
   onDone?: () => void;
-}) {
+}
+
+export function PublishDialog(props: PublishProps) {
+  return usePlatform().webLive ? <ExportDraft {...props} /> : <DesktopPublish {...props} />;
+}
+
+function ExportDraft({ siteId, join = NONE, leave = NONE, onClose }: PublishProps) {
+  const backend = useBackend();
+  const { data: site, error } = useSite(siteId);
+  const [problem, setProblem] = useState('');
+  const rings = [...new Set([...(site?.rings ?? []), ...join])].filter((r) => !leave.includes(r));
+  const command = ['noshi site publish site', ...rings.filter(isInscriptionId).map((r) => '--ring ' + r)].join(' ');
+  const download = async () => {
+    try {
+      const files = await backend.siteFiles({ id: siteId });
+      const zip = siteZip(await Promise.all(files.map(({ path }) => backend.readFile({ id: siteId, path }))));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zip);
+      a.download = 'site.zip';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      setProblem('');
+    } catch (e) { setProblem(e instanceof Error ? e.message : 'Could not export this folder.'); }
+  };
+  return (
+    <Dialog open onClose={onClose} title="Publish a folder" titleIcon="publish"
+      description="Your draft stays in this browser. Download a copy to publish a version with the desktop app or CLI."
+      footer={<><Button onClick={onClose}>Close</Button><Button variant="primary" disabled={!site?.files} onClick={() => void download()}>Download ZIP</Button></>}>
+      <p>{site?.title} · {plural(site?.files ?? 0, 'file')} · {formatBytes(site?.bytes ?? 0)}</p>
+      <p>Extract the ZIP. In the <a href="https://noshi.cc/#download" target="_blank" rel="noopener noreferrer">desktop app</a>, choose New site → A folder, select <b>site</b> and pick the webrings again.</p>
+      <p>Or run this from the folder containing <b>site</b> for a first publication. Review the cost before signing.</p>
+      <code style={{ overflowWrap: 'anywhere' }}>{command}</code>
+      <p>Keep the published folder and its .ni.json file for future updates. Membership requires keeper approval.</p>
+      {(problem || error) && <p role="alert">{problem || 'Unable to read this draft.'}</p>}
+    </Dialog>
+  );
+}
+
+function DesktopPublish({ siteId, join = NONE, leave = NONE, onClose, onDone }: PublishProps) {
   const site = useSite(siteId).data;
   const files = useSiteFiles(siteId).data;
   const rings = useRings().data ?? [];
@@ -66,8 +107,8 @@ export function PublishDialog({ siteId, join = NONE, leave = NONE, onClose, onDo
 
   const ringsNow = chosen ?? [...new Set([...(site?.rings ?? []), ...join])].filter((r) => !leave.includes(r));
   const pointable = names.filter((n) => n.state !== 'claiming' && (!site?.root || n.site !== site.root));
-  // a site with no name yet: a name of yours with no site of its own first (a homepage started while the name settles)
-  const pointTo = point ?? (site && !site.name ? (pointable.find((n) => !n.site) ?? pointable[0])?.name ?? '' : '');
+  // A name can already point to another site. Repoint it only on explicit selection.
+  const pointTo = point ?? '';
   const changed = (files ?? []).filter((f) => f.state !== 'same');
   const reused = (files ?? []).filter((f) => f.state === 'same').length;
   const ringsChanged = !!site && JSON.stringify([...ringsNow].sort()) !== JSON.stringify([...site.rings].sort());
@@ -106,7 +147,7 @@ export function PublishDialog({ siteId, join = NONE, leave = NONE, onClose, onDo
 
   // Rings someone else keeps that this version starts listing, and that don't list the site yet: requests to join
   const siteName = pointTo || site?.name || null;
-  const asking = rings.filter((r) => !r.mine && ringsNow.includes(r.id) && (!site?.root || !site.rings.includes(r.id)) && !(siteName && r.members.includes(siteName)));
+  const asking = rings.filter((r) => ringsNow.includes(r.id) && (!site?.root || !site.rings.includes(r.id)) && !r.members.some((m) => m === siteName || m === site?.root));
 
   const publish = async () => {
     if (!money.ready) return;
@@ -115,13 +156,13 @@ export function PublishDialog({ siteId, join = NONE, leave = NONE, onClose, onDo
     const first = !site.root;
     toast({
       title: 'Publish sent',
-      body: `${site.title}, version ${version}, is on its way. It's live once it's in a block.`,
+      body: `${site.title}, version ${version}, is on its way. Check Activity for confirmation, then allow time for indexing.`,
       tone: 'ok',
       icon: 'publish',
       action: { label: 'Activity', onClick: () => navigate(`/activity/${op.id}`) },
     });
     for (const r of asking) {
-      toast({ title: `Asked to join ${r.title}`, body: `You're in once its owner adds ${siteName ?? 'your site'}.`, tone: 'info', icon: 'webring' });
+      toast({ title: `Asked to join ${r.title}`, body: `You're in once its keeper lists ${siteName ?? 'your site'}.`, tone: 'info', icon: 'webring' });
     }
     onClose();
     // The first time, show the site as everyone will see it, with Share
@@ -180,7 +221,7 @@ export function PublishDialog({ siteId, join = NONE, leave = NONE, onClose, onDo
               <Select
                 value={pointTo}
                 onChange={(e) => setPoint(e.target.value)}
-                options={[{ value: '', label: site?.name ? `Keep ${site.name}` : 'Not now' }, ...pointable.map((n) => ({ value: n.name, label: n.name }))]}
+                options={[{ value: '', label: site?.name ? `Keep ${site.name}` : 'Not now' }, ...pointable.map((n) => ({ value: n.name, label: n.site ? n.name + ' (replace current site)' : n.name }))]}
               />
             </Field>
           )}
@@ -188,7 +229,7 @@ export function PublishDialog({ siteId, join = NONE, leave = NONE, onClose, onDo
             <fieldset className="publish-dialog__rings">
               <legend>List this site in:</legend>
               {rings.map((r) => {
-                const listed = !!siteName && r.members.includes(siteName);
+                const listed = r.members.some((m) => m === siteName || m === site?.root);
                 return (
                   <CheckRow
                     key={r.id}
@@ -196,7 +237,7 @@ export function PublishDialog({ siteId, join = NONE, leave = NONE, onClose, onDo
                     onCheckedChange={(v) => setChosen(v ? [...ringsNow, r.id] : ringsNow.filter((x) => x !== r.id))}
                     label={<>{r.title} {r.mine && <Badge size="sm">Yours</Badge>}</>}
                     hint={`${plural(r.members.length, 'site')}: ${r.members.slice(0, 4).join(', ')}${r.members.length > 4 ? ' and more' : ''}.${
-                      r.mine || listed ? '' : " You're in once its owner adds you."}`}
+                      listed ? '' : " You're in once its keeper lists you."}`}
                   />
                 );
               })}

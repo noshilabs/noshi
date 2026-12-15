@@ -1,9 +1,31 @@
-# noshi's launch webrings
+# Noshi's launch webrings
 
-The 30 webrings noshi opens at launch, from the research note's list (noshi-notes/research/launch-neighborhoods.md,
-section 3), ready to inscribe on Litecoin: for each ring, the exact bytes that open it and a small home page; one
-directory page that every ring is a child of; and the order to inscribe them in, with sizes. Nothing here is
-inscribed yet.
+## Mainnet directory
+
+**Already inscribed.** Use the existing records for the desktop app. The historical homepage kit below is separate from the live directory.
+
+The [directory](https://index.noshi.cc/inscription/f2189850d768b5f7bd81974652013980274fd739ac36bf493d5d62666cf3b150i0) confirmed in Litecoin block 3,230,187. Its ten [children](https://index.noshi.cc/r/children/f2189850d768b5f7bd81974652013980274fd739ac36bf493d5d62666cf3b150i0/inscriptions/0) confirmed in block 3,230,190. Each ring started with an empty member list and its own 10,000-litoshi output. The parent returned to the keeper wallet. Keep these outputs separate and reuse the existing IDs.
+
+| Index | Webring | Inscription ID |
+|---|---|---|
+| 0 | [Area51](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i0) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i0` |
+| 1 | [Arcade](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i1) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i1` |
+| 2 | [Litecoin](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i2) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i2` |
+| 3 | [Museum](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i3) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i3` |
+| 4 | [Open Source](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i4) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i4` |
+| 5 | [Chainworks](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i5) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i5` |
+| 6 | [Occult](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i6) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i6` |
+| 7 | [Demoscene](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i7) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i7` |
+| 8 | [Athens](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i8) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i8` |
+| 9 | [SoHo](https://index.noshi.cc/inscription/ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i9) | `ff7d5942839e538e496fb71091d61442ea4be6691405be8ff4a61dbd605b31e8i9` |
+
+The desktop source pins `f2189850d768b5f7bd81974652013980274fd739ac36bf493d5d62666cf3b150i0` in `crates/ni-core/src/browse.rs`. The title file lists the rings in batch order. The launch paid 1,398 litoshis in fees and retained 110,000 litoshis in postage.
+
+Check the live directory with `noshi --network mainnet ring list`. A published version that lists a ring asks to join. Verify the site root in the ring’s pending list before adding it. In builds with selective keeper support, preview a change with `noshi ring keep <ring-id> --only <site-root> --dry-run`. Repeat `--only` for each additional root in that ring. Omitting it considers every pending site.
+
+## Optional homepage designs from the original kit
+
+The following 30-ring plan is retained for design reference. Its generated `manifest.json`, `neighborhoods.html` and home pages are separate from the app directory batch.
 
 They are a tribute to GeoCities and today's ringmasters, with the credit from section 4 of the research note on the
 directory page and a short form at the foot of every home. noshi is not affiliated with or endorsed by Yahoo,

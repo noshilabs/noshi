@@ -32,7 +32,7 @@
     <nav class="bar__links" aria-label="noshi">
       <a href="https://noshi.cc/">Home</a>
       <a href="https://app.noshi.cc/">Web App</a>
-      <a href="https://market.noshi.cc/">Market</a>
+      <a href="https://app.noshi.cc/#/inscribe">Inscribe</a>
       <a href="https://github.com/noshilabs" target="_blank" rel="noopener">GitHub</a>
       <a class="bar__pill" href="https://wallet.noshi.cc/">Get Wallet</a>
     </nav>
@@ -45,11 +45,16 @@
         <h1>Publish and versions</h1>
         <p class="page__lede">Publishing puts your site on Litecoin as a new version. Only what changed is written, and every version stays, so you can always go back.</p>
 <aside class="callout callout--warning"><strong class="callout__label">Careful</strong><p><strong>Anyone can see what you publish, and every version stays forever.</strong> You can publish new versions, but not erase old ones. Don't publish anything you wouldn't want kept.</p></aside>
+<h2 id="one-folder-per-listing"><a class="anchor" href="#one-folder-per-listing" aria-hidden="true" tabindex="-1">#</a>One folder per listing</h2>
+<p>Each site has one root, one version history and one place in a ring. Put separate demos or companies in separate folders, each with its own index.html. Keep related subpages together. Keep the .ni.json receipt in its original folder for updates.</p>
+<p>In the web app, <strong>Publish</strong> exports your draft as a ZIP. Extract it, then choose <strong>New site</strong> and <strong>A folder</strong> in the <a href="../install/">desktop app</a>. Pick the rings again, or use the terminal command shown at export. A standalone HTML inscription does not register a versioned site.</p>
+<h2 id="after-sending"><a class="anchor" href="#after-sending" aria-hidden="true" tabindex="-1">#</a>After sending</h2>
+<ol><li><strong>Confirm.</strong> Check Activity for the transaction. A site can take more than one block. Resume an interrupted operation instead of paying for another root.</li><li><strong>Check the index.</strong> Open the site root and verify the newest version. If it is missing, compare the index height with the confirmation height.</li><li><strong>Check the ring.</strong> A pending request means the site has asked to join. Its keeper must list it back. A request can wait after the site is live in New pages.</li></ol>
 <h2 id="publish"><a class="anchor" href="#publish" aria-hidden="true" tabindex="-1">#</a>Publish</h2>
 <p>Open your site and click <strong>Publish…</strong>, or choose <strong>File › Publish…</strong> while you are on it.</p>
 <figure class="shot"><img src="../img/publish.webp" alt="Publish Home page?" loading="lazy" /><figcaption>The publish dialog: what changed, the name to point at it, the webrings to list it in, and the cost.</figcaption></figure>
 <div class="steps">
-<ol><li><strong>What changed?</strong> A short note kept with the version, like <em>New photos, fixed a typo</em>. The first time it says <em>First version</em>.</li><li><strong>Point a name at it.</strong> Pick one of your names, and typing it opens this site. The name follows every new version. <strong>Not now</strong> leaves it without one.</li><li><strong>List this site in.</strong> Tick the webrings this version lists. For someone else's ring, you're in once its keeper adds you.</li><li><strong>Check the cost.</strong> The dialog says how many files changed and how many are reused, and what it costs: the network fee for the new files, and one postage for the whole version.</li><li><strong>Publish.</strong> noshi signs and sends it. The new version shows once it is in a block, in a few minutes.</li></ol>
+<ol><li><strong>What changed?</strong> A short note kept with the version, like <em>New photos, fixed a typo</em>. The first time it says <em>First version</em>.</li><li><strong>Point a name at it.</strong> Pick one of your names, and typing it opens this site. The name follows every new version. <strong>Not now</strong> leaves it without one.</li><li><strong>List this site in.</strong> Tick the webrings this version lists. The keeper must also list the site, even when you own both.</li><li><strong>Check the cost.</strong> The dialog says how many files changed and how many are reused, and what it costs: the network fee for the new files, and one postage for the whole version.</li><li><strong>Publish.</strong> noshi signs and sends it. Watch Activity for confirmation, then allow time for indexing.</li></ol>
 </div>
 <p>A site needs an <code>index.html</code>, the page that opens first. noshi won't publish one without it.</p>
 <h2 id="only-what-changed"><a class="anchor" href="#only-what-changed" aria-hidden="true" tabindex="-1">#</a>Only what changed</h2>
@@ -75,7 +80,7 @@ Go ahead? [y/N] y
 Wallet passphrase:
 Published. Site root: 1ff97fe2f26e…ff8bbfb1i0
   version   6b6ff280825b…7f865fi0
-  It shows once the next block is mined.</code></pre></div>
+  Check the link after confirmation and indexing. Do not republish while waiting.</code></pre></div>
 <p>The first publish of a folder makes a new site; each one after adds a version. <code>--name maya.ltc</code> points a name at it in the same step, and <code>--ring</code> lists a webring. In the terminal you can also give a new site a <code>--description</code> and a <code>--type</code> (<code>site</code> or <code>app</code>), which its root keeps for good.</p>
 <div class="term"><div class="term__bar" aria-hidden="true"><i></i><i></i><i></i></div><pre><code><span class="t-in"><span class="t-ps" aria-hidden="true">$ </span>noshi site log mysite</span>
 v1    c89c3585d189…ada89b8ai0  block 105057  6 files
@@ -88,7 +93,7 @@ v3    a39cbf3fb208…ca866fe29i0  block 105061  6 files  &quot;Restored version 
       <nav class="pager" aria-label="Previous and next"><a class="pager__prev" href="../new-site/"><span>Previous</span>Make a site</a><a class="pager__next" href="../inscribe/"><span>Next</span>Inscribe a file</a></nav>
       <footer class="page__foot"><span>noshi docs</span><span>Screenshots show noshi on its built-in demo network.</span></footer>
     </main>
-    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#publish">Publish</a></li><li class="toc--2"><a href="#only-what-changed">Only what changed</a></li><li class="toc--2"><a href="#versions">Versions</a></li><li class="toc--2"><a href="#the-first-publish">The first publish</a></li><li class="toc--2"><a href="#in-the-terminal">In the terminal</a></li></ul></nav>
+    <nav class="toc" aria-label="On this page"><p class="toc__head">On this page</p><ul><li class="toc--2"><a href="#one-folder-per-listing">One folder per listing</a></li><li class="toc--2"><a href="#after-sending">After sending</a></li><li class="toc--2"><a href="#publish">Publish</a></li><li class="toc--2"><a href="#only-what-changed">Only what changed</a></li><li class="toc--2"><a href="#versions">Versions</a></li><li class="toc--2"><a href="#the-first-publish">The first publish</a></li><li class="toc--2"><a href="#in-the-terminal">In the terminal</a></li></ul></nav>
   </div>
   <div class="find" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
     <div class="find__box">

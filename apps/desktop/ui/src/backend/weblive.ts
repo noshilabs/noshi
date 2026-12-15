@@ -3,6 +3,9 @@
 // wallet state, accounts, and every on-chain action (claims, inscriptions, LTC-20, sends, guestbooks, Market, BIP-322)
 // delegate to the user's `window.noshi` browser wallet extension — zero private keys ever touch the web page.
 
+import { contentTypeFor, isTextType, MAX_TREE_ENTRIES, normalizePath } from '../lib/paths';
+import { isInscriptionId } from '../lib/ids';
+import { formatLocation, parseLocation } from '../lib/location';
 import {
   type Account,
   type Agent,
@@ -187,20 +190,65 @@ interface PendingAction {
   run: () => Promise<{ txid?: string; revealTxid?: string; inscription?: string; signature?: string }>;
 }
 
-const DEFAULT_SETTINGS: Settings = {
-  network: 'mainnet',
-  endpoints: {
-    litecoin: '',
-    bitcoin: '',
-    coins: '',
-    market: '',
-  } as unknown as Settings['endpoints'],
-  appearance: { unit: 'ltc' },
-  fees: { defaultSpeed: 'normal', postage: 10_000, maxFeeRate: 100 },
-  lockAfterMinutes: 15,
-  confirmAbove: 10_000_000,
-  apps: [],
-} as unknown as Settings;
+const DIRECTORY = 'f2189850d768b5f7bd81974652013980274fd739ac36bf493d5d62666cf3b150i0';
+const emptyEndpoints = { ord: '', esplora: null, rpc: null, indexer: null, faucet: null, explorer: null };
+
+type Draft = { site: Site; files: FileContent[] };
+
+function content(path: string, base64: string, contentType = contentTypeFor(path)): FileContent {
+  if (!normalizePath(path)) fail('invalid', 'Invalid site path: ' + path);
+  const raw = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0));
+  const text = isTextType(contentType) ? new TextDecoder().decode(raw) : null;
+  return { path, base64, contentType, bytes: raw.length, text };
+}
+
+function describe({ path, bytes, contentType }: FileContent): SiteFile {
+  return { path, bytes, contentType, state: 'new', inscriptionId: null };
+}
+
+function draft(site: Pick<Site, 'id' | 'title' | 'source' | 'rings' | 'updatedAt'>, files: FileContent[]): Draft {
+  if (files.length > MAX_TREE_ENTRIES) fail('invalid', 'Too many files for one site.');
+  const names = new Set(files.map((f) => f.path.toLowerCase()));
+  if (names.size !== files.length) fail('invalid', 'Two files share a path. Rename one before importing.');
+  for (const name of names) {
+    for (let i = name.indexOf('/'); i >= 0; i = name.indexOf('/', i + 1)) {
+      if (names.has(name.slice(0, i))) fail('invalid', 'A file and folder share a path.');
+    }
+  }
+  return { files, site: {
+    id: site.id, title: site.title, updatedAt: site.updatedAt, source: site.source ?? { kind: 'blank' },
+    rings: site.rings ?? [], root: null, name: null, head: null, versions: 0,
+    files: files.length, changes: files.length, bytes: files.reduce((n, f) => n + f.bytes, 0),
+  } };
+}
+
+// Keep metadata and bytes in the same atomic storage write. Read legacy drafts until the first successful save.
+function drafts(): Draft[] {
+  const saved = localStorage.getItem(LS_PREFIX + 'drafts');
+  if (saved !== null) return JSON.parse(saved);
+  const old = loadJson<Record<string, FileContent[]>>('site-files', {});
+  return loadJson<Site[]>('sites', []).map((s) => draft(s, (old[s.id] ?? []).map((f) => content(f.path, f.base64))));
+}
+
+function getDraft(id: string, all = drafts()): Draft {
+  return all.find((item) => item.site.id === id) ?? fail('not-found', 'Site draft not found.');
+}
+
+function saveDrafts(all: Draft[]) {
+  try {
+    localStorage.setItem(LS_PREFIX + 'drafts', JSON.stringify(all));
+  } catch {
+    fail('denied', 'Could not save this draft. Check browser storage permissions and space, or open the folder in the desktop app.');
+  }
+}
+
+function editDraft(id: string, edit: (files: FileContent[]) => FileContent[]) {
+  const all = drafts();
+  const item = getDraft(id, all);
+  all[all.indexOf(item)] = draft({ ...item.site, updatedAt: nowIso() }, edit(item.files));
+  saveDrafts(all);
+}
+
 
 /** Connects the noshi wallet extension from anywhere in the web shell. */
 export async function connectWebExtension(): Promise<string[]> {
@@ -213,21 +261,57 @@ export async function connectWebExtension(): Promise<string[]> {
   return accounts;
 }
 
+// The indexer emits commits and ring announcements together. Only commits have
+// a site to open. A root is a valid destination before it has a registered name.
+type MirrorItem = {
+  kind: string; id: string; height: number; time?: number; title?: string;
+  site?: string; names?: string[]; version?: number; message?: string;
+};
+type MirrorMember = { name?: string | null; site: string; title?: string | null };
+type MirrorRing = {
+  id: string; title: string; height: number; owner?: string; members: MirrorMember[]; asking?: MirrorMember[];
+};
+type MirrorSite = {
+  owner?: string; versions: { id: string }[];
+  version: { id: string; number: number; height: number; message: string | null; rings: string[]; tree: Record<string, string> };
+};
+
+function destination(name?: string | null, root?: string): string | null {
+  return (typeof name === 'string' && name.trim()) || (root && isInscriptionId(root) ? root : null);
+}
+
+function members(rows: MirrorMember[]): Webring['members'] {
+  return rows.flatMap((m) => {
+    const name = destination(m.name, m.site);
+    // The indexer lists published sites but doesn't supply version numbers here.
+    return name ? [{ name, site: m.site, title: m.title ?? null, version: null, updatedAt: null }] : [];
+  });
+}
+
 export function createWebLiveBackend(config: WebLiveConfig): Backend {
   const listeners = new Set<(event: BackendEvent) => void>();
   const emit = (event: BackendEvent) => {
     for (const fn of listeners) fn(event);
   };
 
-  let abortCtrl: AbortController | null = null;
+  // Homepage tiles resolve concurrently. Only an explicit stop cancels the group.
+  let abortCtrl = new AbortController();
+  const ringIds = new Set<string>();
   let cachedHeight = 0;
   let cachedFees = { fast: 4, normal: 2, slow: 1, minimum: 1 };
   const pendingPlans = new Map<string, PendingAction>();
   const operations: Operation[] = loadJson<Operation[]>('operations', []);
   let tipOverride: number | null = null;
+  const saved = loadJson<Partial<Settings>>('settings', {});
   let cachedSettings: Settings = {
-    ...DEFAULT_SETTINGS,
-    ...loadJson<Partial<Settings>>('settings', {}),
+    advanced: false, tip: 0, lockAfterMinutes: 15, confirmAbove: 10_000_000, apps: [],
+    ...saved, network: 'mainnet',
+    endpoints: {
+      mainnet: { ...emptyEndpoints, ord: config.mirrorUrl, indexer: config.mirrorUrl, esplora: config.coinsUrl },
+      testnet: emptyEndpoints, regtest: emptyEndpoints, playground: emptyEndpoints, custom: emptyEndpoints,
+    },
+    fees: { preset: 'normal', customRate: 2, postage: 10_000, maxFeeRate: 100, ...saved.fees },
+    appearance: { theme: 'system', unit: 'ltc', ...saved.appearance },
   };
 
   const getConnectedAddress = async (): Promise<string | null> => {
@@ -296,7 +380,9 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
         fetchJson<{ economy?: number; standard?: number; fast?: number }>(`${config.marketUrl}/api/inscribe/fees`).catch(() => null),
       ]);
       const height = st?.height ?? st?.indexed_height ?? st?.indexedHeight ?? cachedHeight;
+      const previous = cachedHeight;
       if (height > 0) cachedHeight = height;
+      if (previous && cachedHeight !== previous) emit({ type: 'block', height: cachedHeight, at: nowIso() });
       if (feeRes?.standard) {
         cachedFees = {
           fast: feeRes.fast ?? Math.max(2, feeRes.standard * 2),
@@ -722,64 +808,43 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
     },
     async lookupName({ name }): Promise<NameLookup> {
       const clean = name.trim().toLowerCase();
-      const res = await fetchJson<{ name?: string; id?: string; owner?: string; site?: string | null }>(
-        mirror(`/ni/api/name/${encodeURIComponent(clean)}`),
-      ).catch(() => null);
-      if (!res?.id) return { name: clean, state: 'available' };
-      const mine = (await getConnectedAddress())?.toLowerCase();
-      return {
-        name: res.name ?? clean,
-        state: mine && res.owner?.toLowerCase() === mine ? 'yours' : 'taken',
-        owner: res.owner,
-        site: res.site ?? null,
-        registrationId: res.id,
-      };
+      const res = await fetchJson<{ registration: { id: string; owner?: string }; set?: { site: string } | null }>(
+        mirror('/ni/api/name/' + encodeURIComponent(clean)),
+      );
+      if (!res) return { name: clean, state: 'available' };
+      if (!res.registration?.id) fail('network', 'The index returned an incomplete name record.');
+      const { id, owner } = res.registration;
+      const mine = await getConnectedAddress();
+      return { name: clean, state: mine && owner === mine ? 'yours' : 'taken',
+        owner, site: res.set?.site ?? null, registrationId: id };
     },
     async nameHistory(): Promise<NameEvent[]> {
       return [];
     },
 
     // ---------------------------------------------------------------- local site drafts (stored in browser)
-    async sites(): Promise<Site[]> {
-      return loadJson<Site[]>('sites', []);
+    async sites() { return drafts().map((d) => d.site); },
+    async site({ id }) { return getDraft(id).site; },
+    async siteFiles({ id }) { return getDraft(id).files.map(describe); },
+    async readFile({ id, path }) {
+      return getDraft(id).files.find((f) => f.path === path) ?? fail('not-found', 'File not found: ' + path);
     },
-    async site({ id }): Promise<Site> {
-      const found = loadJson<Site[]>('sites', []).find((s) => s.id === id);
-      if (!found) fail('not-found', 'Site draft not found.');
-      return found;
-    },
-    async siteFiles({ id }): Promise<SiteFile[]> {
-      const files = loadJson<Record<string, FileContent[]>>('site-files', {})[id] ?? [];
-      return files.map((f) => ({ path: f.path, contentType: f.contentType, bytes: f.bytes, status: 'added' })) as unknown as SiteFile[];
-    },
-    async readFile({ id, path }): Promise<FileContent> {
-      const files = loadJson<Record<string, FileContent[]>>('site-files', {})[id] ?? [];
-      const found = files.find((f) => f.path === path);
-      if (!found) fail('not-found', `File ${path} not found.`);
-      return found;
-    },
-    async writeFile({ id, path, text, base64 }): Promise<SiteFile> {
-      const all = loadJson<Record<string, FileContent[]>>('site-files', {});
-      const list = (all[id] ?? []).filter((f) => f.path !== path);
-      const b64 = base64 ?? textToBase64(text ?? '');
-      const bytes = text !== undefined ? new TextEncoder().encode(text).length : Math.floor((b64.length * 3) / 4);
-      const entry: FileContent = { path, contentType: path.endsWith('.html') ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8', bytes, text: text ?? null, base64: b64 } as unknown as FileContent;
-      all[id] = [...list, entry];
-      saveJson('site-files', all);
-      return { path, contentType: entry.contentType, bytes, status: 'added' } as unknown as SiteFile;
+    async writeFile({ id, path, text, base64 }) {
+      const file = content(path, base64 ?? textToBase64(text ?? ''));
+      editDraft(id, (files) => [...files.filter((f) => f.path !== path), file]);
+      return describe(file);
     },
     async renameFile({ id, from, to }) {
-      const all = loadJson<Record<string, FileContent[]>>('site-files', {});
-      all[id] = (all[id] ?? []).map((f) => (f.path === from ? { ...f, path: to } : f));
-      saveJson('site-files', all);
+      editDraft(id, (files) => {
+        if (!files.some((f) => f.path === from)) fail('not-found', 'File not found: ' + from);
+        return files.map((f) => f.path === from ? content(to, f.base64) : f);
+      });
     },
     async deleteFile({ id, path }) {
-      const all = loadJson<Record<string, FileContent[]>>('site-files', {});
-      all[id] = (all[id] ?? []).filter((f) => f.path !== path);
-      saveJson('site-files', all);
+      editDraft(id, (files) => files.filter((f) => f.path !== path));
     },
     async discardChanges() {
-      return;
+      fail('denied', 'This draft has no published version to restore.');
     },
     async versions(): Promise<SiteVersion[]> {
       return [];
@@ -801,24 +866,20 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
         '</head>\n<body>\n  <h1>Hello from Litecoin</h1>\n</body>\n</html>\n';
       return [{ path: 'index.html', contentType: 'text/html;charset=utf-8', bytes: html.length, text: html, base64: textToBase64(html) } as unknown as FileContent];
     },
-    async createSite(req): Promise<Site> {
-      const id = `site_${Date.now()}`;
-      const site: Site = {
-        id,
-        title: req.title || 'Untitled site',
-        name: null,
-        rootId: null,
-        version: 0,
-        changes: 1,
-        updatedAt: nowIso(),
-      } as unknown as Site;
-      const sites = [...loadJson<Site[]>('sites', []), site];
-      saveJson('sites', sites);
-      const tpl = await backend.templateFiles({ id: 'blank' });
-      const all = loadJson<Record<string, FileContent[]>>('site-files', {});
-      all[id] = tpl;
-      saveJson('site-files', all);
-      return site;
+    async createSite({ title, from, rings = [] }) {
+      if (from.kind === 'remix' || (from.kind === 'template' && from.template !== 'blank')) {
+        fail('denied', 'Use the desktop app for remixes and templates.');
+      }
+      const files = from.kind === 'folder'
+        ? (from.files ?? []).map((f) => content(f.path, f.base64, f.contentType))
+        : await backend.templateFiles({ id: 'blank' });
+      if (!files.length) fail('invalid', 'Choose a folder containing site files.');
+      const item = draft({
+        id: 'site_' + crypto.randomUUID(), title: title || 'Untitled site', rings, updatedAt: nowIso(),
+        source: from.kind === 'folder' ? { kind: 'folder', path: from.path ?? '', watching: false } : { kind: 'blank' },
+      }, files);
+      saveDrafts([...drafts(), item]);
+      return item.site;
     },
     async rings(): Promise<Ring[]> {
       return [];
@@ -861,32 +922,8 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
       if (!found.registrationId) fail('not-found', `Name ${name} is not registered.`);
       return backend.planInscriptionSend({ id: found.registrationId, to, feeRate });
     },
-    async planPublish({ id, feeRate }) {
-      const files = loadJson<Record<string, FileContent[]>>('site-files', {})[id] ?? [];
-      const index = files.find((f) => f.path === 'index.html') ?? files[0];
-      if (!index) fail('invalid', 'Add an index.html file before publishing.');
-      if (files.length > 1) fail('denied', 'Multi-file directory publishing is in the noshi desktop app; single-page HTML sites can publish right here.');
-      const rate = feeRate ?? cachedFees.normal;
-      return registerPlan(
-        'site.publish',
-        [`Inscribe ${index.path} (${index.bytes} B)`, 'Signed locally in your noshi wallet extension.'],
-        rate,
-        10_000,
-        Math.ceil((270 + Math.ceil(index.bytes / 4)) * rate),
-        0,
-        async () => {
-          const { provider } = await requireExt();
-          if (!provider.inscribe) fail('denied', 'Update your noshi wallet extension to inscribe from the web.');
-          const res = await provider.inscribe({
-            kind: 'file',
-            label: index.path,
-            contentType: index.contentType,
-            bodyBase64: index.base64,
-            feeRate: rate,
-          });
-          return { txid: res.commitTxid, revealTxid: res.revealTxid, inscription: res.inscription };
-        },
-      );
+    async planPublish() {
+      fail('denied', 'Download the draft and publish the full site with the desktop app or CLI.');
     },
     async planRestore() {
       fail('denied', 'Restoring a site version is available in the noshi desktop app.');
@@ -1174,8 +1211,6 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
 
     // ---------------------------------------------------------------- live mirroring & browsing
     async resolve({ input }): Promise<Target> {
-      abortCtrl?.abort();
-      abortCtrl = new AbortController();
       const { signal } = abortCtrl;
       const raw = input.trim();
       const lower = raw.toLowerCase();
@@ -1227,8 +1262,21 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
           height: cachedHeight,
         };
       }
-      if (lower.startsWith('ring:')) {
-        const ringRef = raw.slice(5);
+      const parsed = parseLocation(raw);
+      if (parsed.kind === 'ring-link' && parsed.step !== 'list') {
+        const ring = await fetchJson<MirrorRing>(mirror('/ni/api/ring/' + parsed.ring), signal);
+        const rows = ring?.members ?? [];
+        const from = new URLSearchParams(raw.split('?')[1]).get('from');
+        const at = rows.findIndex((m) => from && (m.name === from || m.site === from));
+        const next = parsed.step === 'random' ? Math.floor(Math.random() * rows.length)
+          : (Math.max(0, at) + (parsed.step === 'prev' ? -1 : 1) + rows.length) % rows.length;
+        const item = rows[next];
+        if (item && isInscriptionId(item.site) && (!item.name || parseLocation(item.name).kind === 'name')) {
+          return backend.resolve({ input: item.name || item.site });
+        }
+      }
+      if (lower.startsWith('ring:') || ringIds.has(lower) || parsed.kind === 'ring-link') {
+        const ringRef = parsed.kind === 'ring-link' ? parsed.ring : ringIds.has(lower) ? lower : raw.slice(5);
         const r = await fetchJson<{ id?: string; title?: string; owner?: string }>(
           mirror(`/ni/api/ring/${encodeURIComponent(ringRef)}`),
           signal,
@@ -1246,8 +1294,53 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
           height: cachedHeight,
         };
       }
-      if (/^[0-9a-f]{64}i\d+$/i.test(raw)) {
-        const id = lower;
+      if (parsed.kind === 'id' || parsed.kind === 'name') {
+        const name = parsed.kind === 'name' ? parsed.name : parsed.id;
+        const path = parsed.path ?? 'index.html';
+        const reg = parsed.kind === 'name' ? await fetchJson<{
+          registration: { id: string; owner?: string; height: number }; set?: {site?: string} | null;
+        }>(mirror('/ni/api/name/' + encodeURIComponent(name)), signal) : null;
+        const registration = reg?.registration;
+        const root = parsed.kind === 'id' ? parsed.id : reg?.set?.site;
+        const base = { location: name, name, yours: false, editable: false, claimable: false, behind: 0, height: cachedHeight };
+        if (parsed.kind === 'name' && !registration) return { ...base, kind: 'free', ids: {}, claimable: true };
+        const owner = registration?.owner;
+        const yours = !!owner && (await getConnectedAddress())?.toLowerCase() === owner.toLowerCase();
+        if (!root) return {
+          ...base, kind: 'name', ids: { registration: registration?.id }, yours, height: registration?.height ?? cachedHeight,
+          owner: owner ? { address: owner, name: null } : undefined,
+        };
+
+        const api = '/ni/api/site/' + encodeURIComponent(root);
+        const site = await fetchJson<MirrorSite>(mirror(api), signal);
+        if (site?.version?.tree) {
+          const v = site.version;
+          const tree = v.tree;
+          const nested = path + '/index.html';
+          const page = !Object.hasOwn(tree, path) && Object.hasOwn(tree, nested) ? nested : path;
+          const file = Object.hasOwn(tree, page) ? tree[page] : undefined;
+          const address = owner ?? site.owner;
+          const membership = v.rings?.length ? await fetchJson<{ rings: { id: string; member: boolean }[] }>(
+            mirror(api + '/rings'), signal,
+          ).catch(() => null) : null;
+          return {
+            ...base, kind: 'site', location: formatLocation(name, page), path: page, title: name, yours,
+            ids: { registration: registration?.id, root, commit: v.id, file },
+            owner: address ? { address, name: null } : undefined,
+            version: { number: v.number, of: site.versions.length, height: v.height, message: v.message, at: isoFromSec(null) },
+            tree, missing: !file, height: v.height,
+            rings: membership?.rings.filter((r) => r.member).map((r) => r.id) ?? [],
+            url: config.siteOrigin ? `${config.siteOrigin}/ni/${encodeURIComponent(name)}/${page === 'index.html' ? '' : page}` : undefined,
+          };
+        }
+        if (!site && parsed.kind === 'id') {
+          const ring = await fetchJson<MirrorRing>(mirror('/ni/api/ring/' + root), signal);
+          if (ring?.id === root) {
+            ringIds.add(root);
+            return { ...base, kind: 'ring', location: 'ring:' + root, title: ring.title, ids: { ring: root } };
+          }
+        }
+        const id = root;
         let info = await fetchJson<{ content_type?: string; address?: string }>(mirror(`/inscription/${id}`), signal).catch(() => null);
         let chain: 'bitcoin' | undefined;
         if (!info) {
@@ -1269,87 +1362,6 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
           claimable: false,
           behind: 0,
           height: cachedHeight,
-        };
-      }
-
-      // Domain / site resolution: e.g. "alice.ltc" or "alice.ltc/about.html"
-      const [hostPart = '', ...rest] = raw.replace(/^\/ni\//i, '').split('/');
-      const cleanName = hostPart.split('@')[0]!.toLowerCase();
-      const path = rest.join('/') || 'index.html';
-      if (cleanName.includes('.') && !/\s/.test(cleanName)) {
-        const nameRes = await fetchJson<{ id?: string; name?: string; owner?: string; site?: string | null; height?: number }>(
-          mirror(`/ni/api/name/${encodeURIComponent(cleanName)}`),
-          signal,
-        ).catch(() => null);
-
-        if (!nameRes?.id) {
-          return {
-            kind: 'free',
-            location: cleanName,
-            name: cleanName,
-            ids: {},
-            yours: false,
-            editable: false,
-            claimable: true,
-            behind: 0,
-            height: cachedHeight,
-          };
-        }
-
-        const mine = (await getConnectedAddress())?.toLowerCase();
-        const yours = Boolean(mine && nameRes.owner?.toLowerCase() === mine);
-        if (!nameRes.site) {
-          return {
-            kind: 'name',
-            location: cleanName,
-            name: nameRes.name ?? cleanName,
-            ids: { registration: nameRes.id },
-            owner: nameRes.owner ? { address: nameRes.owner, name: null } : undefined,
-            yours,
-            editable: yours,
-            claimable: false,
-            behind: 0,
-            height: nameRes.height ?? cachedHeight,
-          };
-        }
-
-        const siteRes = await fetchJson<{
-          root?: string;
-          title?: string;
-          version?: number;
-          versions?: number;
-          commit?: string;
-          height?: number;
-          time?: number;
-          message?: string | null;
-          files?: Record<string, string>;
-          tree?: Record<string, string>;
-          rings?: string[];
-        }>(mirror(`/ni/api/site/${encodeURIComponent(nameRes.site)}`), signal).catch(() => null);
-
-        const tree = siteRes?.files ?? siteRes?.tree ?? {};
-        const resolvedPath = tree[path] ? path : tree[`${path.replace(/\/$/, '')}/index.html`] ? `${path.replace(/\/$/, '')}/index.html` : path;
-        const fileId = tree[resolvedPath];
-        return {
-          kind: 'site',
-          location: resolvedPath === 'index.html' ? `${cleanName}/` : `${cleanName}/${resolvedPath}`,
-          name: cleanName,
-          path: resolvedPath,
-          title: siteRes?.title ?? cleanName,
-          ids: { registration: nameRes.id, root: nameRes.site, commit: siteRes?.commit, file: fileId },
-          owner: nameRes.owner ? { address: nameRes.owner, name: null } : undefined,
-          version: siteRes?.version
-            ? { number: siteRes.version, of: siteRes.versions ?? siteRes.version, height: siteRes.height ?? null, message: siteRes.message ?? null, at: isoFromSec(siteRes.time) }
-            : undefined,
-          tree,
-          missing: !fileId,
-          rings: siteRes?.rings ?? [],
-          url: config.siteOrigin ? `${config.siteOrigin}/ni/${encodeURIComponent(cleanName)}/${resolvedPath === 'index.html' ? '' : resolvedPath}` : undefined,
-          yours,
-          editable: yours,
-          claimable: false,
-          behind: 0,
-          height: siteRes?.height ?? cachedHeight,
         };
       }
 
@@ -1389,14 +1401,23 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
     },
 
     async stop() {
-      abortCtrl?.abort();
+      abortCtrl.abort();
+      abortCtrl = new AbortController();
     },
 
     async feed({ before, limit = 40 }): Promise<FeedEntry[]> {
       const qs = new URLSearchParams({ limit: String(limit) });
       if (before) qs.set('before', String(before));
-      const data = await fetchJson<{ entries?: FeedEntry[]; items?: FeedEntry[] }>(mirror(`/ni/api/new?${qs}`)).catch(() => null);
-      return data?.entries ?? data?.items ?? [];
+      const data = await fetchJson<{ items: MirrorItem[] }>(mirror(`/ni/api/new?${qs}`)).catch(() => null);
+      const entries: FeedEntry[] = [];
+      for (const item of data?.items ?? []) {
+        if (item.kind !== 'site' && item.kind !== 'version') continue;
+        const name = destination(item.names?.[0], item.site);
+        if (!name) continue;
+        entries.push({ kind: item.kind, id: item.id, height: item.height, name, title: item.title ?? null,
+          note: item.message ?? null, at: isoFromSec(item.time), version: item.version });
+      }
+      return entries;
     },
 
     async files({ chain, type, before, limit = 60 }): Promise<FilePage> {
@@ -1492,8 +1513,26 @@ export function createWebLiveBackend(config: WebLiveConfig): Backend {
     },
 
     async webrings(): Promise<Webring[]> {
-      const data = await fetchJson<{ rings?: Webring[] }>(mirror('/ni/api/rings')).catch(() => null);
-      return data?.rings ?? [];
+      // /rings only supplies counts. The individual records contain the reciprocal lists.
+      const data = await fetchJson<{ rings: {id: string; title: string; height: number}[] }>(mirror('/ni/api/rings'));
+      if (!data?.rings) fail('network', 'The webring index is unavailable.');
+      const directory = await fetchJson<{ ids: string[] }>(mirror('/r/children/' + DIRECTORY));
+      const featured = new Set(directory?.ids);
+      const rings = data?.rings ?? [];
+      const account = await getConnectedAddress();
+      const result: Webring[] = [];
+      for (let i = 0; i < rings.length; i += 6) {
+        const batch = await Promise.all(rings.slice(i, i + 6).map(async (r) => {
+          ringIds.add(r.id);
+          const detail = await fetchJson<MirrorRing>(mirror('/ni/api/ring/' + encodeURIComponent(r.id))).catch(() => null);
+          const address = detail?.owner ?? '';
+          return { id: r.id, title: r.title, height: r.height, owner: { address, name: null },
+            mine: !!address && address === account, neighborhood: featured.has(r.id), unavailable: !detail,
+            members: members(detail?.members ?? []), requests: members(detail?.asking ?? []) };
+        }));
+        result.push(...batch);
+      }
+      return result;
     },
 
     async random({ not, ring }): Promise<string | null> {

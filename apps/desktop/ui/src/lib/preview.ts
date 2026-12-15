@@ -177,6 +177,17 @@ const NAV = `(() => {
   const real = window.fetch;
   window.fetch = function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+    // A site's <link> can name local data (e.g. a shader). renderPreview already
+    // put those bytes in the document. Read them here without enabling connections.
+    if (url.startsWith('data:') && (!init?.method || init.method === 'GET')) {
+      const end = url.indexOf(';base64,');
+      if (end > 5 && Array.from(document.querySelectorAll('link[href]')).some(el => el.getAttribute('href') === url)) {
+        try {
+          const bytes = Uint8Array.from(atob(url.slice(end + 8)), c => c.charCodeAt(0));
+          return Promise.resolve(new Response(bytes, { headers: { 'content-type': url.slice(5, end) } }));
+        } catch (err) { return Promise.reject(err); }
+      }
+    }
     if (/^\\/(?:r|ni|content)\\//.test(url)) {
       return Object.prototype.hasOwnProperty.call(answers, url)
         ? Promise.resolve(new Response(JSON.stringify(answers[url]), { headers: { 'content-type': 'application/json' } }))

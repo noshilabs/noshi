@@ -242,7 +242,7 @@ pub async fn hand(ctx: &Ctx, handoff: &Handoff) -> Result<Done, Fail> {
       let site = site.as_deref().map(place);
       name::ring_membership(ctx, ring, site.as_deref(), None, false, &spend).await
     }
-    Handoff::RingKeep { rings } => name::ring_keep(ctx, rings, &spend).await,
+    Handoff::RingKeep { rings } => name::ring_keep(ctx, rings, &[], &spend).await,
     Handoff::RingUpdate {
       ring,
       title,

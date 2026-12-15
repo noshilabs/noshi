@@ -867,6 +867,9 @@ Area51 --parent <directory>\n  noshi ring create --from manifest.json --parent <
 says so, and a suburb ring takes the rest. Nothing to add is no error, so cron can run it."
   )]
   Keep {
+    /// Admit only these exact pending site roots (repeat for each site, one ring at a time)
+    #[arg(long, value_name = "SITE_ROOT")]
+    only: Vec<String>,
     #[arg(required = true)]
     rings: Vec<String>,
     #[command(flatten)]
@@ -1246,7 +1249,7 @@ async fn run(ctx: &Ctx, command: Command) -> Result<Done, Fail> {
         message,
         spend,
       } => name::ring_membership(ctx, &ring, site.as_deref(), message, false, &spend).await,
-      RingAction::Keep { rings, spend } => name::ring_keep(ctx, &rings, &spend).await,
+      RingAction::Keep { rings, only, spend } => name::ring_keep(ctx, &rings, &only, &spend).await,
       RingAction::Update {
         ring,
         title,

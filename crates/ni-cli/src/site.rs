@@ -285,6 +285,7 @@ pub async fn publish(
     point_name: name.clone(),
     ..request
   };
+  let requested = request.rings.clone().unwrap_or_default();
   let plan = ni.plan_site_publish_dir(dir, request, &options).await?;
   let (root, commit, files) = version_ids(&plan)?;
   // the name pointed at the site in the same plan, and its set
@@ -315,7 +316,13 @@ pub async fn publish(
         lines.push(format!("  name      {name} points at it: {}", set.id));
       }
       lines.extend(urls.iter().map(|url| format!("  open      {url}")));
-      lines.push("  It shows once the next block is mined.".into());
+      lines.push(
+        "  Check the link after confirmation and indexing. Do not republish while waiting.".into(),
+      );
+      if !requested.is_empty() {
+        lines.push("  Webrings list a site only once the keeper lists it back.".into());
+        json.insert("requestedRings".into(), requested.into());
+      }
       json.insert("urls".into(), urls.into());
       Ok(Done::new(lines, Value::Object(json)))
     }
@@ -484,7 +491,9 @@ pub async fn restore(
         format!("  version   {commit}"),
       ];
       lines.extend(urls.iter().map(|url| format!("  open      {url}")));
-      lines.push("  It shows once the next block is mined.".into());
+      lines.push(
+        "  Check the link after confirmation and indexing. Do not republish while waiting.".into(),
+      );
       json.insert("urls".into(), urls.into());
       Ok(Done::new(lines, Value::Object(json)))
     }

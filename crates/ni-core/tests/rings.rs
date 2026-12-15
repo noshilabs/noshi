@@ -305,7 +305,7 @@ async fn a_site_joins_and_leaves_a_ring_with_only_a_commit() {
     plan.summary[..4],
     [
       format!("Join the webring Athens with {MY_ROOT}"),
-      format!("  joins     {RING_B} (Athens)"),
+      format!("  requests  {RING_B} (Athens)"),
       format!("  keeps     {RING_A}"),
       format!(
         "  files     2 as HEAD has them ({COMMIT}): only the version's commit is inscribed, {} B",
@@ -402,7 +402,7 @@ async fn a_publish_that_changes_only_its_rings() {
     joined.inscriptions[0].body.as_ref().unwrap()["rings"],
     json!([RING_A, RING_B])
   );
-  assert!(joined.summary.contains(&format!("  joins     {RING_B}")));
+  assert!(joined.summary.contains(&format!("  requests  {RING_B}")));
   // the same files and HEAD's rings: nothing, whether given or kept
   for request in [
     publish(Some(vec![RING_A.into()]), false),
@@ -515,6 +515,17 @@ async fn a_keeper_adds_the_sites_asking_many_rings_at_once() {
   let ni = ni(&fake);
   let options = Options::default();
 
+  let selected = ni
+    .ring_keeping_selected(RING_A, &[ASKING.into()])
+    .await
+    .unwrap();
+  assert_eq!(selected.adds, [ASKING]);
+  assert_eq!(selected.members, ["maya.ltc", "gone.ltc"]);
+  assert!(
+    ni.ring_keeping_selected(RING_A, &[ASKING.into(), UPDATE.into()])
+      .await
+      .is_err()
+  );
   let a = ni.ring_keeping(RING_A).await.unwrap();
   assert_eq!(
     a,

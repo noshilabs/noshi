@@ -520,7 +520,15 @@ pub async fn ring_membership(
 /// noshi ring keep: for rings this wallet holds, the sites asking to join (their newest version lists the ring, which
 /// doesn't list them, by the mirror), added to each ring's whole list in one commit and reveal. Nothing to add is no
 /// error, so it can run from cron.
-pub async fn ring_keep(ctx: &Ctx, rings: &[String], spend: &Spend) -> Result<Done, Fail> {
+pub async fn ring_keep(
+  ctx: &Ctx,
+  rings: &[String],
+  only: &[String],
+  spend: &Spend,
+) -> Result<Done, Fail> {
+  if !only.is_empty() && rings.len() != 1 {
+    return Err(Fail::new("Use --only with exactly one ring."));
+  }
   if rings.is_empty() || rings.iter().any(|r| !is_inscription_id(r)) {
     return Err(Fail::new("noshi ring keep <ring id>… [--dry-run] [--yes]"));
   }
@@ -536,7 +544,7 @@ pub async fn ring_keep(ctx: &Ctx, rings: &[String], spend: &Spend) -> Result<Don
   }
   let mut keeping = Vec::new();
   for ring in rings {
-    let found = ni.ring_keeping(ring).await?;
+    let found = ni.ring_keeping_selected(ring, only).await?;
     if keeping.iter().any(|k: &Keeping| k.ring == found.ring) {
       continue;
     }

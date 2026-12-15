@@ -49,10 +49,7 @@ Most people never open **Details**. It holds:
 
 ## On the web
 
-The noshi Market includes an **Inscribe** studio (`/inscribe`) for inscribing directly from a regular browser:
-
-- **Files**, **Text**, **Names** (`.ltc`), and **LTC-20** (deploy, mint, or transfer) with live fee tiers (Economy, Standard, Fast) and an exact litoshi cost breakdown before signing.
-- Transactions are built and signed locally inside the **noshi Chrome extension** (`window.noshi.inscribe`) — the website never sees your keys and charges zero service fee beyond the Litecoin network fee and postage.
+[Open Inscribe in the web app](https://app.noshi.cc/#/inscribe) to choose files, enter text or claim a name. You can check the estimated cost before connecting a wallet. For a versioned site with linked files and webring membership, use [Publish](publish).
 
 ## In the terminal
 

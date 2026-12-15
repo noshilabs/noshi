@@ -66,3 +66,8 @@ export function keepList(listed: readonly string[], asking: readonly string[]): 
   }
   return { members, adds, leftOut };
 }
+
+/** A resolved root takes precedence over a name that could have been repointed. */
+export function listsSite(rows: { site?: string; name: string }[], draft: { root: string | null; name: string | null }): boolean {
+  return rows.some((m) => m.site && draft.root ? m.site === draft.root : m.name === draft.name || m.name === draft.root);
+}

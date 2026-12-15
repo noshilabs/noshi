@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RING_MEMBERS_MAX, RING_TITLE_MAX, keepList, ringChangeOnItsWay, ringMember, ringMemberProblem, ringTitleProblem, sameTitle } from './rings';
+import { listsSite, RING_MEMBERS_MAX, RING_TITLE_MAX, keepList, ringChangeOnItsWay, ringMember, ringMemberProblem, ringTitleProblem, sameTitle } from './rings';
 
 const op = (kind: string, state: string) => ({ kind, state });
 
@@ -56,4 +56,11 @@ describe('a webring (PROTOCOL.md, ring)', () => {
     expect(kept.adds).toEqual(['a.ltc']);
     expect(kept.leftOut).toEqual(['b.ltc', 'c.ltc']);
   });
+});
+
+it('matches unnamed roots and rejects a name that now points elsewhere', () => {
+  const rows = [{ name: 'demo.ltc', site: 'a' }];
+  expect(listsSite(rows, { name: null, root: 'a' })).toBe(true);
+  expect(listsSite(rows, { name: 'demo.ltc', root: 'b' })).toBe(false);
+  expect(listsSite([{ name: 'a' }], { name: null, root: 'a' })).toBe(true);
 });

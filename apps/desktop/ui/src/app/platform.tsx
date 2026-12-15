@@ -41,6 +41,8 @@ export interface Platform {
    * and preferences that name those parts are left out.
    */
   slim?: boolean;
+  /** Browser drafts need the desktop app or CLI to publish a version. */
+  webLive?: boolean;
   /**
    * The shell has a Tokens screen (noshi, at /tokens): sends and mints of runes, and LTC-20's deploys, mints and
    * transfers. The Wallet's Tokens tab links to it.

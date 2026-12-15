@@ -8,6 +8,7 @@
 //
 // Getting back is never more than one press: the trail at the top (Webrings is every ring) and the bar's Back.
 
+import { listsSite } from '@ni/lib/rings';
 import type { Target, Webring } from '@ni/backend/types';
 import { browseHref, START, useSurf } from '@ni/app/browse';
 import { useSites, useWebrings } from '@ni/app/data';
@@ -34,11 +35,12 @@ export function Trail({ steps }: { steps: { label: string; to?: string }[] }) {
 const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 export function RingPage({ target: t }: { target: Target }) {
-  const rings = useWebrings().data;
+  const { data: rings, isError, refetch } = useWebrings();
   const sites = useSites().data ?? [];
   const dialogs = useDialogs();
   const { surf, busy } = useSurf();
   const ring = rings?.find((r) => r.id === t.ids.ring);
+  if (ring?.unavailable || (isError && !rings)) return <button className="cr-now__surf" onClick={() => void refetch()}>Couldn’t load this ring. Retry</button>;
   if (!ring) {
     return (
       <div className="cr-home cr-ring"><div className="cr-home__inner">
@@ -47,10 +49,10 @@ export function RingPage({ target: t }: { target: Target }) {
       </div></div>
     );
   }
-  const members = ring.members.filter((m) => m.version !== null);
+  const members = ring.members.filter((m) => m.site || m.version !== null);
   // your sites in it, and the ones that asked and wait for its keeper
-  const inIt = sites.filter((s) => s.name && ring.members.some((m) => m.name === s.name));
-  const asking = sites.filter((s) => s.name && ring.requests.some((m) => m.name === s.name));
+  const inIt = sites.filter((s) => listsSite(ring.members, s));
+  const asking = sites.filter((s) => listsSite(ring.requests, s));
 
   return (
     <div className="cr-home cr-ring">
@@ -74,13 +76,14 @@ export function RingPage({ target: t }: { target: Target }) {
               <JoinButton ring={ring} size="md" />
               {inIt.map((s) => (
                 <button key={s.id} type="button" className="cr-now__surf" onClick={() => dialogs.open({ kind: 'publish', siteId: s.id, leave: [ring.id] })}>
-                  Leave with {s.name}…
+                  Leave with {s.name ?? s.title}…
                 </button>
               ))}
             </div>
           </header>
+          {ring.requests.length > 0 && <p className="cr-ring__note">{count(ring.requests.length, 'request')} awaiting keeper approval.</p>}
           {asking.length > 0 && !ring.mine && (
-            <p className="cr-ring__note">You asked to join with {asking.map((s) => s.name).join(', ')}: you're in once {ring.owner.name ?? 'its keeper'} adds you.</p>
+            <p className="cr-ring__note">You asked to join with {asking.map((s) => s.name ?? s.title).join(', ')}: you're in once {ring.owner.name ?? 'its keeper'} adds you.</p>
           )}
 
           {members.length > 0 ? (
@@ -92,7 +95,7 @@ export function RingPage({ target: t }: { target: Target }) {
               </div>
             </section>
           ) : (
-            <p className="cr-ring__note">No site is in this ring yet. Join with one of yours and it is the first.</p>
+            <p className="cr-ring__note">No sites have joined yet. Both the site and the keeper must list each other.</p>
           )}
 
           {ring.mine && (
@@ -110,26 +113,26 @@ export function RingPage({ target: t }: { target: Target }) {
 /** A webring in the list of them all: its name, how many sites, and a few of them as pictures. */
 function RingRow({ ring: r }: { ring: Webring }) {
   const { surf, busy } = useSurf();
-  const shown = r.members.filter((m) => m.version !== null).slice(0, 4);
+  const shown = r.members.filter((m) => m.site || m.version !== null).slice(0, 4);
   return (
     <li className="cr-rings__row">
       <div className="cr-rings__text">
         <a className="cr-rings__name" href={browseHref(r.id)}>{r.title}</a>
-        <span className="cr-dim">{count(r.members.length, 'site')}{r.mine ? ', yours' : r.owner.name ? `, kept by ${r.owner.name}` : ''}</span>
+        <span className="cr-dim">{r.unavailable ? 'Unavailable' : count(r.members.length, 'site')}{r.requests.length > 0 && ' · ' + r.requests.length + ' pending'}{r.mine ? ', yours' : r.owner.name ? `, kept by ${r.owner.name}` : ''}</span>
         <button type="button" className="cr-now__surf cr-rings__surf" disabled={busy || !r.members.length} onClick={() => void surf({ ring: r.id })}>
           <Icon name="shuffle" size={14} /><span>Surf it</span>
         </button>
       </div>
       <div className="cr-rings__sites">
         {shown.map((m) => <Tile key={m.name} site={{ name: m.name, title: m.title, at: null }} />)}
-        {shown.length === 0 && <p className="cr-dim">No sites yet.</p>}
+        {!r.unavailable && shown.length === 0 && <p className="cr-dim">No sites yet.</p>}
       </div>
     </li>
   );
 }
 
 export function RingsPage() {
-  const rings = useWebrings().data;
+  const { data: rings, isError, refetch } = useWebrings();
   const dialogs = useDialogs();
   const hoods = (rings ?? []).filter((r) => r.neighborhood);
   const others = (rings ?? []).filter((r) => !r.neighborhood);
@@ -148,7 +151,7 @@ export function RingsPage() {
             </button>
           </div>
         </header>
-        {!rings ? <p className="cr-dim" aria-busy="true">Looking up the webrings…</p> : (
+        {isError && !rings ? <button className="cr-now__surf" onClick={() => void refetch()}>Couldn’t load webrings. Retry</button> : !rings ? <p className="cr-dim" aria-busy="true">Looking up the webrings…</p> : (
           <>
             <section className="cr-home__section" aria-label="Webrings">
               <ul className="cr-rings">{hoods.map((r) => <RingRow key={r.id} ring={r} />)}</ul>
