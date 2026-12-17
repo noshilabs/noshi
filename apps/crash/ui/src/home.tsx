@@ -212,7 +212,7 @@ export function PagePicture({ file, className, still, at, onTitle }: {
    *  row scrolled along keeps running no more pictures than it shows) */
   at: 'once' | 'near' | 'row';
   /** its own title, once it is known */
-  onTitle?: (title: string | null) => void;
+  onTitle?: (title: string | null, needsSite: boolean) => void;
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const latched = useNear(box, at === 'once');
@@ -221,7 +221,8 @@ export function PagePicture({ file, className, still, at, onTitle }: {
   const got = usePageFile(near ? file.id : null).data;
   // a page whose script is another file (its site's, or another inscription) can't draw from its own file alone: it
   // gets no picture, and the tile keeps its title (PageTile)
-  const alone = !!got && !needsOtherFiles(got.text);
+  const needsSite = useMemo(() => needsSiteTree(got?.text), [got?.text]);
+  const alone = !!got && !needsSite && !needsOtherFiles(got.text);
   const files = useMemo<PreviewFiles | null>(
     () => (got && alone ? { 'index.html': { body: fromBase64(got.base64), contentType: got.contentType } } : null),
     [got, alone],
@@ -230,8 +231,8 @@ export function PagePicture({ file, className, still, at, onTitle }: {
   const told = useRef(onTitle);
   useEffect(() => { told.current = onTitle; }, [onTitle]);
   useEffect(() => {
-    if (got) told.current?.(titleOf(got.text));
-  }, [got]);
+    if (got) told.current?.(titleOf(got.text), needsSite);
+  }, [got, needsSite]);
   const api = useMemo(() => ({ self: { name: file.id, root: null, version: null, still }, answers: {} }), [file.id, still]);
   return (
     <span ref={box} className={`cr-pic ${arrived ? 'is-in' : ''}`} inert>
@@ -245,6 +246,19 @@ export function PagePicture({ file, className, still, at, onTitle }: {
 export const needsOtherFiles = (html: string | null | undefined): boolean =>
   !!html && /<script\b[^>]*\bsrc\s*=\s*["']?(?!data:)[^"'\s>]/i.test(html);
 
+/** A file batch may precede the site version by several blocks. Only the version
+ * can resolve sibling assets. Absolute recursive URLs work without that tree. */
+export function needsSiteTree(html: string | null | undefined): boolean {
+  if (!html) return false;
+  if (/<body\b[^>]*\sdata-ni-router\b/i.test(html)) return true;
+  const sources = /<(?:img|script)\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  for (const match of html.matchAll(sources)) {
+    const src = (match[1] ?? match[2] ?? match[3] ?? '').trim();
+    if (src && !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(src)) return true;
+  }
+  return false;
+}
+
 /** When a file was inscribed, as the feed says it of a site. */
 const madeAt = (file: FileEntry): string => new Date(file.time * 1000).toISOString();
 
@@ -252,12 +266,14 @@ const madeAt = (file: FileEntry): string => new Date(file.time * 1000).toISOStri
 function PageStage({ file, onSurf }: { file: FileEntry; onSurf: (() => void) | null }) {
   const [now] = useState(Date.now);
   const { copied, copy } = useCopy();
-  const [title, setTitle] = useState<{ id: string; title: string | null } | null>(null);
+  const [title, setTitle] = useState<{ id: string; title: string | null; needsSite: boolean } | null>(null);
   const named = title?.id === file.id ? title.title : null;
+  const blocked = title?.id === file.id && title.needsSite;
+  const href = title?.id === file.id && !blocked ? browseHref(file.id) : undefined;
   return (
     <>
-      <a className="cr-now__shot" href={browseHref(file.id)} aria-label={`Visit ${named ?? 'the page'}`}>
-        <PagePicture key={file.id} file={file} className="cr-now__site" still={REAL} at="once" onTitle={(t) => setTitle({ id: file.id, title: t })} />
+      <a className="cr-now__shot" href={href} aria-label={named ?? 'Page preview'}>
+        {blocked ? 'Waiting for site files' : <PagePicture key={file.id} file={file} className="cr-now__site" still={REAL} at="once" onTitle={(t, needsSite) => setTitle({ id: file.id, title: t, needsSite })} />}
       </a>
       <div className="cr-now__foot">
         <div className="cr-now__text">
@@ -273,7 +289,7 @@ function PageStage({ file, onSurf }: { file: FileEntry; onSurf: (() => void) | n
               <Icon name="shuffle" size={15} /><span>Surprise Me</span>
             </button>
           )}
-          <a className="cr-now__visit" href={browseHref(file.id)}>Visit</a>
+          {href && <a className="cr-now__visit" href={href}>Visit</a>}
         </div>
       </div>
     </>
@@ -365,19 +381,22 @@ function PageRow({ files, sites, more, loading, onMore }: { files: FileEntry[]; 
 /** A page inscribed as a file, small and still: its title (or that it is a page), its id and when. */
 function PageTile({ file, location }: { file: FileEntry; location: string | undefined }) {
   const [now] = useState(Date.now);
-  const [title, setTitle] = useState<string | null>(null);
+  const [raw, setRaw] = useState<{ title: string | null; needsSite: boolean } | null>(null);
   const when = ago(madeAt(file), now);
   const linked = usePageFile(location ? file.id : null).data;
-  const label = linked ? titleOf(linked.text) : title;
+  // Keep incomplete components in Files. Once the version lands, pageCards
+  // replaces the raw entry with its complete site or interior page.
+  if (!location && raw?.needsSite) return null;
+  const label = linked ? titleOf(linked.text) : raw?.title ?? null;
   return (
-    <a className="cr-tile" href={browseHref(location ?? file.id)}>
+    <a className="cr-tile" href={location || raw ? browseHref(location ?? file.id) : undefined}>
       <div className="cr-tile__shot">
         {/* until the page has drawn, and for good if it can't draw here (a page that needs more than its own file,
             like a GPU game, draws only when visited): its title where its picture would be */}
-        <span className="cr-tile__said" aria-hidden="true">{title ?? 'A page'}</span>
+        <span className="cr-tile__said" aria-hidden="true">{label ?? 'A page'}</span>
         {location
           ? <Picture site={{ name: location, title: label, at: null }} className="cr-tile__frame" still at="near" />
-          : <PagePicture file={file} className="cr-tile__frame" still at="row" onTitle={setTitle} />}
+          : <PagePicture file={file} className="cr-tile__frame" still at="row" onTitle={(title, needsSite) => setRaw({ title, needsSite })} />}
       </div>
       <div className="cr-tile__text">
         <b>{label ?? 'A page'}</b>

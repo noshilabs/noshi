@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-recursive>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-BOOTSTRAP' CONTENT/READER; style-src 'unsafe-inline' CONTENT/; font-src CONTENT/ data:; img-src CONTENT/ data: blob:; connect-src CONTENT/">
+<title>The Heretic Archive</title>
+<body>Loading archive…
+<script>
+if (self !== top && self.origin === 'null') {
+  const streams = ReadableStream.prototype;
+  if (!streams[Symbol.asyncIterator]) Object.defineProperty(streams, Symbol.asyncIterator, {
+    value: async function* () {
+      const reader = this.getReader();
+      let done = false;
+      try {
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) { done = true; return; }
+          yield chunk.value;
+        }
+      } finally {
+        if (!done) await reader.cancel().catch(() => {});
+        reader.releaseLock();
+      }
+    }
+  });
+  const script = document.createElement('script');
+  script.crossOrigin = 'anonymous';
+  script.integrity = 'sha256-it2V+FeBHwMTrf7efDaw7syZe0xxHq5a5d+tEbR774Q=';
+  script.src = '/content/READER';
+  script.onerror = () => { document.body.textContent = 'Could not verify the archive reader. Reload to retry.'; };
+  document.head.append(script);
+} else {
+  document.body.textContent = 'Open this archive inside Noshi.';
+}
+</script>
+</body>
+</html>

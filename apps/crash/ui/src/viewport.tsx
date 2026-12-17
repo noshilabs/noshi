@@ -22,6 +22,8 @@ import { useRoute } from '@ni/app/router';
 import { onBrowserCommand, usePlaces } from '@ni/app/session';
 import { innerPage, parseLocation, siblingLocation } from '@ni/lib/location';
 import { siteApi } from '@ni/lib/siteapi';
+import { usePlatform } from '@ni/app/platform';
+import { needsReader } from './reader';
 import { SiteFrame } from '@ni/ui/preview';
 import { guestbookSite } from '@ni/screens/Guestbook';
 import { useArrived } from './arrive';
@@ -182,6 +184,7 @@ function SiteByOrigin({ target: t, url, location, said, onArrived, onFollow }: {
 /** A site rendered from its files. Show load errors even when there is no frame to signal arrival. */
 function SiteByFiles({ target: t, location, said, onArrived }: { target: Target; location: string; said: string; onArrived: (key: string) => void }) {
   useVisit(t);
+  const { webLive } = usePlatform();
   const { files, error } = usePageFiles(t.tree);
   const book = useGuestbook(guestbookSite(t)).data;
   const api = useMemo(() => siteApi(t, book), [t, book]);
@@ -197,12 +200,17 @@ function SiteByFiles({ target: t, location, said, onArrived }: { target: Target;
   if (error) return <div className="cr-center cr-center--said"><p>{t.location} didn't load: {BackendError.from(error).message}</p></div>;
   // while its files come, the page before it is what shows (Viewport)
   if (!files) return null;
+  const page = t.path ?? 'index.html';
+  const reader = webLive && t.chain !== 'bitcoin' && needsReader(t.tree?.[page], files[page]?.body);
   return (
-    <div ref={frame} className={`cr-framebox ${arrived ? 'is-in' : ''}`} data-place={location}>
-    <SiteFrame
+    <div ref={frame} className={`cr-framebox ${reader || arrived ? 'is-in' : ''}`} data-place={location}>
+    {reader ? (
+      <iframe title="The Heretic Archive" className="cr-frame" sandbox="allow-scripts allow-downloads"
+        referrerPolicy="no-referrer" src={'./reader.html' + hash} onLoad={() => onArrived(said)} />
+    ) : <SiteFrame
       className="cr-frame"
       files={files}
-      page={t.path ?? 'index.html'}
+      page={page}
       hash={hash}
       api={api}
       label={`${t.title ?? t.location}, ${t.location}`}
@@ -210,7 +218,7 @@ function SiteByFiles({ target: t, location, said, onArrived }: { target: Target;
       onOpenPath={(path, h) => browseTo(siblingLocation(t.location, path) + h)}
       onGo={(link) => browseTo(link)}
       onExternal={() => {}}
-    />
+    />}
     </div>
   );
 }

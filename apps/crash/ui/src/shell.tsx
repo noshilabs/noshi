@@ -341,11 +341,11 @@ export function Shell({ children }: { children: ReactNode }) {
 
       {ringed && (
         <nav className="cr-ringbar" aria-label="Places">
-          <button type="button" className="cr-tool cr-foot" onClick={() => browseTo(START)} title="Home ⇧⌘H">
+          <button type="button" className="cr-tool cr-foot" aria-label="Home" onClick={() => browseTo(START)} title="Home ⇧⌘H">
             <Icon name="home" size={15} /><span>Home</span>
           </button>
           <RingDock target={t} />
-          <button type="button" className="cr-tool cr-foot" onClick={() => browseTo('about:rings')} title="Every webring">
+          <button type="button" className="cr-tool cr-foot" aria-label="Webrings" onClick={() => browseTo('about:rings')} title="Every webring">
             <Icon name="ring" size={15} /><span>Webrings</span>
           </button>
         </nav>

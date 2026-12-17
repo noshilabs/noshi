@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 // the app's data layer reads the address bar as it loads: these tests run without a browser
 vi.stubGlobal('location', { hash: '', search: '', pathname: '/' });
 vi.stubGlobal('addEventListener', () => {});
-const { mostVisited, needsOtherFiles, pageCards } = await import('./home');
+const { mostVisited, needsOtherFiles, needsSiteTree, pageCards } = await import('./home');
 
 describe('the site that is on first', () => {
   const names = ['scry.ltc', 'ward.ltc', 'sigil.ltc'];
@@ -32,6 +32,20 @@ describe('a new page with no picture', () => {
 });
 
 describe('New pages', () => {
+  it('holds an early book entry, a demo script and a bare router until the site is indexed', () => {
+    expect(needsSiteTree('<button><img src="ursa-major.jpg" alt="Plate 9"></button>')).toBe(true);
+    expect(needsSiteTree("<IMG width=300 SRC = '../plates/Plate 9.jpg'>")).toBe(true);
+    expect(needsSiteTree('<script type=module src=scene.js></script>')).toBe(true);
+    expect(needsSiteTree('<body data-ni-router="1">')).toBe(true);
+  });
+
+  it('preserves self-contained and directly recursive HTML', () => {
+    expect(needsSiteTree('<img src="/content/abc123i0"><script src="/content/abc123i1"></script>')).toBe(false);
+    expect(needsSiteTree('<img src="data:image/png;base64,AAAA"><script>let src="x";</script>')).toBe(false);
+    expect(needsSiteTree('<img data-src="plate.jpg"><img src="">')).toBe(false);
+    expect(needsSiteTree(null)).toBe(false);
+  });
+
   const site = { name: 'demo.ltc', title: 'Demo', at: null };
   const target = { kind: 'site', ids: { root: 'loader', file: 'index' }, location: site.name, yours: false, editable: false, claimable: false, behind: 0, height: 1 } as const;
   const files = ['index', 'single', 'loader'].map((id) => ({
