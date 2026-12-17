@@ -383,7 +383,11 @@ enum WalletAction {
   Address,
   /// Spendable LTC and the inscriptions held
   #[command(after_help = "Example:\n  noshi wallet balance")]
-  Balance,
+  Balance {
+    /// Recheck previously issued change addresses for unspent outputs
+    #[arg(long)]
+    rescan_change: bool,
+  },
   /// Pay from spendable coins (never from inscriptions)
   #[command(
     after_help = "Examples:\n  noshi wallet send <address> 0.01\n  noshi wallet send <address> all --yes"
@@ -1136,7 +1140,12 @@ async fn run(ctx: &Ctx, command: Command) -> Result<Done, Fail> {
         passphrase_stdin,
       } => wallet::import(ctx, ctx.account, !no_discover, passphrase_stdin).await,
       WalletAction::Address => wallet::address(ctx),
-      WalletAction::Balance => wallet::balance(ctx).await,
+      WalletAction::Balance { rescan_change } => {
+        if rescan_change {
+          ctx.ni()?.rescan_change().await?;
+        }
+        wallet::balance(ctx).await
+      }
       WalletAction::Send {
         address,
         amount,

@@ -626,11 +626,28 @@ impl Esplora {
 
   /// A transaction's status; None for one it doesn't know.
   pub async fn tx_status(&self, txid: &str) -> Result<Option<TxStatus>> {
-    get_json(
-      &*self.http,
-      format!("{}/tx/{}/status", self.base, encode(txid)),
-    )
-    .await
+    let url = format!("{}/tx/{}", self.base, encode(txid));
+    let status: Option<TxStatus> = get_json(&*self.http, format!("{url}/status")).await?;
+    if !matches!(&status, Some(s) if !s.confirmed) {
+      return Ok(status);
+    }
+    // Some electrs servers also answer "confirmed: false" for a nonexistent txid.
+    // A batch may skip broadcasting a signed step only if the transaction actually exists.
+    #[derive(Deserialize)]
+    struct Seen {
+      txid: String,
+      status: TxStatus,
+    }
+    let Some(tx) = get_json::<Seen>(&*self.http, url.clone()).await? else {
+      return Ok(None);
+    };
+    if tx.txid != txid || (tx.status.confirmed && tx.status.block_height.is_none()) {
+      return Err(Error::BadReply {
+        url,
+        reason: "invalid transaction or height".into(),
+      });
+    }
+    Ok(Some(tx.status))
   }
 
   pub async fn tip_height(&self) -> Result<u32> {
@@ -1712,6 +1729,32 @@ mod tests {
         },
       })
     }
+  }
+
+  #[tokio::test]
+  async fn distinguish_missing_from_mempool_before_resuming_a_batch() {
+    let check = |tx: Option<Value>| {
+      let mut paths = HashMap::from([(
+        "https://coins.test/tx/abc/status".into(),
+        json!({"confirmed": false}),
+      )]);
+      if let Some(value) = tx {
+        paths.insert("https://coins.test/tx/abc".into(), value);
+      }
+      Esplora::new("https://coins.test", Arc::new(Paths(paths)))
+    };
+    assert!(check(None).tx_status("abc").await.unwrap().is_none());
+    let present = check(Some(json!({"txid":"abc","status":{"confirmed":false}})));
+    assert!(!present.tx_status("abc").await.unwrap().unwrap().confirmed);
+    let mined = check(Some(
+      json!({"txid":"abc","status":{"confirmed":true,"block_height":12}}),
+    ));
+    assert_eq!(
+      mined.tx_status("abc").await.unwrap().unwrap().block_height,
+      Some(12)
+    );
+    let wrong = check(Some(json!({"txid":"def","status":{"confirmed":false}})));
+    assert!(wrong.tx_status("abc").await.is_err());
   }
 
   #[tokio::test]

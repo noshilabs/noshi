@@ -2364,6 +2364,10 @@ mod tests {
     );
     // where the wallet's transactions are: esplora
     fake.json(
+      format!("{ESPLORA}/tx/{}", txid('a')),
+      json!({"txid":txid('a'), "status":{ "confirmed": false }}),
+    );
+    fake.json(
       format!("{ESPLORA}/tx/{}/status", txid('a')),
       json!({ "confirmed": false }),
     );
@@ -2813,6 +2817,10 @@ mod tests {
       fake.json(format!("{ORD}/r/blockinfo/{height}"), info.clone());
       fake.json(format!("{ORD}/r/blockinfo/{}", h(height)), info);
     }
+    fake.json(
+      format!("{ESPLORA}/tx/{}", txid('a')),
+      json!({"txid":txid('a'), "status":{ "confirmed": false }}),
+    );
     fake.json(
       format!("{ESPLORA}/tx/{}/status", txid('a')),
       json!({ "confirmed": false }),

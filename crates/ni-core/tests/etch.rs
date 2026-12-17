@@ -134,9 +134,12 @@ impl Http for Fake {
       text(txid)
     } else if let Some(txid) = url
       .strip_prefix(&format!("{ESPLORA}/tx/"))
-      .and_then(|rest| rest.strip_suffix("/status"))
+      .map(|rest| rest.strip_suffix("/status").unwrap_or(rest))
     {
       match self.mined.lock().unwrap().get(txid) {
+        Some(_) if !url.ends_with("/status") => {
+          ok(json!({"txid":txid,"status":{"confirmed":false}}))
+        }
         Some(height) => ok(json!({ "confirmed": height.is_some(), "block_height": height })),
         None => not_found,
       }

@@ -641,7 +641,7 @@ impl Http for Fake {
     }
     if let Some(txid) = url
       .strip_prefix(&format!("{ESPLORA}/tx/"))
-      .and_then(|rest| rest.strip_suffix("/status"))
+      .map(|rest| rest.strip_suffix("/status").unwrap_or(rest))
     {
       let known = self.sent.lock().unwrap().iter().any(|hex| {
         bitcoin::consensus::encode::deserialize_hex::<Transaction>(hex)
@@ -651,6 +651,7 @@ impl Http for Fake {
           == txid
       });
       return Ok(match known {
+        true if !url.ends_with("/status") => ok(json!({"txid":txid,"status":{"confirmed":false}})),
         true => ok(json!({ "confirmed": false })),
         false => Response {
           status: 404,

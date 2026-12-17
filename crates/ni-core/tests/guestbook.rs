@@ -106,6 +106,9 @@ impl Http for Fake {
             body: txid.into_bytes(),
           }
         }
+        tx if sent.iter().any(|id| tx == format!("/tx/{id}")) => {
+          ok(json!({"txid":tx.trim_start_matches("/tx/"),"status":{"confirmed":false}}))
+        }
         status
           if sent
             .iter()

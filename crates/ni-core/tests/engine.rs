@@ -225,7 +225,7 @@ impl Http for Fake {
       }
     } else if let Some(txid) = url
       .strip_prefix(&format!("{ESPLORA}/tx/"))
-      .and_then(|rest| rest.strip_suffix("/status"))
+      .map(|rest| rest.strip_suffix("/status").unwrap_or(rest))
       .filter(|_| *self.track.lock().unwrap())
     {
       let sent = self.sent.lock().unwrap();
@@ -239,6 +239,9 @@ impl Http for Fake {
       match at {
         Some(at) if at < *self.mined.lock().unwrap() => {
           ok(json!({ "confirmed": true, "block_height": 121 }))
+        }
+        Some(_) if !url.ends_with("/status") => {
+          ok(json!({"txid":txid,"status":{"confirmed":false}}))
         }
         Some(_) => ok(json!({ "confirmed": false })),
         None => Response {
@@ -3048,6 +3051,26 @@ async fn a_site_too_big_for_one_reveal() {
       .collect::<Vec<_>>()
   );
   assert_eq!(done.txids, sent);
+  // A second client recorded every step as sent while the operation itself
+  // stopped at step two. A positive mempool result alone cannot clear it.
+  let mut interrupted = journal::load_operation(store.as_ref(), &plan.id)
+    .unwrap()
+    .unwrap();
+  interrupted.operation.state = OpState::Stuck;
+  interrupted.operation.error = Some("Missing inputs".into());
+  interrupted.operation.txids.truncate(4);
+  journal::save_operation(store.as_ref(), &interrupted).unwrap();
+  *fake.mined.lock().unwrap() = 7;
+  assert_eq!(ni.advance(&plan.id).await.unwrap().state, OpState::Stuck);
+  *fake.mined.lock().unwrap() = 8;
+  let reconciled = ni.advance(&plan.id).await.unwrap();
+  assert!(matches!(
+    reconciled.state,
+    OpState::Confirmed | OpState::Final
+  ));
+  assert_eq!(reconciled.txids, sent);
+  assert!(reconciled.error.is_none());
+  assert_eq!(fake.sent.lock().unwrap().len(), 8);
   // the folder remembers the version once it is out
   let state = ni_core::site::read_state(&dir).unwrap();
   assert_eq!(

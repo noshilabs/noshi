@@ -4,7 +4,7 @@
 // before kept its change at change(0), which is always followed.
 //
 //   addresses.json   { "<network>": { "change": 4, "live": [0, 2] } }
-//                    change: the next spend's change index (every one below it was used); live: older ones that held
+//                    change: the next spend's change index (every one below it was used); live: ones that held
 //                    coins the last time they were looked at
 //
 // So a balance asks ord about a handful of addresses however many spends there were: receive(0) and (1), the newest
@@ -35,7 +35,7 @@ pub const GAP: u32 = 20;
 pub struct Change {
   /// the next spend's change index
   pub change: u32,
-  /// older indices that held coins when last looked at
+  /// indices that held coins when last looked at
   #[serde(default)]
   pub live: BTreeSet<u32>,
 }
@@ -51,15 +51,21 @@ impl Change {
 
   /// A spend sent change to `index`: the next one goes past it.
   pub fn used(&mut self, index: u32) {
-    self.change = self.change.max(index + 1);
+    // Older clients omit recent coins from live. Give any address leaving the
+    // recent window a last scan, so untouched change never falls off the list.
+    let next = self.change.max(index + 1);
+    self
+      .live
+      .extend(self.change.saturating_sub(RECENT)..self.change.min(next.saturating_sub(RECENT)));
+    self.change = next;
     self.live.insert(index);
   }
 
   /// What a look at the watched addresses found: the indices holding something stay live, the rest are let go (the
   /// newest RECENT are looked at anyway).
   pub fn seen(&mut self, holding: &BTreeSet<u32>) {
-    let recent = self.change.saturating_sub(RECENT);
-    self.live = holding.iter().copied().filter(|i| *i < recent).collect();
+    // Recent coins may leave the window on the very next publication.
+    self.live.clone_from(holding);
   }
 }
 
@@ -99,6 +105,26 @@ mod tests {
   use {super::*, crate::store::MemStore};
 
   #[test]
+  fn separate_change_remains_visible_across_a_long_publication() {
+    let mut change = Change::default();
+    change.used(5);
+    // The previous wallet kept recent outputs out of the live set.
+    change.live.clear();
+    change.used(6);
+    change.used(7);
+    change.used(8);
+    assert!(change.watched().contains(&5));
+    for next in 9..1110 {
+      change.seen(&BTreeSet::from([5, next - 1]));
+      change.used(next);
+      assert!(change.watched().contains(&5));
+      assert!(change.watched().len() <= 6);
+    }
+    change.seen(&BTreeSet::from([1109]));
+    assert!(!change.watched().contains(&5));
+  }
+
+  #[test]
   fn change_counts_up_and_old_ones_are_let_go() {
     let mut change = Change::default();
     assert_eq!(change.watched(), [0]);
@@ -109,7 +135,7 @@ mod tests {
     assert_eq!(change.watched(), [0, 1, 2, 3, 4, 5]);
     // only 1 and 4 hold coins: 4 is among the newest three anyway, 1 stays live, the others go
     change.seen(&BTreeSet::from([1, 4]));
-    assert_eq!(change.live, BTreeSet::from([1]));
+    assert_eq!(change.live, BTreeSet::from([1, 4]));
     assert_eq!(change.watched(), [0, 1, 3, 4, 5]);
     // a plan made before another's confirm may pay to an index already passed
     change.used(2);

@@ -1037,6 +1037,34 @@ impl Ni {
     Ok(coins)
   }
 
+  /// Recheck previously issued change addresses an older client stopped
+  /// watching. Only add funded addresses, leaving signing and coin selection
+  /// to the usual wallet code. Never advance the next change index.
+  pub async fn rescan_change(&self) -> Result<()> {
+    let wallet = self.planner()?;
+    self.discover(&wallet).await?;
+    let previous = self.change_state()?;
+    let watched = previous.watched();
+    let mut found = BTreeSet::new();
+    for index in 0..previous.change {
+      if watched.binary_search(&index).is_err()
+        && !self
+          .chain
+          .listed(&wallet.change(index).address, "any")
+          .await?
+          .is_empty()
+      {
+        found.insert(index);
+      }
+    }
+    if !found.is_empty() {
+      let mut current = self.change_state()?;
+      current.live.extend(found);
+      addresses::save(self.store.as_ref(), self.network, &current)?;
+    }
+    Ok(())
+  }
+
   pub async fn balance(&self) -> Result<Balance> {
     let mut balance = Balance::default();
     for coin in self.coins().await? {
@@ -2407,9 +2435,62 @@ impl Ni {
       OpState::Signed => self.send_rest(&mut record).await?,
       OpState::Committed => self.reveal(&mut record).await?,
       OpState::Revealed | OpState::Confirmed => self.settle(&mut record).await?,
+      OpState::Stuck if record.operation.kind == PlanKind::SitePublish => {
+        self.check_mined_publish(&mut record).await?
+      }
       _ => {}
     }
     Ok(record.operation)
+  }
+
+  /// A second client may have marked the later entries sent before a refusal.
+  /// Reconcile a completed publish only from its original, mined transaction
+  /// pairs. Never broadcast, unlock or change the site's files on this path.
+  async fn check_mined_publish(&self, record: &mut OperationRecord) -> Result<()> {
+    if record.network != self.network.as_str()
+      || record.steps.last().is_none_or(|s| s.kind != "version")
+      || record
+        .steps
+        .first()
+        .is_none_or(|s| s.entry != record.operation.id)
+    {
+      return Ok(());
+    }
+    let mut ids = Vec::new();
+    for step in &record.steps {
+      let Some(entry) = journal::entry(self.store.as_ref(), &step.entry)? else {
+        return Ok(());
+      };
+      let pair: Vec<_> = signed_txs(&entry)
+        .iter()
+        .map(|tx| tx.compute_txid().to_string())
+        .collect();
+      if entry.network != record.network
+        || entry.state != SENT
+        || entry.recovered_by.is_some()
+        || entry.operation() != Some(record.operation.id.as_str())
+        || entry.kind != step.kind
+        || !matches!(entry.kind.as_str(), "files" | "site" | "version")
+        || pair.len() != 2
+        || pair[0] != step.entry
+        || pair != entry.txids()
+      {
+        return Ok(());
+      }
+      ids.extend(pair);
+    }
+    if !ids.starts_with(&record.operation.txids) {
+      return Ok(());
+    }
+    for id in &ids {
+      if !matches!(self.chain.place(id).await?, Place::Block(_)) {
+        return Ok(());
+      }
+    }
+    record.operation.txids = ids;
+    record.operation.state = OpState::Revealed;
+    record.operation.error = None;
+    self.settle(record).await
   }
 
   /// advance() for every operation that isn't done, a publish that went out part way included: its next steps go
