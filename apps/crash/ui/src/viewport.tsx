@@ -201,7 +201,7 @@ function SiteByFiles({ target: t, location, said, onArrived }: { target: Target;
   // while its files come, the page before it is what shows (Viewport)
   if (!files) return null;
   const page = t.path ?? 'index.html';
-  const reader = webLive && t.chain !== 'bitcoin' && needsReader(t.tree?.[page], files[page]?.body);
+  const reader = webLive && t.chain !== 'bitcoin' && needsReader(t.tree?.[page], files[page]?.body, t.ids.root);
   return (
     <div ref={frame} className={`cr-framebox ${reader || arrived ? 'is-in' : ''}`} data-place={location}>
     {reader ? (
