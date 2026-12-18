@@ -277,11 +277,16 @@ impl Http for Fake {
         chain.sent.push(txid.clone());
         text(txid)
       } else if let Some(rest) = path.strip_prefix(&format!("{ESPLORA}/tx/")) {
-        let txid = rest.trim_end_matches("/status");
-        match chain.txs.get(txid) {
-          Some(Some(height)) => ok(json!({ "confirmed": true, "block_height": height })),
-          Some(None) => ok(json!({ "confirmed": false })),
-          None => missing(),
+        let txid = rest.strip_suffix("/status").unwrap_or(rest);
+        let status = match chain.txs.get(txid) {
+          Some(Some(height)) => json!({ "confirmed": true, "block_height": height }),
+          Some(None) => json!({ "confirmed": false }),
+          None => return Ok(missing()),
+        };
+        if rest == txid {
+          ok(json!({ "txid": txid, "status": status }))
+        } else {
+          ok(status)
         }
       } else if path == format!("{INDEXER}/ni/api/status") {
         ok(json!({ "chain": "regtest", "start": 0, "height": tip }))
