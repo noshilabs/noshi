@@ -12,8 +12,8 @@
 // A file here is a stranger's: a picture is drawn by the window as an image and nothing else (never a page, never
 // a script), whatever type it says; sound and video play from the bytes noshi fetched (a blob: URL, csp.mjs's
 // media-src), never from an address the file names; text and code are shown read-only in the code editor, colored by
-// their language; a page (HTML) is shown either way, as its code or as a page in the sandboxed preview (no wallet, no
-// network: what it loads from the chain shows when it is opened); and a file over SHOWN_BYTES (MEDIA_BYTES for
+// their language; HTML is shown as code or in a sandbox, at its original URL for recursive documents.
+// A file over SHOWN_BYTES (MEDIA_BYTES for
 // sound and video) is not fetched to be looked at.
 
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -34,7 +34,10 @@ import { ModelStage, ModelStill } from './model';
 import { useModal } from './modal';
 import { Trail } from './ring';
 import { gistOf, laidOut } from './gist';
-import { PagePicture } from './home';
+import { isSiteRouter } from './document';
+import { PagePicture, useSitePicture } from './home';
+import { bawkRenderer } from './bawk';
+import { RecursiveFrame, RendererExample, useDocumentSource, useLiveLitecoin } from './recursive';
 import { PdfPages, PdfStill } from './pdf';
 import { monthEnd, monthKey, monthOf, Scrubber } from './scrub';
 import { ago } from './when';
@@ -304,7 +307,7 @@ function DocTile({ file }: { file: FileEntry }) {
 const SNIPPET_LINES = 16;
 
 /** A code file's tile: a page (HTML) as it looks, still; a script or a stylesheet as its first lines. */
-function CodeTile({ file }: { file: FileEntry }) {
+function CodeTile({ file, bitcoin }: { file: FileEntry; bitcoin: boolean }) {
   const box = useRef<HTMLSpanElement>(null);
   const { near, settled } = useWhere(box);
   const page = isPage(file.type);
@@ -315,7 +318,7 @@ function CodeTile({ file }: { file: FileEntry }) {
   if (page && shown) {
     return (
       <span ref={box} className="cr-file__pic cr-file__pic--page">
-        <PagePicture file={file} className="cr-tile__frame" still at="row" />
+        <PagePicture file={file} bitcoin={bitcoin} className="cr-tile__frame" still at="row" />
       </span>
     );
   }
@@ -373,7 +376,7 @@ function Maker({ id }: { id: string | null }) {
 }
 
 /** One file in the list: what it is, who made it and how large. Pictures for images, a line for everything else. */
-function File({ file, picture, onOpen }: { file: FileEntry; picture: boolean; onOpen: () => void }) {
+function File({ file, picture, onOpen, bitcoin }: { file: FileEntry; bitcoin: boolean; picture: boolean; onOpen: () => void }) {
   const box = useRef<HTMLLIElement>(null);
   const near = useNear(box);
   const sound = file.kind === 'audio';
@@ -384,7 +387,7 @@ function File({ file, picture, onOpen }: { file: FileEntry; picture: boolean; on
         {picture ? (
           <>
             {file.kind === 'video' ? <VideoTile file={file} /> : file.kind === 'document' ? <DocTile file={file} />
-              : file.kind === 'code' ? <CodeTile file={file} /> : <Picture file={file} />}
+              : file.kind === 'code' ? <CodeTile file={file} bitcoin={bitcoin} /> : <Picture file={file} />}
             <Maker id={near ? file.id : null} />
             <span className="cr-dim">{called(file)}, {formatBytes(file.bytes)}</span>
           </>
@@ -405,7 +408,7 @@ function File({ file, picture, onOpen }: { file: FileEntry; picture: boolean; on
  * A file, opened over the list: itself in the middle (a picture, or its letters), and under it what is known of it.
  * `onPrev` and `onNext` are null at the ends.
  */
-function Viewer({ file, onClose, onPrev, onNext }: { file: FileEntry; onClose: () => void; onPrev: (() => void) | null; onNext: (() => void) | null }) {
+function Viewer({ file, onClose, onPrev, onNext, bitcoin }: { file: FileEntry; bitcoin: boolean; onClose: () => void; onPrev: (() => void) | null; onNext: (() => void) | null }) {
   const box = useRef<HTMLDialogElement>(null);
   useModal(box, onClose, { quiet: true });
   useEffect(() => {
@@ -445,6 +448,12 @@ function Viewer({ file, onClose, onPrev, onNext }: { file: FileEntry; onClose: (
     () => (page && got.data ? { 'index.html': { body: fromBase64(got.data.base64), contentType: got.data.contentType } } : null),
     [page, got.data],
   );
+  const otherChain = bitcoin || info?.chain === 'bitcoin';
+  const router = page && !asCode && !otherChain && isSiteRouter(text);
+  const site = useSitePicture(router ? file.id : null);
+  const direct = useDocumentSource(file.id, pageFiles?.['index.html']?.body, otherChain);
+  const src = router ? site.src : direct;
+  const renderer = useLiveLitecoin() && !otherChain && file.id === bawkRenderer;
 
   return (
     <dialog ref={box} className="cr-view" aria-label={`${called(file)}, ${shortId(file.id)}`}>
@@ -460,7 +469,12 @@ function Viewer({ file, onClose, onPrev, onNext }: { file: FileEntry; onClose: (
                   <img className={size && size.width < SMALL_PIXELS ? 'is-small' : undefined} src={`data:${file.type};base64,${got.data.base64}`} alt=""
                     onLoad={(e) => setDrawn({ id: file.id, width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
                     onError={() => setUndrawn(file.id)} />
-                ) : file.kind === 'model' ? <ModelStage id={file.id} base64={got.data.base64} className="cr-view__model" />
+                ) : renderer && !asCode ? <RendererExample className="cr-view__page" onClose={onClose} />
+                  : src && !asCode ? <RecursiveFrame src={src} title={`Page ${shortId(file.id)}`} className="cr-view__page" />
+                  : router ? (site.files
+                    ? <SiteFrame key={file.id} files={site.files} page={site.page} label={`Site ${shortId(file.id)}`} className="cr-view__page" />
+                    : <p className="cr-dim">{site.unavailable ? 'Preview unavailable. Open the site to view it.' : 'Loading site…'}</p>)
+                  : file.kind === 'model' ? <ModelStage id={file.id} base64={got.data.base64} className="cr-view__model" />
                   : media && unplayed === file.id ? <p className="cr-dim">This window can't play {file.type}. Open it to try.</p>
                   : media ? (!played ? null
                     : file.kind === 'audio' ? <audio key={file.id} className="cr-view__audio" src={played} controls onError={() => setUnplayed(file.id)}><track kind="captions" /></audio>
@@ -788,7 +802,7 @@ export function FilesPage() {
                               <li className="cr-files__month" data-time={m.files[0]!.time} data-month={monthKey(m.files[0]!.time)}><h2>{m.month}</h2></li>
                               {m.files.map((f) => (names && f.name
                                 ? <NameRow key={f.id} file={f} name={f.name} />
-                                : <File key={f.id} file={f} picture={pictures} onOpen={() => setOpened(f.id)} />))}
+                                : <File key={f.id} file={f} bitcoin={!!chain} picture={pictures} onOpen={() => setOpened(f.id)} />))}
                             </Fragment>
                           ))}
                         </ul>
@@ -806,7 +820,7 @@ export function FilesPage() {
             )}
       </div>
       {at >= 0 && (
-        <Viewer file={files[at]!} onClose={() => setOpened(null)} onPrev={at > 0 ? () => setOpened(files[at - 1]!.id) : null} onNext={after} />
+        <Viewer file={files[at]!} bitcoin={!!chain} onClose={() => setOpened(null)} onPrev={at > 0 ? () => setOpened(files[at - 1]!.id) : null} onNext={after} />
       )}
     </div>
   );

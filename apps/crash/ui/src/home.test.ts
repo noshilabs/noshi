@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 // the app's data layer reads the address bar as it loads: these tests run without a browser
 vi.stubGlobal('location', { hash: '', search: '', pathname: '/' });
 vi.stubGlobal('addEventListener', () => {});
-const { mostVisited, needsOtherFiles, needsSiteTree, pageCards } = await import('./home');
+const { needsSiteTree } = await import('./document');
+const { mostVisited, needsOtherFiles, pageCards } = await import('./home');
 
 describe('the site that is on first', () => {
   const names = ['scry.ltc', 'ward.ltc', 'sigil.ltc'];
@@ -19,7 +20,7 @@ describe('the site that is on first', () => {
   });
 });
 
-describe('a new page with no picture', () => {
+describe('external scripts in the self-contained preview', () => {
   it('is one whose script is another file; inline scripts and data: URLs draw from the page alone', () => {
     expect(needsOtherFiles('<script src="noshi-gpu.js"></script>')).toBe(true);
     expect(needsOtherFiles("<SCRIPT defer src='/content/abc123i0'></SCRIPT>")).toBe(true);

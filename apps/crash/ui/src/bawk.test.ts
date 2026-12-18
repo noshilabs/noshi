@@ -21,7 +21,8 @@ describe('BAWK recursive mainnet pages', () => {
     const bird = target(birds[0]!, { tree: undefined, contentType: 'application/octet-stream' });
     expect(bawkPage(bird, true)).toBe(content + birds[0]);
     const delegate = 'c43df3bb143484f594eccbcd2b2c9e1d71c211f5a42bac5948d914812a00af65i0';
-    expect(bawkPage(target(delegate), true)).toBe(content + gallery);
+    // The renderer is a dependency. Its own id is neither a bird nor the gallery.
+    expect(bawkPage(target(delegate), true)).toBeNull();
   });
 
   it('leaves the archive reader, arbitrary inscriptions and other chains alone', () => {

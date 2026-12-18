@@ -7,7 +7,14 @@ import pins from '@ni/lib/bawk-ids.txt?raw';
 // picker and archive. The rest are exactly the ordered IDs in the gallery properties.
 const [chat, gallery, picker, , ...birds] = pins.trim().split(/\r?\n/);
 const entries = new Set([chat, gallery, picker, ...birds]);
-const delegate = 'c43df3bb143484f594eccbcd2b2c9e1d71c211f5a42bac5948d914812a00af65i0';
+export const bawkRenderer = 'c43df3bb143484f594eccbcd2b2c9e1d71c211f5a42bac5948d914812a00af65i0';
+
+export const flock = gallery!;
+export const firstBird = birds[0]!;
+
+export function bawkContent(id: string): string | null {
+  return entries.has(id) ? 'https://index.noshi.cc/content/' + id : null;
+}
 
 export function bawkPage(t: Target | undefined, live: boolean): string | null {
   if (!live || !t || t.missing || t.chain === 'bitcoin' || t.version ||
@@ -16,8 +23,5 @@ export function bawkPage(t: Target | undefined, live: boolean): string | null {
   if (!id || t.ids.root || (t.path && t.path !== 'index.html')) return null;
   // A delegated bird stores an octet-stream and has no HTML tree in the resolver.
   if (t.tree && t.tree['index.html'] !== id) return null;
-  // The shared delegate itself contains no bird bytes. Open the flock when
-  // someone follows that bookmark; bird URLs always keep their own identity.
-  const page = id === delegate ? gallery : id;
-  return page && entries.has(page) ? 'https://index.noshi.cc/content/' + page : null;
+  return bawkContent(id);
 }

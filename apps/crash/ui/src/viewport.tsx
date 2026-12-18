@@ -17,15 +17,14 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { BackendError, type Target } from '@ni/backend/types';
 import { useBackend } from '@ni/app/backend';
 import { browseTo, routeLocation, START } from '@ni/app/browse';
-import { qk, useGuestbook, usePageFiles, useStatus, useTarget } from '@ni/app/data';
+import { qk, useGuestbook, usePageFiles, useTarget } from '@ni/app/data';
 import { useRoute } from '@ni/app/router';
 import { onBrowserCommand, usePlaces } from '@ni/app/session';
 import { innerPage, parseLocation, siblingLocation } from '@ni/lib/location';
 import { siteApi } from '@ni/lib/siteapi';
 import { usePlatform } from '@ni/app/platform';
-import { bawkPage } from './bawk';
-import { REAL } from './flags';
-import { needsReader } from './reader';
+import { bawkPage, bawkRenderer } from './bawk';
+import { RecursiveFrame, RendererExample, useDocumentSource, useLiveLitecoin } from './recursive';
 import { SiteFrame } from '@ni/ui/preview';
 import { guestbookSite } from '@ni/screens/Guestbook';
 import { useArrived } from './arrive';
@@ -82,9 +81,13 @@ export function Viewport() {
   const target = useTarget(here);
   const t = target.data;
   const draft = !!route.query.get('draft');
+  const live = useLiveLitecoin();
+  // Raw delegated fragments lack an HTML tree. On the web all other
+  // recursive HTML, including BAWK, uses the same detection as the cards.
   const { webLive } = usePlatform();
-  const network = useStatus().data?.network;
-  const bawk = bawkPage(t, !!webLive || (REAL && network === 'mainnet'));
+  const bawk = webLive && t?.tree ? null : bawkPage(t, live);
+  const renderer = live && t?.kind === 'inscription' && t.chain !== 'bitcoin' &&
+    t.ids.file === bawkRenderer && !t.ids.root && !t.missing;
   // Each time the place changes is a visit of its own (a page that drew last time has not drawn this time), unless
   // the site's frame went there by itself: a link inside it. Then it is the same visit, in the same frame.
   const [followed, setFollowed] = useState<string | null>(null);
@@ -127,7 +130,7 @@ export function Viewport() {
     : target.isPending && !draft ? null
     : t?.kind === 'ring' ? { key: `ring:${here}`, node: <RingPage target={t} />, waits: false }
     : t?.kind === 'address' ? { key: `person:${here}`, node: <PersonPage target={t} />, waits: false }
-    : itself && !draft && bawk ? { key: `site:bawk:${visit.n}`, node: <BawkFrame target={t!} src={bawk} said={`site:bawk:${visit.n}`} onArrived={setArrived} />, waits: true }
+    : itself && !draft && (bawk || renderer) ? { key: `site:bawk:${visit.n}`, node: <BawkFrame target={t!} src={bawk} said={`site:bawk:${visit.n}`} onArrived={setArrived} />, waits: true }
     : itself && codePlace(t) ? { key: `code:${here}`, node: <CodePlace target={t!} />, waits: false }
     : draft || !itself || !fullBleed(t) ? { key: `sheet:${here}`, node: <div className="cr-sheet"><Browse location={here} /></div>, waits: false }
     : t!.url ? { key: `site:${visit.n}`, node: <SiteByOrigin target={t!} url={t!.url} location={here} said={`site:${visit.n}`} onArrived={setArrived} onFollow={setFollowed} />, waits: true }
@@ -160,13 +163,13 @@ export function Viewport() {
 // Run the original recursive document in an opaque frame. No wallet bridge,
 // shared origin, top navigation or popup permissions. The id stays in the URL.
 function BawkFrame({ target, src, said, onArrived }: {
-  target: Target; src: string; said: string; onArrived: (key: string) => void;
+  target: Target; src: string | null; said: string; onArrived: (key: string) => void;
 }) {
   useVisit(target);
   return (
     <div className="cr-framebox is-in" data-place={target.location}>
-      <iframe title="BAWK" className="cr-frame" sandbox="allow-scripts allow-downloads"
-        allow="fullscreen" referrerPolicy="no-referrer" src={src} onLoad={() => onArrived(said)} />
+      {src ? <RecursiveFrame className="cr-frame" src={src} title="BAWK" onLoad={() => onArrived(said)} />
+        : <RendererExample className="cr-frame" onLoad={() => onArrived(said)} />}
     </div>
   );
 }
@@ -204,7 +207,6 @@ function SiteByOrigin({ target: t, url, location, said, onArrived, onFollow }: {
 /** A site rendered from its files. Show load errors even when there is no frame to signal arrival. */
 function SiteByFiles({ target: t, location, said, onArrived }: { target: Target; location: string; said: string; onArrived: (key: string) => void }) {
   useVisit(t);
-  const { webLive } = usePlatform();
   const { files, error } = usePageFiles(t.tree);
   const book = useGuestbook(guestbookSite(t)).data;
   const api = useMemo(() => siteApi(t, book), [t, book]);
@@ -212,7 +214,9 @@ function SiteByFiles({ target: t, location, said, onArrived }: { target: Target;
   const hash = parsed.kind === 'name' ? parsed.hash : '';
   // the frame is shown when the page in it has drawn (arrive.ts): until then the stage's color stands, not a blank
   const frame = useRef<HTMLDivElement>(null);
-  const arrived = useArrived(frame, !!files);
+  const page = t.path ?? 'index.html';
+  const src = useDocumentSource(t.tree?.[page], files?.[page]?.body, t.chain === 'bitcoin', t.ids.root);
+  const arrived = useArrived(frame, !!files && !src);
   useEffect(() => {
     if (arrived || error) onArrived(said);
   }, [arrived, error, onArrived, said]);
@@ -220,13 +224,10 @@ function SiteByFiles({ target: t, location, said, onArrived }: { target: Target;
   if (error) return <div className="cr-center cr-center--said"><p>{t.location} didn't load: {BackendError.from(error).message}</p></div>;
   // while its files come, the page before it is what shows (Viewport)
   if (!files) return null;
-  const page = t.path ?? 'index.html';
-  const reader = webLive && t.chain !== 'bitcoin' && needsReader(t.tree?.[page], files[page]?.body, t.ids.root);
   return (
-    <div ref={frame} className={`cr-framebox ${reader || arrived ? 'is-in' : ''}`} data-place={location}>
-    {reader ? (
-      <iframe title="The Heretic Archive" className="cr-frame" sandbox="allow-scripts allow-downloads"
-        referrerPolicy="no-referrer" src={'./reader.html' + hash} onLoad={() => onArrived(said)} />
+    <div ref={frame} className={`cr-framebox ${src || arrived ? 'is-in' : ''}`} data-place={location}>
+    {src ? (
+      <RecursiveFrame title={t.title ?? t.location} className="cr-frame" src={src + hash} onLoad={() => onArrived(said)} />
     ) : <SiteFrame
       className="cr-frame"
       files={files}

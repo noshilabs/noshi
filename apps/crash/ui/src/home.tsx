@@ -32,6 +32,9 @@ import { Drum, type DrumRow } from './drum';
 import { useAhead } from './ahead';
 import { useArrived, useNear } from './arrive';
 import { REAL } from './flags';
+import { bawkRenderer } from './bawk';
+import { isSiteRouter, needsSiteTree } from './document';
+import { RecursiveFrame, RendererExample, useDocumentSource, useLiveLitecoin } from './recursive';
 import { ago } from './when';
 import { Icon, type IconName } from './icons';
 
@@ -204,10 +207,10 @@ function titleOf(html: string | null | undefined): string | null {
   return title || null;
 }
 
-/** A page inscribed as a file, as it looks: drawn in the sandboxed preview (no wallet, no network) once it comes near
- *  the window, still unless `still` is false. What it loads from the chain shows when it is visited. */
-export function PagePicture({ file, className, still, at, onTitle }: {
-  file: FileEntry; className: string; still: boolean;
+/** Mount only near the viewport. Recursive pages load from their document URL,
+ * while self-contained pages keep the offline preview and its still mode. */
+export function PagePicture({ file, className, still, at, onTitle, bitcoin }: {
+  file: FileEntry; className: string; still: boolean; bitcoin?: boolean;
   /** `once`: at once (the display); `near`: once it comes near; `row`: only while it is near the row's window (a
    *  row scrolled along keeps running no more pictures than it shows) */
   at: 'once' | 'near' | 'row';
@@ -219,24 +222,33 @@ export function PagePicture({ file, className, still, at, onTitle }: {
   const inRow = useInRow(box, at === 'row');
   const near = at === 'row' ? inRow : latched;
   const got = usePageFile(near ? file.id : null).data;
-  // a page whose script is another file (its site's, or another inscription) can't draw from its own file alone: it
-  // gets no picture, and the tile keeps its title (PageTile)
   const needsSite = useMemo(() => needsSiteTree(got?.text), [got?.text]);
-  const alone = !!got && !needsSite && !needsOtherFiles(got.text);
+  const body = useMemo(() => got && !needsSite ? fromBase64(got.base64) : undefined, [got, needsSite]);
+  const src = useDocumentSource(file.id, body, bitcoin);
+  const renderer = useLiveLitecoin() && !bitcoin && file.id === bawkRenderer && near;
   const files = useMemo<PreviewFiles | null>(
-    () => (got && alone ? { 'index.html': { body: fromBase64(got.base64), contentType: got.contentType } } : null),
-    [got, alone],
+    () => (body && got && !src && !renderer && !needsOtherFiles(got.text)
+      ? { 'index.html': { body, contentType: got.contentType } } : null),
+    [got, body, src, renderer],
   );
+  const [loaded, setLoaded] = useState('');
   const arrived = useArrived(box, !!files);
   const told = useRef(onTitle);
   useEffect(() => { told.current = onTitle; }, [onTitle]);
   useEffect(() => {
-    if (got) told.current?.(titleOf(got.text), needsSite);
-  }, [got, needsSite]);
+    if (got) told.current?.(renderer ? 'BAWK · Shared renderer' : titleOf(got.text), needsSite);
+  }, [renderer, got, needsSite]);
   const api = useMemo(() => ({ self: { name: file.id, root: null, version: null, still }, answers: {} }), [file.id, still]);
+  // Files also lists the router itself. Resolve its published version just
+  // as a visit does, instead of running the loader inside a srcdoc.
+  const router = !bitcoin && isSiteRouter(got?.text);
+  const visible = renderer || src ? loaded === file.id : arrived;
   return (
-    <span ref={box} className={`cr-pic ${arrived ? 'is-in' : ''}`} inert>
-      {files && <SiteFrame files={files} page="index.html" label={`The page ${shortId(file.id)}, as it looks`} className={className} api={api} decorative />}
+    <span ref={box} className={`cr-pic ${router || visible ? 'is-in' : ''}`} inert>
+      {router ? <Picture site={{ name: file.id, title: null, at: null }} className={className} still={still} at="once" />
+        : renderer ? <RendererExample className={className} decorative onLoad={() => setLoaded(file.id)} />
+        : src ? <RecursiveFrame src={src} className={className} title={`Page ${shortId(file.id)}`} decorative onLoad={() => setLoaded(file.id)} />
+        : files && <SiteFrame files={files} page="index.html" label={`The page ${shortId(file.id)}, as it looks`} className={className} api={api} decorative />}
     </span>
   );
 }
@@ -245,19 +257,6 @@ export function PagePicture({ file, className, still, at, onTitle }: {
  *  data: URL. Drawn from its own file alone, it would be blank. */
 export const needsOtherFiles = (html: string | null | undefined): boolean =>
   !!html && /<script\b[^>]*\bsrc\s*=\s*["']?(?!data:)[^"'\s>]/i.test(html);
-
-/** A file batch may precede the site version by several blocks. Only the version
- * can resolve sibling assets. Absolute recursive URLs work without that tree. */
-export function needsSiteTree(html: string | null | undefined): boolean {
-  if (!html) return false;
-  if (/<body\b[^>]*\sdata-ni-router\b/i.test(html)) return true;
-  const sources = /<(?:img|script)\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-  for (const match of html.matchAll(sources)) {
-    const src = (match[1] ?? match[2] ?? match[3] ?? '').trim();
-    if (src && !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(src)) return true;
-  }
-  return false;
-}
 
 /** When a file was inscribed, as the feed says it of a site. */
 const madeAt = (file: FileEntry): string => new Date(file.time * 1000).toISOString();
@@ -391,15 +390,14 @@ function PageTile({ file, location }: { file: FileEntry; location: string | unde
   return (
     <a className="cr-tile" href={location || raw ? browseHref(location ?? file.id) : undefined}>
       <div className="cr-tile__shot">
-        {/* until the page has drawn, and for good if it can't draw here (a page that needs more than its own file,
-            like a GPU game, draws only when visited): its title where its picture would be */}
-        <span className="cr-tile__said" aria-hidden="true">{label ?? 'A page'}</span>
+        {/* Keep the title visible while the sandbox loads. */}
+        <span className="cr-tile__said" aria-hidden="true">{label ?? (raw ? 'Untitled page' : 'A page')}</span>
         {location
           ? <Picture site={{ name: location, title: label, at: null }} className="cr-tile__frame" still at="near" />
           : <PagePicture file={file} className="cr-tile__frame" still at="row" onTitle={(title, needsSite) => setRaw({ title, needsSite })} />}
       </div>
       <div className="cr-tile__text">
-        <b>{label ?? 'A page'}</b>
+        <b>{label ?? (raw ? 'Untitled page' : 'A page')}</b>
         <span className="cr-dim">{shortId(file.id)}{when ? `, ${when}` : ''}</span>
       </div>
     </a>
@@ -413,11 +411,15 @@ const PICTURE_FILES = 40;
  * A site's files, once it is resolved: what its picture is drawn from. Nothing is asked for while `name` is null, nor
  * for a site too large to fetch just to look at (its place stays empty, under its name).
  */
-function useSitePicture(name: string | null) {
-  const t = useTarget(name).data;
+export function useSitePicture(name: string | null) {
+  const target = useTarget(name);
+  const t = target.data;
   const tree = t?.kind === 'site' && t.version && !t.missing && Object.keys(t.tree ?? {}).length <= PICTURE_FILES ? t.tree : undefined;
-  const { files } = usePageFiles(tree);
-  return { files, page: t?.path ?? 'index.html' };
+  const { files, error } = usePageFiles(tree);
+  const page = t?.path ?? 'index.html';
+  const src = useDocumentSource(tree?.[page], files?.[page]?.body, t?.chain === 'bitcoin', t?.ids.root);
+  const unavailable = !!name && (!!error || target.isError || (!!t && !tree));
+  return { files, page, src, unavailable };
 }
 
 /**
@@ -431,8 +433,10 @@ function Picture({ site: e, className, still, at, onArrived }: {
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const near = useNear(box, at === 'once');
-  const { files, page } = useSitePicture(near ? e.name : null);
-  const arrived = useArrived(box, !!files);
+  const { files, page, src, unavailable } = useSitePicture(near ? e.name : null);
+  const [loaded, setLoaded] = useState('');
+  const previewed = useArrived(box, !!files && !src);
+  const arrived = src ? loaded === src : previewed || unavailable;
   const said = useRef(onArrived);
   useEffect(() => { said.current = onArrived; }, [onArrived]);
   useEffect(() => {
@@ -442,7 +446,9 @@ function Picture({ site: e, className, still, at, onArrived }: {
   const api = useMemo(() => ({ self: { name: e.name, root: null, version: null, still }, answers: {} }), [e.name, still]);
   return (
     <span ref={box} className={`cr-pic ${arrived ? 'is-in' : ''}`} inert>
-      {files && <SiteFrame files={files} page={page} label={`${e.title ?? e.name}, as it looks now`} className={className} api={api} decorative />}
+      {src ? <RecursiveFrame src={src} title={e.title ?? e.name} className={className} decorative onLoad={() => setLoaded(src)} />
+        : unavailable ? <span className="cr-preview-error">Preview unavailable</span>
+        : files && <SiteFrame files={files} page={page} label={`${e.title ?? e.name}, as it looks now`} className={className} api={api} decorative />}
     </span>
   );
 }
@@ -561,8 +567,7 @@ function Stage({ site: e, where, onSurf }: { site: Shown; where: string | null; 
   return (
     <>
       <a className="cr-now__shot" href={browseHref(e.name)} aria-label={`Visit ${e.title ?? e.name}`}>
-        {/* On a real network the site on now is a stranger's page: it is shown as a picture, not left running here
-            before anyone has chosen to visit it. Visit runs it. */}
+        {/* Previews are inert. Visit opens a separate interactive document. */}
         {pictures.map((site) => (
           <Picture key={site.name} site={site} className="cr-now__site" still={REAL} at="once" onArrived={() => setDrawn(site.name)} />
         ))}

@@ -354,6 +354,7 @@ body { overflow: hidden; }
 .cr-now__shot--none { display: grid; place-items: center; color: var(--fog); font: 15px var(--cr-font); }
 /* a picture's frame is unseen until its page has drawn: the place it will fill shows, never a white box */
 .cr-pic { position: absolute; inset: 0; display: block; }
+.cr-preview-error { position: absolute; inset: 0; display: grid; place-items: center; background: #171717; color: #bbb; font-size: 13px; }
 .cr-pic iframe { visibility: hidden; opacity: 0; }
 .cr-pic.is-in iframe { visibility: visible; opacity: 1; transition: opacity 260ms var(--cr-ease); }
 /* the display, when the dial is turned to another site: the picture of the one before stays as it is until the new
@@ -1077,3 +1078,11 @@ dl.token-card { margin: 0; }
 .cr-now__by:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .cr-pop:focus { outline: none; }
+
+.cr-renderer { display: grid; position: relative; width: 100%; height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+.cr-renderer > .cr-frame, .cr-view__show .cr-renderer > .cr-view__page { position: static; height: 100%; min-height: 0; }
+.cr-view__show .cr-renderer { height: 52vh; }
+.cr-renderer__label { padding: 10px; text-align: center; font: 13px var(--cr-font, monospace); background: #151515; color: #fff; }
+.cr-renderer__label a { color: inherit; text-decoration: underline; }
+.cr-renderer__label a + a { margin-left: 18px; }
+.cr-renderer--small .cr-renderer__label { position: absolute; bottom: 0; right: 0; padding: 3px 5px; font-size: 10px; }

@@ -13,11 +13,16 @@ import { cspPolicy, shellApp } from '../../desktop/ui/csp.mjs';
 const desktop = (path: string) => fileURLToPath(new URL(`../../desktop/ui/${path}`, import.meta.url));
 
 function csp(): Plugin {
+  // Native navigation is gated in sitehost.rs. The web build has no such
+  // hook, so restrict its frame destinations in the document policy itself.
+  const policy = process.env.VITE_WEB_LIVE === '1'
+    ? cspPolicy({ os: 'windows', app: [...shellApp(), 'https://index.noshi.cc/content/'] })
+    : cspPolicy({ app: shellApp() });
   return {
     name: 'ni-csp',
     apply: 'build',
     transformIndexHtml: (html) =>
-      html.replace('<!-- csp -->', () => `<meta http-equiv="Content-Security-Policy" content="${cspPolicy({ app: shellApp() })}">`),
+      html.replace('<!-- csp -->', () => `<meta http-equiv="Content-Security-Policy" content="${policy}">`),
   };
 }
 
