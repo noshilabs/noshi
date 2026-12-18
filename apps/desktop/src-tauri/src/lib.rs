@@ -186,6 +186,10 @@ fn app_window(
   let navigating = app.clone();
   let title = app.config().product_name.clone().unwrap_or_default();
   let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()));
+  // Only a missing WebKit stream API in inscription frames. Do not expose
+  // Tauri, the parent document or an application command to a child frame.
+  #[cfg(any(target_os = "macos", target_os = "linux"))]
+  let window = window.initialization_script_for_all_frames(include_str!("stream-iterator.js"));
   let window = if shell.frameless {
     // the shell's own bar is the window's top on every system, with the window's buttons in it. The window is dark
     // before its page has drawn, and under the page where a scroll bounces past its edge, as the shell is
