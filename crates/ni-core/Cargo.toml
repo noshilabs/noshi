@@ -1,6 +1,6 @@
 [package]
 name = "ni-core"
-version = "0.1.1"
+version = "0.1.2"
 description = "The New Internet's wallet: keys, plans, signing and the journal under the app, the ni CLI and agents"
 edition = "2024"
 rust-version = "1.95"

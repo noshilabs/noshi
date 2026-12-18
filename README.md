@@ -9,7 +9,7 @@ keep every version of it, sign guestbooks and join webrings. It comes as a deskt
 your terminal, which agents can also drive through MCP. Writing to Litecoin costs a network fee, and noshi shows it
 before anything is sent.
 
-> **Status: v0.1.0.** The protocol ([docs/PROTOCOL.md](docs/PROTOCOL.md)) is an open draft. It is experimental software
+> **[Latest release](https://github.com/noshilabs/noshi/releases/latest)** The protocol ([docs/PROTOCOL.md](docs/PROTOCOL.md)) is an open draft. It is experimental software
 > with no warranty (see [LICENSE](LICENSE)). Mainnet transactions use real Litecoin and can't be undone: always review
 > the exact transaction plan before confirming, and don't keep more in noshi's wallet than you could afford to lose.
 

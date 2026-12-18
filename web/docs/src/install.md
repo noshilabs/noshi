@@ -23,17 +23,17 @@ Open noshi from Applications on macOS or the applications menu on Linux. To brow
 
 ## Download the Mac app directly
 
-Choose the [Apple silicon ZIP](https://github.com/noshilabs/noshi/releases/download/v0.1.1/noshi-app-aarch64-apple-darwin.zip) or [Intel ZIP](https://github.com/noshilabs/noshi/releases/download/v0.1.1/noshi-app-x86_64-apple-darwin.zip). Open the ZIP and drag `noshi.app` to Applications. Use the installer above if you also want the terminal shortcut.
+Choose the [Apple silicon ZIP](https://get.noshi.cc/noshi-app-aarch64-apple-darwin.zip) or [Intel ZIP](https://get.noshi.cc/noshi-app-x86_64-apple-darwin.zip). Open the ZIP and drag `noshi.app` to Applications. Use the installer above if you also want the terminal shortcut.
 
 ## Check the download
 
-You can [read the installer](https://github.com/noshilabs/noshi/blob/v0.1.1/packages/skill/kit/install.sh) before running it. The release sets its download address to `https://get.noshi.cc`. The script checks each download against the release’s `SHA256SUMS` file before installing it.
+You can [read the installer](https://github.com/noshilabs/noshi/blob/v0.1.2/packages/skill/kit/install.sh) before running it. The release sets its download address to `https://get.noshi.cc`. The script checks each download against the release’s `SHA256SUMS` file before installing it.
 
 If you use GitHub CLI, you can also verify where the script was built. Download the script, check the attestation, then run it if verification succeeds.
 
 ```terminal
 $ curl -fsSL https://get.noshi.cc/install.sh -o install.sh
-$ gh attestation verify install.sh --repo noshilabs/noshi --source-ref refs/tags/v0.1.1
+$ gh attestation verify install.sh --repo noshilabs/noshi --source-ref refs/tags/v0.1.2
 $ sh install.sh
 ```
 

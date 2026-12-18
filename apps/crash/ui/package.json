@@ -1,6 +1,6 @@
 {
   "name": "crash-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "private": true,
   "description": "noshi (formerly Crash): a browser for The New Internet. The page edge to edge under one thin menu bar in the page's own color, and an agent you can watch. Built on the desktop app's backend, data and dialogs (apps/desktop/ui/src, imported as @ni).",
