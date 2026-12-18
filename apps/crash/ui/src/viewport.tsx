@@ -17,12 +17,14 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { BackendError, type Target } from '@ni/backend/types';
 import { useBackend } from '@ni/app/backend';
 import { browseTo, routeLocation, START } from '@ni/app/browse';
-import { qk, useGuestbook, usePageFiles, useTarget } from '@ni/app/data';
+import { qk, useGuestbook, usePageFiles, useStatus, useTarget } from '@ni/app/data';
 import { useRoute } from '@ni/app/router';
 import { onBrowserCommand, usePlaces } from '@ni/app/session';
 import { innerPage, parseLocation, siblingLocation } from '@ni/lib/location';
 import { siteApi } from '@ni/lib/siteapi';
 import { usePlatform } from '@ni/app/platform';
+import { bawkPage } from './bawk';
+import { REAL } from './flags';
 import { needsReader } from './reader';
 import { SiteFrame } from '@ni/ui/preview';
 import { guestbookSite } from '@ni/screens/Guestbook';
@@ -80,6 +82,9 @@ export function Viewport() {
   const target = useTarget(here);
   const t = target.data;
   const draft = !!route.query.get('draft');
+  const { webLive } = usePlatform();
+  const network = useStatus().data?.network;
+  const bawk = bawkPage(t, !!webLive || (REAL && network === 'mainnet'));
   // Each time the place changes is a visit of its own (a page that drew last time has not drawn this time), unless
   // the site's frame went there by itself: a link inside it. Then it is the same visit, in the same frame.
   const [followed, setFollowed] = useState<string | null>(null);
@@ -122,6 +127,7 @@ export function Viewport() {
     : target.isPending && !draft ? null
     : t?.kind === 'ring' ? { key: `ring:${here}`, node: <RingPage target={t} />, waits: false }
     : t?.kind === 'address' ? { key: `person:${here}`, node: <PersonPage target={t} />, waits: false }
+    : itself && !draft && bawk ? { key: `site:bawk:${visit.n}`, node: <BawkFrame target={t!} src={bawk} said={`site:bawk:${visit.n}`} onArrived={setArrived} />, waits: true }
     : itself && codePlace(t) ? { key: `code:${here}`, node: <CodePlace target={t!} />, waits: false }
     : draft || !itself || !fullBleed(t) ? { key: `sheet:${here}`, node: <div className="cr-sheet"><Browse location={here} /></div>, waits: false }
     : t!.url ? { key: `site:${visit.n}`, node: <SiteByOrigin target={t!} url={t!.url} location={here} said={`site:${visit.n}`} onArrived={setArrived} onFollow={setFollowed} />, waits: true }
@@ -148,6 +154,20 @@ export function Viewport() {
       {!on && !coming && <div className="cr-center" aria-busy="true"><div className="cr-loading"><span className="cr-loading__some" /></div></div>}
       {!drawn && (on || coming) && <div className="cr-progress" aria-hidden="true" />}
     </>
+  );
+}
+
+// Run the original recursive document in an opaque frame. No wallet bridge,
+// shared origin, top navigation or popup permissions. The id stays in the URL.
+function BawkFrame({ target, src, said, onArrived }: {
+  target: Target; src: string; said: string; onArrived: (key: string) => void;
+}) {
+  useVisit(target);
+  return (
+    <div className="cr-framebox is-in" data-place={target.location}>
+      <iframe title="BAWK" className="cr-frame" sandbox="allow-scripts allow-downloads"
+        allow="fullscreen" referrerPolicy="no-referrer" src={src} onLoad={() => onArrived(said)} />
+    </div>
   );
 }
 

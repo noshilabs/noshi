@@ -207,6 +207,14 @@ pub fn navigation<R: Runtime>(app: &AppHandle<R>, url: &Url) -> bool {
   if url.scheme() == LINK_SCHEME {
     return true;
   }
+  if bawk_page(url)
+    && app.try_state::<crate::Shell>().is_some_and(|s| s.frameless)
+    && app
+      .try_state::<Arc<Desktop>>()
+      .is_some_and(|d| d.ni().network().is_mainnet())
+  {
+    return true;
+  }
   if shell_app(app, url) {
     return true;
   }
@@ -214,6 +222,36 @@ pub fn navigation<R: Runtime>(app: &AppHandle<R>, url: &Url) -> bool {
     old_web(app, url);
   }
   false
+}
+
+// The recursive BAWK frame needs the original /content/ pathname. Pin the
+// release, not the whole mirror. This never makes a page an IPC or wallet origin.
+const BAWK: &str = include_str!("../../ui/src/lib/bawk-ids.txt");
+
+fn bawk_page(url: &Url) -> bool {
+  if !url.as_str().starts_with("https://index.noshi.cc/content/") {
+    return false;
+  }
+  let Some(id) = url.path().strip_prefix("/content/") else {
+    return false;
+  };
+  let Some(entry) = BAWK.lines().position(|pin| pin == id) else {
+    return false;
+  };
+  match (entry, url.query()) {
+    (_, None) => true,
+    (0, Some(query)) => query
+      .strip_prefix("n=")
+      .map(|n| n.strip_suffix("&from=flock").unwrap_or(n))
+      .is_some_and(|n| {
+        n.len() <= 4
+          && n.bytes().all(|b| b.is_ascii_digit())
+          && matches!(n.parse::<u16>(), Ok(1..=1000))
+      }),
+    (2, Some("picker")) => true,
+    (2, Some(query)) => query.strip_prefix("home=") == BAWK.lines().next(),
+    _ => false,
+  }
 }
 
 /// The shell's own app (Shell::app): a page from exactly its origin, in a frame. Anything else on the old web is
@@ -266,6 +304,35 @@ fn old_web<R: Runtime>(app: &AppHandle<R>, url: &Url) {
 #[cfg(test)]
 mod tests {
   use {super::*, tauri::http::Request};
+
+  #[test]
+  fn bawk_navigation_is_limited_to_the_release() {
+    let pages: Vec<_> = BAWK.lines().collect();
+    assert_eq!(pages.len(), 1004);
+    let base = "https://index.noshi.cc/content/";
+    let chat = pages[0];
+    let picker = pages[2];
+    let allows = |s: &str| bawk_page(&s.parse().unwrap());
+    for id in [chat, pages[1], picker, pages[4], pages[1003]] {
+      assert!(allows(&format!("{base}{id}")));
+    }
+    assert!(allows(&format!("{base}{picker}?picker")));
+    assert!(allows(&format!("{base}{picker}?home={chat}")));
+    assert!(allows(&format!("{base}{chat}?n=81&from=flock")));
+    for url in [
+      format!("{base}{chat}?n=1001"),
+      format!("{base}{chat}?n=1&to=other"),
+      format!("{base}{picker}?home=other"),
+      format!("{base}{chat}/other"),
+      format!("{base}{}i0", "0".repeat(64)),
+      format!("http://index.noshi.cc/content/{chat}"),
+      format!("https://index.noshi.cc.example/content/{chat}"),
+      format!("https://index.noshi.cc@other.example/content/{chat}"),
+      format!("https://index.noshi.cc:8123/content/{chat}"),
+    ] {
+      assert!(!allows(&url), "{url}");
+    }
+  }
 
   #[test]
   fn site_urls() {
